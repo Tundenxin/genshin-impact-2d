@@ -2061,8 +2061,15 @@ class StarterWorldMap {
     if (mag > 0.01) {
       dx /= mag;
       dy /= mag;
-      const nx = this.player.x + dx * this.player.speed;
-      const ny = this.player.y + dy * this.player.speed;
+      const wantsRun = !!(this.keys['ShiftLeft'] || this.keys['ShiftRight']) && this.player.stamina > 2;
+      this.player.isRunning = wantsRun;
+      const moveSpd = wantsRun ? this.player.speed * 1.52 : this.player.speed;
+      if (wantsRun) {
+        this.player.stamina = Math.max(0, this.player.stamina - 0.25);
+        this.player.staminaRegenDelay = 24;
+      }
+      const nx = this.player.x + dx * moveSpd;
+      const ny = this.player.y + dy * moveSpd;
       if (this.canStandAt(nx, this.player.y)) this.player.x = nx;
       if (this.canStandAt(this.player.x, ny)) this.player.y = ny;
 
@@ -2072,19 +2079,21 @@ class StarterWorldMap {
       this.player.moving = true;
       this.player.walkTimer++;
 
-      if (this.player.walkTimer % 9 === 0) {
+      const dustStep = wantsRun ? 5 : 11;
+      if (this.player.walkTimer % dustStep === 0) {
         this.particles.push({
           x: this.player.x + (Math.random() * 4 - 2),
           y: this.player.y,
-          vx: -dx * 0.25,
-          vy: -0.2,
-          color: this.player.eTimer > 0 ? '#ff6b4a' : '#d8d2b8',
-          size: 2,
-          life: 12
+          vx: -dx * (wantsRun ? 0.55 : 0.25),
+          vy: -0.22,
+          color: this.player.eTimer > 0 ? '#ff6b4a' : (wantsRun ? '#eef2e6' : '#d8d2b8'),
+          size: wantsRun ? 2.5 : 1.8,
+          life: wantsRun ? 14 : 11
         });
       }
     } else {
       this.player.moving = false;
+      this.player.isRunning = false;
       this.player.walkTimer = 0;
     }
 
@@ -3049,7 +3058,9 @@ class StarterWorldMap {
           ? this.engine.state.travelerName
           : (this.engine.state.lang === 'vi' && activeChar.nameVi ? activeChar.nameVi : activeChar.name),
         facingLeft: this.player.facingLeft,
-        bob: this.player.moving ? Math.sin(this.player.walkTimer * 0.34) * 0.85 : Math.sin(this.tick * 0.07) * 0.4
+        bob: this.player.moving
+          ? Math.sin(this.player.walkTimer * (this.player.isRunning ? 0.48 : 0.30)) * (this.player.isRunning ? 1.05 : 0.7)
+          : Math.sin(this.tick * 0.065) * 0.35
       }
     ].sort((a, b) => a.y - b.y);
 
@@ -3057,10 +3068,20 @@ class StarterWorldMap {
     const hpBars = [];
 
     for (const a of actors) {
-      ctx.fillStyle = a.kind === 'companion' ? 'rgba(0,0,0,0.28)' : 'rgba(0,0,0,0.4)';
+      // HD RPG 2-layer soft ellipse contact shadow
       const isBoss = a.kind === 'enemy' && a.enemy.kind === 'boss';
       const shW = a.kind === 'companion' ? 8 : isBoss ? 22 : 12;
-      ctx.fillRect(Math.floor(a.x - shW / 2), Math.floor(a.y - 2), shW, isBoss ? 4 : 2.5);
+      const shH = isBoss ? 2.5 : 1.6;
+      ctx.save();
+      ctx.fillStyle = a.kind === 'companion' ? 'rgba(0,0,0,0.2)' : 'rgba(0,0,0,0.28)';
+      ctx.beginPath();
+      ctx.ellipse(a.x, a.y - 0.5, shW * 0.55, shH, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0.24)';
+      ctx.beginPath();
+      ctx.ellipse(a.x, a.y - 0.5, shW * 0.36, shH * 0.65, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
 
       const spr = getSpriteCanvas(a.sprite);
       const dw = isBoss ? 30 : a.kind === 'enemy' ? 16 : a.kind === 'companion' ? 12 : 20;
@@ -3119,6 +3140,7 @@ class StarterWorldMap {
       }
 
       const isWalking = (a.kind === 'player' && this.player.moving) || (a.kind === 'remote' && a.remote?.moving);
+      const isRunning = a.kind === 'player' && this.player.moving && this.player.isRunning;
       ctx.save();
       if (a.facingLeft) {
         ctx.translate(dx + dw, dy);
@@ -3128,6 +3150,11 @@ class StarterWorldMap {
       }
 
       if (isWalking) {
+        if (isRunning) {
+          ctx.translate(dw / 2, dh / 2);
+          ctx.rotate(0.065);
+          ctx.translate(-dw / 2, -dh / 2);
+        }
         const sw = spr.width;
         const sh = spr.height;
         const splitSrcY = Math.floor(sh * 0.72);
@@ -3136,15 +3163,18 @@ class StarterWorldMap {
         const legDstH = dh - splitDstY;
         const halfSrcW = Math.floor(sw / 2);
         const halfDstW = dw / 2;
-        const walkPhase = (a.kind === 'player' ? this.player.walkTimer : this.tick) * 0.34;
-        const liftL = Math.max(0, Math.sin(walkPhase)) * 1.4;
-        const liftR = Math.max(0, -Math.sin(walkPhase)) * 1.4;
-        const stepL = Math.cos(walkPhase) * 0.85;
+        const spdRate = isRunning ? 0.48 : 0.30;
+        const liftAmp = isRunning ? 1.75 : 1.15;
+        const stepAmp = isRunning ? 1.25 : 0.75;
+        const walkPhase = (a.kind === 'player' ? this.player.walkTimer : this.tick) * spdRate;
+        const liftL = Math.max(0, Math.sin(walkPhase)) * liftAmp;
+        const liftR = Math.max(0, -Math.sin(walkPhase)) * liftAmp;
+        const stepL = Math.cos(walkPhase) * stepAmp;
         const stepR = -stepL;
 
         // Upper body drawn smoothly
         ctx.drawImage(spr, 0, 0, sw, splitSrcY, 0, 0, dw, splitDstY + 0.6);
-        // Smoothly alternating left & right legs
+        // Smoothly alternating left & right legs (walk vs run stride)
         ctx.drawImage(spr, 0, splitSrcY, halfSrcW, legSrcH, stepL, splitDstY - liftL, halfDstW, legDstH);
         ctx.drawImage(spr, halfSrcW, splitSrcY, sw - halfSrcW, legSrcH, halfDstW + stepR, splitDstY - liftR, dw - halfDstW, legDstH);
       } else {

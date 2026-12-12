@@ -1312,22 +1312,73 @@ const CHAR_DESIGNS = {
   npc_timmie:      { hair: '#9c7853', hairHi: '#c49d72', skin: '#ffe0cc', eye: '#5988b8', outfit: '#4e5b73', trim: '#d4a652', hat: 'none', shortHair: true, aura: '#ffd452' }
 };
 
+function shadeHex(hex, delta) {
+  if (!hex || hex[0] !== '#' || (hex.length !== 7 && hex.length !== 4)) return hex || '#888888';
+  let r, g, b;
+  if (hex.length === 4) {
+    r = parseInt(hex[1] + hex[1], 16);
+    g = parseInt(hex[2] + hex[2], 16);
+    b = parseInt(hex[3] + hex[3], 16);
+  } else {
+    r = parseInt(hex.slice(1, 3), 16);
+    g = parseInt(hex.slice(3, 5), 16);
+    b = parseInt(hex.slice(5, 7), 16);
+  }
+  const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+  r = clamp(r + delta);
+  g = clamp(g + delta);
+  b = clamp(b + delta);
+  return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+
 function buildCustomPixelSprite(rows, palette) {
   const h = rows.length;
   const w = rows[0].length;
+  // 2x HD Pixel Art buffer with subtle directional pixel shading & corner smoothing
   const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
+  canvas.width = w * 2;
+  canvas.height = h * 2;
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
+
+  const colAt = (x, y) => {
+    if (x < 0 || x >= w || y < 0 || y >= h) return null;
+    return palette[rows[y][x]] || null;
+  };
+
   for (let y = 0; y < h; y++) {
-    const row = rows[y];
     for (let x = 0; x < w; x++) {
-      const ch = row[x];
-      const col = palette[ch];
-      if (col) {
-        ctx.fillStyle = col;
-        ctx.fillRect(x, y, 1, 1);
+      const col = colAt(x, y);
+      if (!col) continue;
+      const sx = x * 2;
+      const sy = y * 2;
+      const up = colAt(x, y - 1);
+      const down = colAt(x, y + 1);
+      const left = colAt(x - 1, y);
+      const right = colAt(x + 1, y);
+
+      // Base 2x2 pixel block
+      ctx.fillStyle = col;
+      ctx.fillRect(sx, sy, 2, 2);
+
+      // Skip shading on dark outlines
+      if (col === '#12121a' || col === '#181424' || col === '#151624') continue;
+
+      // Top-left rim highlight & bottom-right pixel shading
+      if (!up && col !== '#ffffff') {
+        ctx.fillStyle = shadeHex(col, 16);
+        ctx.fillRect(sx, sy, 2, 1);
+      } else if (!down || (down === '#12121a' || down === '#181424')) {
+        ctx.fillStyle = shadeHex(col, -20);
+        ctx.fillRect(sx, sy + 1, 2, 1);
+      }
+      if (!right || (right === '#12121a' || right === '#181424')) {
+        ctx.fillStyle = shadeHex(col, -14);
+        ctx.fillRect(sx + 1, sy, 1, 2);
+      }
+      if (!left && up && up !== col) {
+        ctx.fillStyle = shadeHex(col, 10);
+        ctx.fillRect(sx, sy, 1, 1);
       }
     }
   }
@@ -1484,8 +1535,9 @@ function buildCharacterCanvas(spriteKey) {
     return buildCustomPixelSprite(spec.rows, spec.palette);
   }
   const d = CHAR_DESIGNS[spriteKey] || CHAR_DESIGNS.char_bennett;
-  const w = 20;
-  const h = 24;
+  // Modern 16-bit HD Pixel Art (40x48 resolution with 4-tone Pixel Shading)
+  const w = 40;
+  const h = 48;
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -1495,157 +1547,231 @@ function buildCharacterCanvas(spriteKey) {
   const px = (x, y, c) => {
     if (x < 0 || x >= w || y < 0 || y >= h || !c) return;
     ctx.fillStyle = c;
-    ctx.fillRect(x, y, 1, 1);
+    ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
   };
   const rect = (x, y, rw, rh, c) => {
+    if (!c || rw <= 0 || rh <= 0) return;
     ctx.fillStyle = c;
-    ctx.fillRect(x, y, rw, rh);
+    ctx.fillRect(Math.round(x), Math.round(y), Math.round(rw), Math.round(rh));
   };
 
-  const O = '#181424'; // dark pixel outline
+  const O = '#161224'; // Deep RPG outline
+  const hairHi = d.hairHi || shadeHex(d.hair, 36);
+  const hair = d.hair;
+  const hairSh = shadeHex(d.hair, -34);
+  const hairDeep = shadeHex(d.hair, -58);
 
-  // Back hair (longHair / twinTail / ponytail)
+  const skinHi = shadeHex(d.skin, 12);
+  const skin = d.skin;
+  const skinSh = shadeHex(d.skin, -24);
+  const blush = '#f09c96';
+
+  const eyeHi = shadeHex(d.eye, 48);
+  const eye = d.eye;
+  const eyeSh = shadeHex(d.eye, -36);
+
+  const outHi = shadeHex(d.outfit, 22);
+  const out = d.outfit;
+  const outSh = shadeHex(d.outfit, -28);
+  const outDeep = shadeHex(d.outfit, -46);
+
+  const trimHi = shadeHex(d.trim, 26);
+  const trim = d.trim;
+  const trimSh = shadeHex(d.trim, -28);
+
+  // 1. Back Hair Layers with Pixel Shading
   if (d.longHair) {
-    rect(4, 7, 12, 13, O);
-    rect(5, 8, 10, 11, d.hair);
-    rect(6, 9, 2, 8, d.hairHi);
+    rect(8, 14, 24, 26, O);
+    rect(10, 15, 20, 23, hairSh);
+    rect(10, 15, 16, 21, hair);
+    rect(12, 17, 3, 16, hairHi);
+    rect(25, 17, 3, 18, hairDeep);
+    rect(10, 35, 20, 3, hairSh);
   } else if (d.twinTail) {
-    rect(2, 8, 4, 11, O);
-    rect(3, 9, 2, 9, d.hair);
-    rect(14, 8, 4, 11, O);
-    rect(15, 9, 2, 9, d.hair);
+    rect(4, 15, 7, 23, O);
+    rect(5, 16, 5, 20, hair);
+    rect(6, 17, 2, 14, hairHi);
+    rect(8, 17, 2, 18, hairSh);
+    rect(29, 15, 7, 23, O);
+    rect(30, 16, 5, 20, hair);
+    rect(31, 17, 2, 14, hairHi);
+    rect(33, 17, 2, 18, hairSh);
   } else if (d.ponytail) {
-    rect(13, 6, 4, 9, O);
-    rect(14, 7, 2, 7, d.hair);
+    rect(26, 12, 8, 19, O);
+    rect(27, 13, 6, 16, hair);
+    rect(28, 14, 2, 12, hairHi);
+    rect(31, 15, 2, 13, hairSh);
   } else if (d.braid) {
-    rect(1, 9, 4, 11, O);
-    rect(2, 10, 2, 9, d.hair);
-    px(2, 12, d.hairHi); px(3, 15, d.hairHi); px(2, 18, '#e8e0c8');
+    rect(3, 17, 7, 21, O);
+    rect(4, 18, 5, 18, hair);
+    px(5, 21, hairHi); px(5, 27, hairHi); px(6, 33, '#e8e0c8');
   } else if (d.sideTail) {
-    rect(3, 8, 3, 9, O); rect(4, 9, 1, 7, d.hair);
-    rect(14, 8, 3, 9, O); rect(15, 9, 1, 7, d.hair);
+    rect(6, 16, 5, 18, O); rect(7, 17, 3, 15, hair); rect(7, 18, 1, 12, hairHi);
+    rect(29, 16, 5, 18, O); rect(30, 17, 3, 15, hair); rect(32, 18, 1, 12, hairSh);
   }
 
-  if (d.capeColor) {
-    rect(3, 13, 3, 10, O); rect(4, 14, 2, 8, d.capeColor);
-    rect(14, 13, 3, 10, O); rect(14, 14, 2, 8, d.capeColor);
-  }
-  if (d.scarfColor) {
-    rect(2, 12, 3, 8, O); rect(3, 13, 1, 6, d.scarfColor);
-    rect(15, 12, 3, 8, O); rect(16, 13, 1, 6, d.scarfColor);
-  }
+  // 2. Rounded HD Head Silhouette & Hair Dome
+  rect(11, 5, 18, 2, O);
+  rect(9, 7, 22, 3, O);
+  rect(8, 10, 24, 13, O);
+  rect(10, 23, 20, 3, O);
+  rect(13, 25, 14, 2, O);
 
-  // Head silhouette & hair dome
-  rect(5, 3, 10, 10, O);
-  rect(4, 5, 12, 7, O);
-  rect(6, 4, 8, 4, d.hair);
-  rect(5, 5, 10, 4, d.hair);
-  // Hair highlight
-  rect(7, 4, 5, 2, d.hairHi);
+  // Hair Crown Shading
+  rect(12, 6, 16, 2, hair);
+  rect(10, 8, 20, 8, hair);
+  rect(9, 11, 22, 6, hair);
+  // Top-left luminous hair highlight arc
+  rect(12, 7, 12, 2, hairHi);
+  rect(11, 9, 8, 3, hairHi);
+  rect(23, 9, 5, 2, hairHi);
+  // Right & lower hair depth shadow
+  rect(27, 10, 4, 7, hairSh);
+  rect(9, 14, 3, 5, hairSh);
 
-  // Face skin
-  rect(6, 8, 8, 5, d.skin);
-  // Bangs
-  px(6, 7, d.hair); px(7, 7, d.hair); px(9, 7, d.hair); px(10, 7, d.hair); px(12, 7, d.hair); px(13, 7, d.hair);
-  px(8, 8, d.hair); px(11, 8, d.hair);
+  // 3. Face Skin with Chin & Bangs Drop Shadow
+  rect(11, 15, 18, 9, skin);
+  rect(13, 23, 14, 2, skin);
+  rect(12, 15, 16, 2, skinSh); // shadow cast by bangs
+  rect(13, 23, 14, 1, skinSh); // chin shadow
+  rect(26, 17, 3, 6, skinSh);  // right cheek ambient shade
+  px(12, 17, skinHi); px(13, 17, skinHi); // forehead highlight
+  // Soft blush
+  rect(12, 21, 2, 1, blush);
+  rect(26, 21, 2, 1, blush);
 
-  // Eyes
-  px(7, 10, '#141422'); px(7, 11, d.eye);
-  px(12, 10, '#141422'); px(12, 11, d.eye);
+  // Detailed Bangs Strands
+  rect(10, 14, 4, 4, hair); rect(11, 17, 2, 2, hairSh);
+  rect(15, 14, 3, 3, hair); px(16, 17, hairSh);
+  rect(19, 13, 3, 4, hair); px(20, 17, hairSh);
+  rect(23, 14, 3, 3, hair); px(24, 17, hairSh);
+  rect(27, 14, 4, 4, hairSh); rect(28, 17, 2, 2, hairDeep);
+
+  // 4. Expressive 16-bit Anime Eyes (4x4 with eyelash, iris gradient & catchlight)
+  // Left eye
+  rect(13, 18, 4, 1, '#141224'); // upper lash
+  rect(14, 19, 3, 3, eye);
+  rect(14, 21, 3, 1, eyeSh);
+  px(14, 19, '#ffffff'); px(15, 20, eyeHi); // catchlight + iris shine
+  // Right eye
+  rect(23, 18, 4, 1, '#141224');
+  rect(23, 19, 3, 3, eye);
+  rect(23, 21, 3, 1, eyeSh);
+  px(23, 19, '#ffffff'); px(24, 20, eyeHi);
+
   if (d.hat === 'eyepatch') {
-    rect(6, 9, 3, 3, '#1f162b');
+    rect(12, 17, 6, 5, '#1b1326');
+    rect(13, 18, 4, 3, '#2d2040');
+    px(11, 17, '#d4af37');
   }
   if (d.hat === 'mask') {
-    rect(7, 11, 6, 2, '#432d5e');
+    rect(13, 21, 14, 4, '#36234d');
+    rect(14, 22, 12, 2, '#4d336e');
   }
 
-  // Hats & Head Accessories
+  // 5. Detailed Hats & Head Accessories (HD Pixel Art)
   if (d.hat === 'hutao') {
-    rect(4, 2, 12, 3, O);
-    rect(5, 3, 10, 2, '#302024');
-    rect(7, 1, 6, 2, '#302024');
-    px(13, 3, '#ff4d4d'); px(14, 2, '#ffd66b'); // plum blossom
+    rect(7, 5, 26, 5, O);
+    rect(8, 6, 24, 3, '#2e1e22');
+    rect(12, 2, 16, 5, O);
+    rect(13, 3, 14, 4, '#3d282e');
+    rect(14, 3, 9, 2, '#543840'); // hat crown highlight
+    rect(8, 8, 24, 1, '#8c2620'); // red band
+    // Plum blossom & gold crest
+    rect(25, 5, 4, 3, '#ff4d4d'); px(26, 6, '#ffd66b'); px(28, 4, '#ffd66b');
   } else if (d.hat === 'tophat') {
-    rect(4, 3, 12, 2, O);
-    rect(6, 0, 8, 4, '#1b356e');
-    rect(5, 3, 10, 1, '#60c4ff');
+    rect(7, 6, 26, 4, O);
+    rect(11, 0, 18, 7, O);
+    rect(12, 1, 16, 6, '#1b356e');
+    rect(13, 2, 10, 4, '#294d99');
+    rect(8, 7, 24, 2, '#162a57');
+    rect(11, 6, 18, 2, '#60c4ff');
+    px(24, 5, '#ffffff');
   } else if (d.hat === 'witch') {
-    rect(2, 4, 16, 2, O);
-    rect(3, 4, 14, 1, '#29224d');
-    rect(6, 1, 8, 3, '#29224d');
-    rect(8, 0, 4, 2, '#ffd257');
+    rect(4, 7, 32, 4, O);
+    rect(5, 8, 30, 2, '#29224d');
+    rect(11, 1, 18, 7, O);
+    rect(12, 2, 16, 5, '#352b63');
+    rect(16, 0, 8, 3, '#ffd257');
+    rect(12, 6, 16, 1, '#ffd257');
   } else if (d.hat === 'talisman') {
-    rect(4, 2, 12, 3, O);
-    rect(5, 3, 10, 2, '#293259');
-    rect(9, 5, 2, 4, '#fff2b3'); // talisman paper
+    rect(7, 4, 26, 6, O);
+    rect(8, 5, 24, 4, '#293259');
+    rect(12, 3, 16, 2, '#3c487d');
+    rect(18, 9, 4, 8, '#fff2b3');
+    rect(19, 11, 2, 4, '#d9483b');
   } else if (d.hat === 'foxears') {
-    rect(5, 0, 2, 4, O); px(6, 1, d.hair); px(6, 2, d.hair);
-    rect(13, 0, 2, 4, O); px(13, 1, d.hair); px(13, 2, d.hair);
+    rect(9, 0, 5, 8, O); rect(10, 1, 3, 6, hair); rect(11, 2, 1, 4, hairHi);
+    rect(26, 0, 5, 8, O); rect(27, 1, 3, 6, hair); rect(28, 2, 1, 4, hairSh);
   } else if (d.hat === 'catbuns') {
-    rect(5, 2, 3, 3, d.hair); px(6, 2, d.hairHi);
-    rect(12, 2, 3, 3, d.hair); px(13, 2, d.hairHi);
+    rect(9, 3, 6, 6, O); rect(10, 4, 4, 4, hair); rect(11, 4, 2, 2, hairHi);
+    rect(25, 3, 6, 6, O); rect(26, 4, 4, 4, hair); rect(27, 4, 2, 2, hairHi);
   } else if (d.hat === 'buns') {
-    rect(4, 2, 3, 3, '#e6b839'); px(5, 3, d.hair);
-    rect(13, 2, 3, 3, '#e6b839'); px(14, 3, d.hair);
+    rect(7, 3, 6, 6, O); rect(8, 4, 4, 4, '#e6b839'); rect(9, 5, 2, 2, hair);
+    rect(27, 3, 6, 6, O); rect(28, 4, 4, 4, '#e6b839'); rect(29, 5, 2, 2, hair);
   } else if (d.hat === 'goggles') {
-    rect(6, 4, 3, 2, '#4cc2ff'); rect(11, 4, 3, 2, '#4cc2ff');
-    px(9, 4, '#9e6238'); px(10, 4, '#9e6238');
+    rect(11, 7, 7, 4, O); rect(12, 8, 5, 2, '#4cc2ff'); px(13, 8, '#ffffff');
+    rect(22, 7, 7, 4, O); rect(23, 8, 5, 2, '#4cc2ff'); px(24, 8, '#ffffff');
+    rect(18, 8, 4, 2, '#9e6238');
   } else if (d.hat === 'leafcrown') {
-    px(8, 2, '#73d94e'); px(9, 2, '#b8ff99'); px(10, 2, '#73d94e'); px(11, 3, '#73d94e');
+    rect(15, 3, 4, 3, '#73d94e'); rect(16, 3, 2, 2, '#b8ff99');
+    rect(20, 4, 4, 3, '#52b835'); px(21, 4, '#b8ff99');
   } else if (d.hat === 'tengu') {
-    rect(13, 2, 3, 3, '#e63946'); px(14, 3, '#ffffff');
+    rect(26, 4, 6, 5, O); rect(27, 5, 4, 3, '#e63946'); px(28, 6, '#ffffff');
   } else if (d.hat === 'maid') {
-    rect(6, 2, 8, 2, '#ffffff'); px(9, 2, '#d44c5a');
+    rect(11, 3, 18, 4, O); rect(12, 4, 16, 2, '#ffffff'); rect(18, 4, 4, 2, '#d44c5a');
   } else if (d.hat === 'beret' || d.hat === 'cap') {
-    rect(5, 2, 10, 3, d.trim);
-    rect(7, 1, 6, 2, d.trim);
+    rect(9, 4, 22, 5, O); rect(10, 5, 20, 3, trim);
+    rect(13, 2, 14, 3, trimHi);
   } else if (d.hat === 'hairpin') {
-    px(13, 4, d.trim); px(14, 5, '#ffd700');
+    rect(26, 7, 4, 3, trimHi); px(28, 8, '#ffd700');
   } else if (d.hat === 'veil') {
-    rect(4, 3, 12, 3, '#2b1826');
-    rect(14, 5, 2, 9, '#3d2236');
+    rect(8, 6, 24, 5, '#2b1826');
+    rect(27, 10, 4, 17, '#3d2236');
   } else if (d.hat === 'ahoge') {
-    px(10, 2, d.hair); px(11, 1, d.hairHi);
-  } else if (d.hat === 'inteyvat') {
-    // Lumine's twin Inteyvat white-blue flowers
-    rect(12, 3, 3, 3, '#ffffff');
-    px(13, 4, '#7fd4ff'); px(14, 3, '#7fd4ff'); px(15, 5, '#e8f4ff');
+    rect(19, 2, 3, 3, hair); px(21, 1, hairHi);
   }
 
-  // Body & Outfit
-  rect(5, 13, 10, 7, O);
-  rect(6, 14, 8, 5, d.outfit);
-  if (d.cropTop) {
-    // Aether's white scarf & exposed midriff
-    rect(6, 13, 8, 2, '#f4f6fa');
-    px(12, 14, '#e6b848');
-    rect(8, 17, 4, 2, d.skin);
-    px(9, 18, '#2b2024'); px(10, 18, '#ffd452');
-  } else if (d.dress) {
-    // Lumine's flared white dress with gold accents
-    rect(5, 17, 10, 3, '#eef4ff');
-    px(6, 18, '#e6bd4c'); px(13, 18, '#e6bd4c');
-    px(9, 14, '#85c8ff'); px(10, 14, '#85c8ff');
-  } else {
-    // Trim / Vision gem on chest
-    rect(8, 14, 4, 2, d.trim);
-    px(9, 16, d.aura);
-    px(10, 16, '#ffffff');
-  }
+  // 6. Body & Outfit with Pixel Shading & Folds
+  rect(10, 26, 20, 14, O);
+  rect(11, 27, 18, 12, out);
+  rect(12, 27, 8, 10, outHi);  // left-side light
+  rect(24, 27, 5, 11, outSh);  // right-side ambient shadow
+  rect(11, 37, 18, 2, outDeep); // hem shadow
 
-  // Arms
-  rect(4, 14, 2, 4, O);
-  px(4, 15, d.outfit); px(4, 17, d.skin);
-  rect(14, 14, 2, 4, O);
-  px(15, 15, d.outfit); px(15, 17, d.skin);
+  // Collar, Trim & Glowing Vision Gem
+  rect(15, 27, 10, 4, trim);
+  rect(16, 27, 5, 2, trimHi);
+  rect(21, 28, 4, 2, trimSh);
+  // Belt / Waistline
+  rect(11, 35, 18, 2, outDeep);
+  rect(18, 35, 4, 2, '#ffd452');
+  // Vision Gem on chest
+  rect(18, 31, 4, 3, '#1a1529');
+  rect(19, 31, 2, 2, d.aura || '#ffd452');
+  px(19, 31, '#ffffff');
 
-  // Legs & Boots
-  rect(6, 20, 3, 4, O);
-  rect(7, 20, 2, 3, d.skin);
-  px(7, 22, d.outfit); px(8, 22, d.outfit);
-  rect(11, 20, 3, 4, O);
-  rect(11, 20, 2, 3, d.skin);
-  px(11, 22, d.outfit); px(12, 22, d.outfit);
+  // 7. Articulated Sleeves & Hands
+  rect(7, 27, 4, 9, O);
+  rect(8, 28, 2, 5, outHi);
+  rect(8, 33, 2, 2, skin);
+  rect(29, 27, 4, 9, O);
+  rect(30, 28, 2, 5, outSh);
+  rect(30, 33, 2, 2, skinSh);
+
+  // 8. Legs & Shaded Boots
+  // Left Leg
+  rect(12, 39, 6, 9, O);
+  rect(13, 39, 4, 5, skin);
+  px(13, 39, skinSh); // skirt/coat shadow on thigh
+  rect(13, 44, 4, 3, out);
+  rect(13, 44, 2, 2, outHi);
+  rect(13, 47, 4, 1, outDeep);
+  // Right Leg
+  rect(22, 39, 6, 9, O);
+  rect(23, 39, 4, 5, skinSh);
+  rect(23, 44, 4, 3, outSh);
+  rect(23, 47, 4, 1, outDeep);
 
   return canvas;
 }
