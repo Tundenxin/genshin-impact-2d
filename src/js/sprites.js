@@ -1605,10 +1605,11 @@ const CUSTOM_CHAR_SPRITES = {
       D: '#b2b8d4', // hair shadow
       K: '#1a1b24', // shoes
       S: '#ffe0cc', // face & hands skin
-      P: '#d99f8c', // ear shade & mouth
+      P: '#b07266', // serious firm mouth & ear shade
       N: '#262b4f', // Jujutsu uniform dark navy
       M: '#1b1f3b', // uniform shadow & collar fold
       E: '#4cc2ff', // Six Eyes sky-blue iris
+      B: '#102854', // deep cobalt upper lid & pupil
       C: '#ffffff', // Six Eyes bright highlight
     },
     rows: [
@@ -1621,12 +1622,12 @@ const CUSTOM_CHAR_SPRITES = {
       'OWWWWWWHWWWHWWWHWWO.',
       '.OWWHWHWHHWHWHWHWO..',
       '.OHHHDDHHSHHDDHHDO..',
-      '..OOHHSSSSSSSSHHOO..',
-      '..OSOSOOSSSSOOSOSO..',
-      '..OSOSCESSSSECSOSO..',
+      '..OOHHOOSSSSOOHHOO..',
+      '..OSOSBCSSSSCBOSOO..',
       '..OSOSEESSSSEESOSO..',
       '...OOSSSSSSSSSSOO...',
-      '...OOSSSSPPSSSSOO...',
+      '...OOSSSSSSSSSSOO...',
+      '...OOSSSPPPPSSSOO...',
       '....OOSSSSSSSSOO....',
       '....OOMMMMMMMMOO....',
       '...OMNNNNMMNNNNMO...',
@@ -1652,10 +1653,11 @@ const CUSTOM_CHAR_SPRITES = {
       D: '#b2b8d4',
       K: '#1a1b24',
       S: '#ffe0cc',
-      P: '#d99f8c',
+      P: '#b07266',
       N: '#262b4f',
       M: '#1b1f3b',
       E: '#4cc2ff',
+      B: '#102854',
       C: '#ffffff',
     },
     rows: [
@@ -1668,12 +1670,12 @@ const CUSTOM_CHAR_SPRITES = {
       'OWWWWWWHWWWHWWWHWWO.',
       '.OWWHWHWHHWHWHWHWO..',
       '.OHHHDDHHSHHDDHHDO..',
-      '..OOHHSSSSSSSSHHOO..',
-      '..OSOSOOSSSSOOSOSO..',
-      '..OSOSCESSSSECSOSO..',
+      '..OOHHOOSSSSOOHHOO..',
+      '..OSOSBCSSSSCBOSOO..',
       '..OSOSEESSSSEESOSO..',
       '...OOSSSSSSSSSSOO...',
-      '...OOSSSSPPSSSSOO...',
+      '...OOSSSSSSSSSSOO...',
+      '...OOSSSPPPPSSSOO...',
       '....OOSSSSSSSSOO....',
       '....OOMMMMMMMMOO....',
       '...OMNNNNMMNNNNMO...',

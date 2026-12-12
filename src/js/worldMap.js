@@ -1751,7 +1751,8 @@ class StarterWorldMap {
       Math.hypot(this.player.x - this.player.nahidaShrine.x, this.player.y - this.player.nahidaShrine.y) <= this.player.nahidaShrine.r;
     const shrineBonus = (inShrine && elementType !== 'phys') ? 1.2 : 1.0;
     const gojoDomainBonus = (ch.id === 'gojo' && (this.player.infiniteVoidTimer || 0) > 0) ? 1.50 : 1.0;
-    let finalDmg = Math.round(amount * (1 + st.constDmgBonus) * eyeBurstBonus * shrineBonus * gojoDomainBonus);
+    const gojoSixEyesMult = (ch.id === 'gojo' && this.engine.getEquippedWeapon(ch)?.id !== 'six_eyes') ? 0.64 : 1.0; // -36% DMG without Six Eyes
+    let finalDmg = Math.round(amount * (1 + st.constDmgBonus) * eyeBurstBonus * shrineBonus * gojoDomainBonus * gojoSixEyesMult);
     let reactionLabel = null;
 
     if (elementType === 'pyro' && en.elementAura === 'hydro') {
@@ -1804,7 +1805,11 @@ class StarterWorldMap {
       }
     }
 
-    en.hp = Math.max(0, en.hp - finalDmg);
+    if (en.kind === 'dummy') {
+      en.hp = en.maxHp; // Training dummy has infinite HP
+    } else {
+      en.hp = Math.max(0, en.hp - finalDmg);
+    }
     en.hitTimer = 10;
     if (applyBlossom) en.blossomTimer = 240; // 4s Blood Blossom DoT
 
@@ -1937,7 +1942,8 @@ class StarterWorldMap {
 
   damagePlayer(amount) {
     const ch = this.getActiveChar();
-    if (ch.id === 'gojo' && (this.player.gojoInfinityCharges || 0) > 0) {
+    const hasSixEyes = ch.id === 'gojo' && this.engine.getEquippedWeapon(ch)?.id === 'six_eyes';
+    if (hasSixEyes && (this.player.gojoInfinityCharges || 0) > 0) {
       this.player.gojoInfinityCharges--;
       this.effects.push({ type: 'ring', x: this.player.x, y: this.player.y - 8, r: 6, maxR: 22, color: '#78d8ff', life: 12, maxLife: 12 });
       this.addFloatingText(this.player.x, this.player.y - 24, `∞ Vô Hạ Hạn! (${this.player.gojoInfinityCharges}/3)`, '#78d8ff');
@@ -4426,10 +4432,11 @@ class StarterWorldMap {
       return;
     }
 
-    // Gojo Satoru fights bare-handed with Cursed Energy; draw 2-hand/1-hand punches + thin circular Infinity passive barrier
+    // Gojo Satoru fights bare-handed with Cursed Energy; draw 2-hand/1-hand punches + thin circular Infinity passive barrier (requires Six Eyes)
     if (actor.charItem.id === 'gojo') {
-      const charges = actor.kind === 'player' ? (this.player.gojoInfinityCharges ?? 3) : 3;
-      if (charges > 0) {
+      const hasSixEyes = actor.kind === 'player' && this.engine.getEquippedWeapon(actor.charItem)?.id === 'six_eyes';
+      const charges = actor.kind === 'player' ? (this.player.gojoInfinityCharges ?? 3) : 0;
+      if (hasSixEyes && charges > 0) {
         ctx.save();
         ctx.strokeStyle = 'rgba(128, 224, 255, 0.82)';
         ctx.lineWidth = 1.15;
