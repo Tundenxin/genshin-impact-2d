@@ -1585,33 +1585,33 @@ const CUSTOM_CHAR_SPRITES = {
       R: '#8f1f42', // crimson obi sash
     },
     rows: [
-      '.......OOO..............',
-      '......OGGGOOOOO.........',
-      '.....OGGOHHLLLLHO.......',
-      '....OGFOHHHHHHHHHO......',
-      '...OFFWOHHHHHHHHHHO.....',
-      '...OFOOHHHHHHHHHHHHO....',
-      '...OHHHHHHHHHDDDDHHO....',
-      '..OHHHHOHHHHHHHHHHHO....',
-      '..OHHHOSSSSSSSSOOHHO....',
-      '..OHHOSOOSSSSOOSOHHDO...',
-      '..ODHOSWESSSEWSSOHHDO...',
-      '..ODHOSEESSSEEESOHHDO...',
-      '...OHOOSPSSSSPSPOHDO....',
-      '...OH..OSSSSSSO.OHDO....',
-      '...O..OWWKKWWO..OHDO....',
-      '.....OMWKKKKWMO.OHHO....',
-      '.....OMORRRRRROMOHHO....',
-      '....OMMORRGRRROMOHDO....',
-      '....OSOOOKKKKOOOSOGHO...',
-      '.....O..OKKKKO..OOHHO...',
-      '........OKSSKO....OGHO..',
-      '........OBSSBO....OHDO..',
-      '.......OBBOOBBO....OO...',
-      '.......OBBOOBBO.........',
-      '.......OBBOOBBO.........',
-      '.......OBBOOBBO.........',
-      '........OO..OO..........',
+      '......OOO...............',
+      '.....OGGGOOOOO..........',
+      '....OGGOHHHLLLHO........',
+      '...OGFFOHHHHHHHHHHO.....',
+      '..OFFWOHHHHHHHHHHHHO....',
+      '..OFFOHHHHHHHHHHHHHHO...',
+      '..OHGHHHHHHHHDDDDHHHO...',
+      '.OHHHHOHHHHHHHHHHHHHO...',
+      '.OHHHOSSSSSSSSSSOHHHO...',
+      '.OHHOSOOSSSSSSOOSOHHO...',
+      '.ODHOSWESSSEWSSSOHHDO...',
+      '.ODHOSEESSSEEESSOHHDO...',
+      '..OHOOSPSSSSPSPOHHDO....',
+      '..OH..OSSSSSSO.OHHHO....',
+      '..O..OWWKKWWO..OHLHO....',
+      '....OMWKKKKWMO.OHHDO....',
+      '....OMORRRRRROMOHLHO....',
+      '...OMMORRGRRROMOHHDO....',
+      '...OSOOOKKKKOOOSOHHO....',
+      '....O..OKKKKO..OOHDO....',
+      '.......OKSSKO....OGHO...',
+      '.......OBSSBO....OHDO...',
+      '......OBBOOBBO...OHHO...',
+      '......OBBOOBBO....OO....',
+      '......OBBOOBBO..........',
+      '......OBBOOBBO..........',
+      '.......OO..OO...........',
       '........................'
     ]
   },
@@ -2445,11 +2445,12 @@ function buildDirectionalCharFrame(spriteKey, dir, state, frameIdx) {
   const isRun = state === 'run';
   const meta = getCharMeta(spriteKey);
 
-  // 6-frame gait tables matching 2D RPG sprite sheets
-  const bobTable = isMove ? [0, -1, -2, 0, -1, -2] : [0, 0, 1, 0, 0, 1];
-  const legLiftL = isMove ? [0, 2, 3, 0, 0, 0] : [0, 0, 0, 0, 0, 0];
-  const legLiftR = isMove ? [0, 0, 0, 0, 2, 3] : [0, 0, 0, 0, 0, 0];
-  const strideTable = isMove ? (isRun ? [3, 4, 2, -3, -4, -2] : [2, 3, 1, -2, -3, -1]) : [0, 0, 0, 0, 0, 0];
+  // 6-frame gait tables matching 2D RPG sprite sheets (hip-pivoted stride + natural vertical bounce)
+  const bobTable = isMove ? [0, -1, 0, 0, -1, 0] : [0, 0, 1, 0, 0, 1];
+  const legLiftL = isMove ? [0, 2, 1, 0, 0, 0] : [0, 0, 0, 0, 0, 0];
+  const legLiftR = isMove ? [0, 0, 0, 0, 2, 1] : [0, 0, 0, 0, 0, 0];
+  const angleTable = isMove ? (isRun ? [0.34, 0.44, 0.16, -0.34, -0.44, -0.16] : [0.24, 0.32, 0.10, -0.24, -0.32, -0.10]) : [0, 0, 0, 0, 0, 0];
+  const strideTable = isMove ? (isRun ? [2, 3, 1, -2, -3, -1] : [1.5, 2, 0.5, -1.5, -2, -0.5]) : [0, 0, 0, 0, 0, 0];
 
   const fi = frameIdx % 6;
   const bob = Math.round(bobTable[fi] * (h / 48));
@@ -2504,17 +2505,21 @@ function buildDirectionalCharFrame(spriteKey, dir, state, frameIdx) {
 
   if (dir === 'side') {
     const stride = Math.round(strideTable[fi] * (w / 40));
-    const lUp = Math.round(legLiftL[fi] * (h / 48));
-    const rUp = Math.round(legLiftR[fi] * (h / 48));
+    const ang = angleTable[fi];
+    const hipX = Math.floor(w * 0.48);
+    const hipY = legSrcY + bob;
+    const drawLegPivot = (srcX, angleRad, xShift, alpha) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(hipX + xShift, hipY);
+      ctx.rotate(angleRad);
+      ctx.drawImage(base, srcX, legSrcY, Math.floor(w * 0.34), legH, -Math.floor(w * 0.17), 0, Math.floor(w * 0.34), legH);
+      ctx.restore();
+    };
 
-    // Back & front legs anchored deeply into the hip (legSrcY -> splitY)
-    ctx.save();
-    ctx.globalAlpha = 0.88;
-    ctx.drawImage(base, halfW - Math.floor(w * 0.2), legSrcY, Math.floor(w * 0.36), legH,
-      Math.floor(w * 0.34) - stride, legSrcY + bob - rUp, Math.floor(w * 0.34), legH);
-    ctx.restore();
-    ctx.drawImage(base, Math.floor(w * 0.2), legSrcY, Math.floor(w * 0.36), legH,
-      Math.floor(w * 0.32) + stride, legSrcY + bob - lUp, Math.floor(w * 0.34), legH);
+    // Hip-pivoted back & front legs kicking naturally forward/backward
+    drawLegPivot(halfW - Math.floor(w * 0.18), -ang, -stride * 0.4, 0.85);
+    drawLegPivot(Math.floor(w * 0.22), ang, stride * 0.4, 1);
 
     // Side-profile upper body
     const lean = isRun ? Math.max(1, Math.floor(w * 0.05)) : 0;
