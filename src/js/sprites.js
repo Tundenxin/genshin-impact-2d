@@ -1526,6 +1526,55 @@ const CUSTOM_CHAR_SPRITES = {
       '......OOOOO...OOOOO.....',
       '........................'
     ]
+  },
+  char_furina: {
+    palette: {
+      O: '#4d3645', // soft plum-brown RPG outline
+      N: '#24305e', // deep navy hat & coat
+      B: '#184ee6', // royal blue ribbon & bow
+      C: '#6be8ff', // bright cyan hydro gem & highlight
+      G: '#c99b52', // crown & button gold
+      W: '#f0f3ff', // bright white-lavender hair
+      H: '#d8dcf5', // mid lavender-white hair
+      D: '#a3a2cf', // hair shadow
+      M: '#c4f4ff', // cyan hair strand accent
+      S: '#ffe4d6', // skin
+      P: '#f2a49e', // blush
+      E: '#2274f0', // hydro blue eye
+      L: '#7894db', // inner vest light blue-purple
+      K: '#1b1d33', // black collar / thigh band / shoes
+      A: '#f7f9ff', // white ankle socks
+    },
+    rows: [
+      '...........OOOO.........',
+      '..........OGCGO.........',
+      '..OOO...OOOBGGOO........',
+      '.OH.HO.ONNNBGBGGO.......',
+      '.OH..OONNNBBBCGGO.......',
+      '..OOOHNNNNNBBBBBGO......',
+      '..OHWWWNNNNNBBBNO.......',
+      '.OHWWWWWHNNNWWHO........',
+      'OWWWWWWWMMWWWWHO........',
+      '.OWWWWHHHMMWWWWHO.......',
+      '.OHHHWSHHSHWWWHHO.......',
+      '..OHHSHESSEHHWHDO.......',
+      '..OHHSPEEEPSSHHDO.......',
+      '..ODHOOOOOOOOHDDO.......',
+      '...O.ONKCKNO.ODO........',
+      '....ONCKLKCNNO..........',
+      '...ONNGLLLGNNNO.........',
+      '..ONGNNLLLNNNGNO........',
+      '..ONKONLLLNOKNNO........',
+      '..OSOBBCLLNCCOSO........',
+      '..O.OBBNOONNO.O.........',
+      '...OBBOKSSKNO...........',
+      '...ONNOSKKSNO...........',
+      '....ONOSSOSNO...........',
+      '...ONDNOSSONO...........',
+      '...ODNO.AA.NO...........',
+      '..ODNO.OKK.KO...........',
+      '..OOO..OOOOOO...........'
+    ]
   }
 };
 
