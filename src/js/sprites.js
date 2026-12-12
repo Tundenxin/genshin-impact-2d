@@ -1569,48 +1569,50 @@ const CUSTOM_CHAR_SPRITES = {
   },
   char_raiden: {
     palette: {
-      O: '#1c172b', // Eastward outline
-      H: '#5e3b8c', // deep violet hair
-      L: '#8f66c4', // lavender hair highlight
-      D: '#3b215e', // hair shadow
-      G: '#f2c94c', // gold hairpin & trim
-      F: '#e0a8ff', // flower hair ornament
-      S: '#ffe2d6', // skin
-      P: '#eb9eb0', // blush
-      E: '#c47dff', // electro eye
-      K: '#482473', // kimono purple
-      M: '#7a4ca8', // sleeve lavender
-      B: '#1f162b', // dark navy/black
-      R: '#a82848', // crimson obi ribbon
-      W: '#f5eeff', // white highlight
+      O: '#191229', // deep plum-black outline
+      H: '#3c2463', // deep violet hair
+      L: '#593b8a', // soft violet hair highlight
+      D: '#271645', // deep hair shadow
+      G: '#f2cc72', // gold fan hairpin & waist cord
+      F: '#b894ff', // light violet hair flower
+      W: '#f7f2ff', // crisp white collar & flower center
+      S: '#ffe8de', // pale skin
+      P: '#f2a8b8', // soft blush
+      E: '#a65eff', // electro violet iris
+      K: '#b896e8', // kimono lavender
+      M: '#7249a8', // kimono sleeve shade
+      B: '#1d1430', // dark thigh-high boots
+      R: '#8f1f42', // crimson obi sash
     },
     rows: [
-      '.......OOOOOOOO.......',
-      '.....OOHLLLLHHO.......',
-      '....OHLLLHHHHHFO......',
-      '...OHHLLLLHHHFFGO.....',
-      '...OHHHHHDDDDHHHO.....',
-      '...OHHOSSSOSSOHHO.....',
-      '...OHOSESSSESOHHO.....',
-      '...ODOSPSSSPSSHDO.....',
-      '...OHH.OSSSSO.HDO.....',
-      '...OHD.OBBBBO.HDO.....',
-      '...OHD.OKKKKO.HDO.....',
-      '..OMKDOOKWWKOOOKMO....',
-      '..OMMOKKKKKKKKOMMO....',
-      '..OMMOKRRRRRRKOMMO....',
-      '..OMSOOKRGRRKOOSMO....',
-      '...OO..OKKKKO..OO.....',
-      '.......OKKKKO.........',
-      '......OKKSSKKO........',
-      '......OKSSSSKO........',
-      '......OKS..SKO........',
-      '......OHB..BHO........',
-      '......OBB..BBO........',
-      '......OBB..BBO........',
-      '......OOB..BOO........',
-      '.......OO..OO.........',
-      '......................'
+      '.......OOO..............',
+      '......OGGGOOOOO.........',
+      '.....OGGOHHLLLLHO.......',
+      '....OGFOHHHHHHHHHO......',
+      '...OFFWOHHHHHHHHHHO.....',
+      '...OFOOHHHHHHHHHHHHO....',
+      '...OHHHHHHHHHDDDDHHO....',
+      '..OHHHHOHHHHHHHHHHHO....',
+      '..OHHHOSSSSSSSSOOHHO....',
+      '..OHHOSESSSSSESOHHDO....',
+      '..ODHOSESSSSSESOHHDO....',
+      '..ODHOOPSSSSSSPOHHDO....',
+      '...OHO..OSSSSO..HDO.....',
+      '...OH..OWWKKWWO.HDO.....',
+      '...O..OMWKKKKWMO.O......',
+      '.....OMKKKKKKKKMO.......',
+      '.....OMORRRRRROMO.......',
+      '....OMMORRGRRROMMO......',
+      '....OSOOOKKKKOOOSO......',
+      '.....O..OKKKKO..OO......',
+      '........OKSSKO..........',
+      '........OBSSBO..........',
+      '.......OBBOOBBO.........',
+      '.......OBBOOBBO.........',
+      '.......OBBOOBBO.........',
+      '.......OBBOOBBO.........',
+      '........OO..OO..........',
+      '........................'
     ]
   },
   char_nahida: {
@@ -2404,7 +2406,7 @@ const CHAR_STYLE_META = {
   char_gojo:   { hair: '#f4f6ff', hairSh: '#b2b8d4', coat: '#262b4f', blindfold: '#1a1b24', hatTop: 0.34, faceTop: 0.34, faceBot: 0.54 },
   char_furina: { hair: '#f2f6ff', hairSh: '#d6dff2', coat: '#1c2659', hatTop: 0.30, faceTop: 0.42, faceBot: 0.58 },
   char_hutao:  { hair: '#54322b', hairSh: '#361f1b', coat: '#2b181f', hatTop: 0.25, faceTop: 0.28, faceBot: 0.45 },
-  char_raiden: { hair: '#5e3b8c', hairSh: '#3b215e', coat: '#482473', hatTop: 0.16, faceTop: 0.22, faceBot: 0.40 },
+  char_raiden: { hair: '#3c2463', hairSh: '#271645', coat: '#7249a8', hatTop: 0.14, faceTop: 0.28, faceBot: 0.48 },
   char_nahida: { hair: '#f4faee', hairSh: '#dcebd5', coat: '#f4faee', hatTop: 0.18, faceTop: 0.26, faceBot: 0.42 },
   char_aether: { hair: '#f5dc96', hairSh: '#d4b36a', coat: '#f4f7ff', hatTop: 0.18, faceTop: 0.28, faceBot: 0.46 },
   char_lumine: { hair: '#f7e09e', hairSh: '#d6b66e', coat: '#f7f9ff', hatTop: 0.18, faceTop: 0.28, faceBot: 0.46 },
