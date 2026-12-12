@@ -2397,3 +2397,162 @@ function drawSpriteToCanvas(targetCanvas, spriteKey, item = null, pixelScale = 4
   ctx.drawImage(src, dx, dy, dw, dh);
   ctx.imageSmoothingEnabled = false;
 }
+
+// === UNIFIED 3-DIRECTION (DOWN / SIDE / UP) 6-FRAME CHARACTER ANIMATOR ===
+const CHAR_DIR_CACHE = {};
+const CHAR_STYLE_META = {
+  char_gojo:   { hair: '#f4f6ff', hairSh: '#b2b8d4', coat: '#262b4f', blindfold: '#1a1b24', hatTop: 0.34, faceTop: 0.34, faceBot: 0.54 },
+  char_furina: { hair: '#f2f6ff', hairSh: '#d6dff2', coat: '#1c2659', hatTop: 0.30, faceTop: 0.42, faceBot: 0.58 },
+  char_hutao:  { hair: '#54322b', hairSh: '#361f1b', coat: '#2b181f', hatTop: 0.25, faceTop: 0.28, faceBot: 0.45 },
+  char_raiden: { hair: '#5e3b8c', hairSh: '#3b215e', coat: '#482473', hatTop: 0.16, faceTop: 0.22, faceBot: 0.40 },
+  char_nahida: { hair: '#f4faee', hairSh: '#dcebd5', coat: '#f4faee', hatTop: 0.18, faceTop: 0.26, faceBot: 0.42 },
+  char_aether: { hair: '#f5dc96', hairSh: '#d4b36a', coat: '#f4f7ff', hatTop: 0.18, faceTop: 0.28, faceBot: 0.46 },
+  char_lumine: { hair: '#f7e09e', hairSh: '#d6b66e', coat: '#f7f9ff', hatTop: 0.18, faceTop: 0.28, faceBot: 0.46 },
+};
+
+function getCharMeta(spriteKey) {
+  if (CHAR_STYLE_META[spriteKey]) return CHAR_STYLE_META[spriteKey];
+  const d = CHAR_DESIGNS[spriteKey];
+  if (d) {
+    return {
+      hair: d.hair || '#4a3530',
+      hairSh: shadeHex(d.hair || '#4a3530', -28),
+      coat: d.outfit || '#2d354f',
+      hatTop: 0.20,
+      faceTop: 0.30,
+      faceBot: 0.50
+    };
+  }
+  return { hair: '#4a3530', hairSh: '#2e1f1b', coat: '#2d354f', hatTop: 0.20, faceTop: 0.30, faceBot: 0.50 };
+}
+
+function buildDirectionalCharFrame(spriteKey, dir, state, frameIdx) {
+  const base = spriteKey === 'char_furina'
+    ? getFurinaAnimFrame(state === 'hit' || state === 'skill' || state === 'attack' ? state : 'idle', frameIdx * 6)
+    : getSpriteCanvas(spriteKey);
+  const w = base.width;
+  const h = base.height;
+  const out = document.createElement('canvas');
+  out.width = w;
+  out.height = h;
+  const ctx = out.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  const isMove = state === 'walk' || state === 'run';
+  const isRun = state === 'run';
+  const meta = getCharMeta(spriteKey);
+
+  // 6-frame gait tables matching 2D RPG sprite sheets
+  const bobTable = isMove ? [0, -1, -2, 0, -1, -2] : [0, 0, 1, 0, 0, 1];
+  const legLiftL = isMove ? [0, 2, 3, 0, 0, 0] : [0, 0, 0, 0, 0, 0];
+  const legLiftR = isMove ? [0, 0, 0, 0, 2, 3] : [0, 0, 0, 0, 0, 0];
+  const strideTable = isMove ? (isRun ? [3, 4, 2, -3, -4, -2] : [2, 3, 1, -2, -3, -1]) : [0, 0, 0, 0, 0, 0];
+
+  const fi = frameIdx % 6;
+  const bob = Math.round(bobTable[fi] * (h / 48));
+  const splitY = Math.floor(h * 0.76);
+  const legH = h - splitY;
+  const halfW = Math.floor(w / 2);
+
+  if (dir === 'up') {
+    // BACK VIEW: upper body + head covered with back hair (+ blindfold strap for Gojo)
+    ctx.drawImage(base, 0, 0, w, splitY, 0, bob, w, splitY);
+
+    // Paint back of head over face area (keep hat/crown intact)
+    const fY0 = Math.floor(h * meta.faceTop) + bob;
+    const fY1 = Math.floor(h * meta.faceBot) + bob;
+    const fX0 = Math.floor(w * 0.25);
+    const fW = Math.floor(w * 0.50);
+    ctx.fillStyle = meta.hair;
+    ctx.fillRect(fX0, fY0, fW, Math.max(2, fY1 - fY0));
+    ctx.fillStyle = meta.hairSh;
+    ctx.fillRect(fX0, Math.floor((fY0 + fY1) * 0.55), fW, Math.max(2, Math.floor((fY1 - fY0) * 0.45)));
+    if (meta.blindfold) {
+      ctx.fillStyle = meta.blindfold;
+      ctx.fillRect(fX0, fY0, fW, Math.max(2, Math.floor((fY1 - fY0) * 0.45)));
+    }
+    // Back of coat seam
+    ctx.fillStyle = shadeHex(meta.coat, -22);
+    ctx.fillRect(Math.floor(w * 0.48), Math.floor(h * 0.56) + bob, Math.max(1, Math.floor(w * 0.04)), Math.floor(h * 0.18));
+
+    // Back-view alternating legs stepping
+    const lUp = Math.round(legLiftL[fi] * (h / 48));
+    const rUp = Math.round(legLiftR[fi] * (h / 48));
+    ctx.drawImage(base, 0, splitY, halfW, legH, 0, splitY - lUp, halfW, legH);
+    ctx.drawImage(base, halfW, splitY, w - halfW, legH, halfW, splitY - rUp, w - halfW, legH);
+    return out;
+  }
+
+  if (dir === 'side') {
+    // SIDE PROFILE VIEW: narrow shifted profile + swinging arm + wide forward/back leg stride
+    const stride = Math.round(strideTable[fi] * (w / 40));
+    const lUp = Math.round(legLiftL[fi] * (h / 48));
+    const rUp = Math.round(legLiftR[fi] * (h / 48));
+
+    // Back leg & Front leg stepping wide in opposite directions
+    ctx.save();
+    ctx.globalAlpha = 0.88;
+    ctx.drawImage(base, halfW - Math.floor(w * 0.2), splitY, Math.floor(w * 0.36), legH,
+      Math.floor(w * 0.34) - stride, splitY - rUp, Math.floor(w * 0.34), legH);
+    ctx.restore();
+    ctx.drawImage(base, Math.floor(w * 0.2), splitY, Math.floor(w * 0.36), legH,
+      Math.floor(w * 0.32) + stride, splitY - lUp, Math.floor(w * 0.34), legH);
+
+    // Side-profile upper body (slightly narrower, shifted slightly toward facing direction)
+    const lean = isRun ? Math.max(1, Math.floor(w * 0.05)) : 0;
+    const bodyX = Math.floor(w * 0.10) + lean;
+    const bodyW = Math.floor(w * 0.80);
+    ctx.drawImage(base, Math.floor(w * 0.06), 0, Math.floor(w * 0.88), splitY, bodyX, bob, bodyW, splitY);
+
+    // Swinging side arm at hip level
+    const armY = Math.floor(h * 0.56) + bob;
+    const armH = Math.floor(h * 0.16);
+    const armW = Math.max(3, Math.floor(w * 0.14));
+    const armX = Math.floor(w * 0.43) - Math.round(stride * 0.8) + lean;
+    ctx.fillStyle = '#181424';
+    ctx.fillRect(armX - 1, armY - 1, armW + 2, armH + 2);
+    ctx.fillStyle = meta.coat;
+    ctx.fillRect(armX, armY, armW, armH - 2);
+    ctx.fillStyle = '#ffe0cc';
+    ctx.fillRect(armX, armY + armH - 2, armW, 2);
+    return out;
+  }
+
+  // DOWN (FRONT) VIEW: upper body + swinging outer arms + stepping legs
+  ctx.drawImage(base, 0, 0, w, splitY, 0, bob, w, splitY);
+
+  // Subtle arm swing when walking/running
+  if (isMove) {
+    const armSwL = Math.round((strideTable[fi] > 0 ? -1 : 1) * Math.max(1, h / 44));
+    const armSwR = -armSwL;
+    const armY = Math.floor(h * 0.56);
+    const armH = Math.floor(h * 0.18);
+    const armW = Math.floor(w * 0.18);
+    ctx.clearRect(0, armY + bob, armW, armH);
+    ctx.clearRect(w - armW, armY + bob, armW, armH);
+    ctx.drawImage(base, 0, armY, armW, armH, 0, armY + bob + armSwL, armW, armH);
+    ctx.drawImage(base, w - armW, armY, armW, armH, w - armW, armY + bob + armSwR, armW, armH);
+  }
+
+  const lUp = Math.round(legLiftL[fi] * (h / 48));
+  const rUp = Math.round(legLiftR[fi] * (h / 48));
+  ctx.drawImage(base, 0, splitY, halfW, legH, 0, splitY - lUp, halfW, legH);
+  ctx.drawImage(base, halfW, splitY, w - halfW, legH, halfW, splitY - rUp, w - halfW, legH);
+  return out;
+}
+
+function getDirectionalCharFrame(spriteKey, dir = 'down', state = 'idle', tick = 0) {
+  // Furina uses her dedicated 6-state HD animator on front/attack/skill/hit, and directional animator for walk/run/up/side
+  if (spriteKey === 'char_furina' && (state === 'attack' || state === 'skill' || state === 'hit')) {
+    return getFurinaAnimFrame(state, tick);
+  }
+  const d = (dir === 'up' || dir === 'side') ? dir : 'down';
+  const s = (state === 'run' || state === 'walk') ? state : 'idle';
+  const speed = s === 'run' ? 5 : s === 'walk' ? 7 : 18;
+  const frameIdx = Math.floor(tick / speed) % 6;
+  const key = `${spriteKey}_${d}_${s}_${frameIdx}`;
+  if (!CHAR_DIR_CACHE[key]) {
+    CHAR_DIR_CACHE[key] = buildDirectionalCharFrame(spriteKey, d, s, frameIdx);
+  }
+  return CHAR_DIR_CACHE[key];
+}

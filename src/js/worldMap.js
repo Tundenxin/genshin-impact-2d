@@ -210,6 +210,7 @@ class StarterWorldMap {
       y: 10.5 * 16,
       speed: 1.12, // Reduced 30% from 1.6 for smoother control
       facingLeft: false,
+      facingDir: 'down',
       moving: false,
       walkTimer: 0,
       targetX: null,
@@ -624,6 +625,7 @@ class StarterWorldMap {
       existing.name = msg.name || 'Player';
       existing.uid = msg.uid || '';
       existing.facingLeft = !!msg.facingLeft;
+      existing.facingDir = msg.facingDir || 'down';
       existing.moving = !!msg.moving;
       existing.lastSeen = Date.now();
     } else {
@@ -638,6 +640,7 @@ class StarterWorldMap {
         name: msg.name || 'Player',
         uid: msg.uid || '',
         facingLeft: !!msg.facingLeft,
+        facingDir: msg.facingDir || 'down',
         moving: !!msg.moving,
         chatText: '',
         chatTimer: 0,
@@ -2078,6 +2081,13 @@ class StarterWorldMap {
 
       if (dx < -0.1) this.player.facingLeft = true;
       else if (dx > 0.1) this.player.facingLeft = false;
+      if (Math.abs(dx) >= Math.abs(dy) * 0.85 && Math.abs(dx) > 0.1) {
+        this.player.facingDir = 'side';
+      } else if (dy < -0.1) {
+        this.player.facingDir = 'up';
+      } else if (dy > 0.1) {
+        this.player.facingDir = 'down';
+      }
 
       this.player.moving = true;
       this.player.walkTimer++;
@@ -2544,6 +2554,7 @@ class StarterWorldMap {
         x: Math.round(this.player.x * 10) / 10,
         y: Math.round(this.player.y * 10) / 10,
         facingLeft: this.player.facingLeft,
+        facingDir: this.player.facingDir || 'down',
         moving: this.player.moving,
         charId: this.activeCharId || 'hutao',
         mapId: this.currentMapId
@@ -3050,7 +3061,9 @@ class StarterWorldMap {
             sprite: rCh.sprite,
             name: `[Co-op] ${rp.name}`,
             facingLeft: rp.facingLeft,
-            bob: rp.moving ? (Math.floor(this.tick / 5) % 2 === 0 ? -2 : 0) : 0
+            facingDir: rp.facingDir || 'down',
+            moving: rp.moving,
+            bob: 0
           };
         }),
       {
@@ -3063,9 +3076,8 @@ class StarterWorldMap {
           ? this.engine.state.travelerName
           : (this.engine.state.lang === 'vi' && activeChar.nameVi ? activeChar.nameVi : activeChar.name),
         facingLeft: this.player.facingLeft,
-        bob: this.player.moving
-          ? Math.sin(this.player.walkTimer * (this.player.isRunning ? 0.48 : 0.30)) * (this.player.isRunning ? 1.05 : 0.7)
-          : Math.sin(this.tick * 0.065) * 0.35
+        facingDir: this.player.facingDir || 'down',
+        bob: 0
       }
     ].sort((a, b) => a.y - b.y);
 
@@ -3084,23 +3096,24 @@ class StarterWorldMap {
       ctx.fill();
       ctx.restore();
 
+      const isHumanActor = a.kind === 'player' || a.kind === 'remote' || a.kind === 'npc';
       const isFurinaAnim = a.sprite === 'char_furina' && typeof getFurinaAnimFrame === 'function';
       let spr = getSpriteCanvas(a.sprite);
-      let furinaState = 'idle';
-      if (isFurinaAnim) {
+      if (isHumanActor && typeof getDirectionalCharFrame === 'function') {
+        let cState = 'idle';
         if (a.kind === 'player') {
-          if ((this.player.hitTimer || 0) > 0) furinaState = 'hit';
-          else if ((this.player.skillAnimTimer || 0) > 0) furinaState = 'skill';
-          else if (this.player.attackTimer > 0) furinaState = 'attack';
-          else if (this.player.moving && this.player.isRunning) furinaState = 'run';
-          else if (this.player.moving) furinaState = 'walk';
+          if (isFurinaAnim && (this.player.hitTimer || 0) > 0) cState = 'hit';
+          else if (isFurinaAnim && (this.player.skillAnimTimer || 0) > 0) cState = 'skill';
+          else if (isFurinaAnim && this.player.attackTimer > 0) cState = 'attack';
+          else if (this.player.moving && this.player.isRunning) cState = 'run';
+          else if (this.player.moving) cState = 'walk';
         } else if (a.kind === 'remote' && a.remote?.moving) {
-          furinaState = 'walk';
+          cState = 'walk';
         }
-        const animTick = (furinaState === 'walk' || furinaState === 'run') && a.kind === 'player'
+        const animTick = (cState === 'walk' || cState === 'run') && a.kind === 'player'
           ? this.player.walkTimer
           : this.tick;
-        spr = getFurinaAnimFrame(furinaState, animTick);
+        spr = getDirectionalCharFrame(a.sprite, a.facingDir || 'down', cState, animTick);
       }
       const isGojoSpr = a.sprite === 'char_gojo';
       const dw = isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isFurinaAnim ? 24 : isGojoSpr ? 20 : 22;
@@ -3158,8 +3171,6 @@ class StarterWorldMap {
         ctx.globalAlpha = 0.6;
       }
 
-      const isWalking = (a.kind === 'player' && this.player.moving) || (a.kind === 'remote' && a.remote?.moving);
-      const isRunning = a.kind === 'player' && this.player.moving && this.player.isRunning;
       ctx.save();
       if (a.facingLeft) {
         ctx.translate(dx + dw, dy);
@@ -3167,38 +3178,7 @@ class StarterWorldMap {
       } else {
         ctx.translate(dx, dy);
       }
-
-      if (isWalking && !isFurinaAnim) {
-        if (isRunning) {
-          ctx.translate(dw / 2, dh / 2);
-          ctx.rotate(0.065);
-          ctx.translate(-dw / 2, -dh / 2);
-        }
-        const sw = spr.width;
-        const sh = spr.height;
-        const splitSrcY = Math.floor(sh * 0.72);
-        const splitDstY = Math.floor(dh * 0.72);
-        const legSrcH = sh - splitSrcY;
-        const legDstH = dh - splitDstY;
-        const halfSrcW = Math.floor(sw / 2);
-        const halfDstW = dw / 2;
-        const spdRate = isRunning ? 0.48 : 0.30;
-        const liftAmp = isRunning ? 1.75 : 1.15;
-        const stepAmp = isRunning ? 1.25 : 0.75;
-        const walkPhase = (a.kind === 'player' ? this.player.walkTimer : this.tick) * spdRate;
-        const liftL = Math.max(0, Math.sin(walkPhase)) * liftAmp;
-        const liftR = Math.max(0, -Math.sin(walkPhase)) * liftAmp;
-        const stepL = Math.cos(walkPhase) * stepAmp;
-        const stepR = -stepL;
-
-        // Upper body drawn smoothly
-        ctx.drawImage(spr, 0, 0, sw, splitSrcY, 0, 0, dw, splitDstY + 0.6);
-        // Smoothly alternating left & right legs (walk vs run stride)
-        ctx.drawImage(spr, 0, splitSrcY, halfSrcW, legSrcH, stepL, splitDstY - liftL, halfDstW, legDstH);
-        ctx.drawImage(spr, halfSrcW, splitSrcY, sw - halfSrcW, legSrcH, halfDstW + stepR, splitDstY - liftR, dw - halfDstW, legDstH);
-      } else {
-        ctx.drawImage(spr, 0, 0, dw, dh);
-      }
+      ctx.drawImage(spr, 0, 0, dw, dh);
       ctx.restore();
       ctx.globalAlpha = 1;
 
