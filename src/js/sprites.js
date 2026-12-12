@@ -2451,12 +2451,20 @@ function buildDirectionalCharFrame(spriteKey, dir, state, frameIdx) {
   const fi = frameIdx % 6;
   const bob = Math.round(bobTable[fi] * (h / 48));
   const splitY = Math.floor(h * 0.76);
-  const legH = h - splitY;
+  const overlap = Math.max(3, Math.ceil(h * 0.08)); // 3-4px hip overlap prevents any gap between torso & legs
+  const legSrcY = splitY - overlap;
+  const legH = h - legSrcY;
   const halfW = Math.floor(w / 2);
 
   if (dir === 'up') {
-    // BACK VIEW: upper body + head covered with back hair (+ blindfold strap for Gojo)
-    ctx.drawImage(base, 0, 0, w, splitY, 0, bob, w, splitY);
+    // 1. Draw back-view legs first with hip overlap so torso seals the joint seamlessly
+    const lUp = Math.round(legLiftL[fi] * (h / 48));
+    const rUp = Math.round(legLiftR[fi] * (h / 48));
+    ctx.drawImage(base, 0, legSrcY, halfW, legH, 0, legSrcY + bob - lUp, halfW, legH);
+    ctx.drawImage(base, halfW, legSrcY, w - halfW, legH, halfW, legSrcY + bob - rUp, w - halfW, legH);
+
+    // 2. Draw upper body + head over leg tops
+    ctx.drawImage(base, 0, 0, w, splitY + 1, 0, bob, w, splitY + 1);
 
     // Paint back of head over face area (keep hat/crown intact)
     const fY0 = Math.floor(h * meta.faceTop) + bob;
@@ -2471,38 +2479,30 @@ function buildDirectionalCharFrame(spriteKey, dir, state, frameIdx) {
       ctx.fillStyle = meta.blindfold;
       ctx.fillRect(fX0, fY0, fW, Math.max(2, Math.floor((fY1 - fY0) * 0.45)));
     }
-    // Back of coat seam
     ctx.fillStyle = shadeHex(meta.coat, -22);
     ctx.fillRect(Math.floor(w * 0.48), Math.floor(h * 0.56) + bob, Math.max(1, Math.floor(w * 0.04)), Math.floor(h * 0.18));
-
-    // Back-view alternating legs stepping
-    const lUp = Math.round(legLiftL[fi] * (h / 48));
-    const rUp = Math.round(legLiftR[fi] * (h / 48));
-    ctx.drawImage(base, 0, splitY, halfW, legH, 0, splitY - lUp, halfW, legH);
-    ctx.drawImage(base, halfW, splitY, w - halfW, legH, halfW, splitY - rUp, w - halfW, legH);
     return out;
   }
 
   if (dir === 'side') {
-    // SIDE PROFILE VIEW: narrow shifted profile + swinging arm + wide forward/back leg stride
     const stride = Math.round(strideTable[fi] * (w / 40));
     const lUp = Math.round(legLiftL[fi] * (h / 48));
     const rUp = Math.round(legLiftR[fi] * (h / 48));
 
-    // Back leg & Front leg stepping wide in opposite directions
+    // Back & front legs anchored deeply into the hip (legSrcY -> splitY)
     ctx.save();
     ctx.globalAlpha = 0.88;
-    ctx.drawImage(base, halfW - Math.floor(w * 0.2), splitY, Math.floor(w * 0.36), legH,
-      Math.floor(w * 0.34) - stride, splitY - rUp, Math.floor(w * 0.34), legH);
+    ctx.drawImage(base, halfW - Math.floor(w * 0.2), legSrcY, Math.floor(w * 0.36), legH,
+      Math.floor(w * 0.34) - stride, legSrcY + bob - rUp, Math.floor(w * 0.34), legH);
     ctx.restore();
-    ctx.drawImage(base, Math.floor(w * 0.2), splitY, Math.floor(w * 0.36), legH,
-      Math.floor(w * 0.32) + stride, splitY - lUp, Math.floor(w * 0.34), legH);
+    ctx.drawImage(base, Math.floor(w * 0.2), legSrcY, Math.floor(w * 0.36), legH,
+      Math.floor(w * 0.32) + stride, legSrcY + bob - lUp, Math.floor(w * 0.34), legH);
 
-    // Side-profile upper body (slightly narrower, shifted slightly toward facing direction)
+    // Side-profile upper body
     const lean = isRun ? Math.max(1, Math.floor(w * 0.05)) : 0;
     const bodyX = Math.floor(w * 0.10) + lean;
     const bodyW = Math.floor(w * 0.80);
-    ctx.drawImage(base, Math.floor(w * 0.06), 0, Math.floor(w * 0.88), splitY, bodyX, bob, bodyW, splitY);
+    ctx.drawImage(base, Math.floor(w * 0.06), 0, Math.floor(w * 0.88), splitY + 1, bodyX, bob, bodyW, splitY + 1);
 
     // Swinging side arm at hip level
     const armY = Math.floor(h * 0.56) + bob;
@@ -2518,26 +2518,13 @@ function buildDirectionalCharFrame(spriteKey, dir, state, frameIdx) {
     return out;
   }
 
-  // DOWN (FRONT) VIEW: upper body + swinging outer arms + stepping legs
-  ctx.drawImage(base, 0, 0, w, splitY, 0, bob, w, splitY);
-
-  // Subtle arm swing when walking/running
-  if (isMove) {
-    const armSwL = Math.round((strideTable[fi] > 0 ? -1 : 1) * Math.max(1, h / 44));
-    const armSwR = -armSwL;
-    const armY = Math.floor(h * 0.56);
-    const armH = Math.floor(h * 0.18);
-    const armW = Math.floor(w * 0.18);
-    ctx.clearRect(0, armY + bob, armW, armH);
-    ctx.clearRect(w - armW, armY + bob, armW, armH);
-    ctx.drawImage(base, 0, armY, armW, armH, 0, armY + bob + armSwL, armW, armH);
-    ctx.drawImage(base, w - armW, armY, armW, armH, w - armW, armY + bob + armSwR, armW, armH);
-  }
-
+  // DOWN (FRONT) VIEW: legs first with hip overlap, then seamless upper body + subtle arm sway
   const lUp = Math.round(legLiftL[fi] * (h / 48));
   const rUp = Math.round(legLiftR[fi] * (h / 48));
-  ctx.drawImage(base, 0, splitY, halfW, legH, 0, splitY - lUp, halfW, legH);
-  ctx.drawImage(base, halfW, splitY, w - halfW, legH, halfW, splitY - rUp, w - halfW, legH);
+  ctx.drawImage(base, 0, legSrcY, halfW, legH, 0, legSrcY + bob - lUp, halfW, legH);
+  ctx.drawImage(base, halfW, legSrcY, w - halfW, legH, halfW, legSrcY + bob - rUp, w - halfW, legH);
+
+  ctx.drawImage(base, 0, 0, w, splitY + 1, 0, bob, w, splitY + 1);
   return out;
 }
 
