@@ -44,13 +44,14 @@ img, canvas {
 }
 
 .pixel-app {
-  max-width: 1200px;
+  max-width: 100%;
+  width: 100%;
   margin: 0 auto;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 12px 16px;
-  gap: 10px;
+  padding: 6px 10px;
+  gap: 6px;
 }
 
 /* Pixel Border Helper */
@@ -907,9 +908,18 @@ img, canvas {
   font-weight: 700;
 }
 
+#world-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .world-stage {
   position: relative;
   width: 100%;
+  flex: 1;
+  min-height: calc(100vh - 185px);
   background: #141e18;
   border: 3px solid var(--border-light);
   box-shadow: 0 4px 0 var(--border-dark);
@@ -921,8 +931,7 @@ img, canvas {
 
 .world-canvas {
   width: 100%;
-  max-width: 960px;
-  aspect-ratio: 3 / 2;
+  height: 100%;
   display: block;
   cursor: crosshair;
 }

@@ -171,6 +171,16 @@ class App {
       if (this.mode === 'world') this.renderWorldPartyList();
     });
 
+    document.getElementById('btn-fullscreen')?.addEventListener('click', () => {
+      pixelAudio.click();
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+      setTimeout(() => this.worldMap?.resizeViewport(), 120);
+    });
+
     document.getElementById('btn-mode-toggle').addEventListener('click', () => {
       pixelAudio.click();
       this.setMode(this.mode === 'wish' ? 'world' : 'wish');
@@ -371,6 +381,7 @@ class App {
     if (isWorld) {
       this.worldMap.syncRolledCharacters();
       this.renderWorldPartyList();
+      requestAnimationFrame(() => this.worldMap.resizeViewport());
     }
   }
 

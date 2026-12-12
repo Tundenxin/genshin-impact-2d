@@ -273,6 +273,28 @@ class StarterWorldMap {
     this.loadMap('mondstadt');
     this.bindInput();
     this.syncRolledCharacters();
+    window.addEventListener('resize', () => this.resizeViewport());
+    this.resizeViewport();
+  }
+
+  resizeViewport() {
+    const parent = this.canvas?.parentElement;
+    if (!parent) return;
+    const rect = parent.getBoundingClientRect();
+    if (rect.width < 120 || rect.height < 120) return;
+    const aspect = rect.width / rect.height;
+    let vw = Math.round(240 * aspect);
+    vw = Math.min(this.mapW || 576, Math.max(320, vw));
+    let vh = Math.round(vw / aspect);
+    if (this.mapH && vh > this.mapH) {
+      vh = this.mapH;
+      vw = Math.min(this.mapW || 576, Math.round(vh * aspect));
+    }
+    this.vw = vw;
+    this.vh = vh;
+    this.canvas.width = this.vw * this.renderScale;
+    this.canvas.height = this.vh * this.renderScale;
+    this.ctx.imageSmoothingEnabled = false;
   }
 
   spawnDomainWave(stage) {
@@ -341,6 +363,7 @@ class StarterWorldMap {
     this.cols = def.grid[0].length;
     this.mapW = this.cols * this.tileSize;
     this.mapH = this.rows * this.tileSize;
+    this.resizeViewport();
 
     const cached = this.mapStateCache[def.id];
     const openedSet = new Set(cached ? cached.openedChests : []);
