@@ -1013,6 +1013,7 @@ class App {
   }
 
   openPartySetupModal() {
+    this.worldMap.syncRolledCharacters();
     this.setupSelectedSlot = this.setupSelectedSlot ?? 0;
     document.getElementById('party-setup-backdrop').classList.remove('hidden');
     this.renderPartySetupModal();
@@ -1049,7 +1050,7 @@ class App {
         const elInfo = ELEMENTS[ch.element] || ELEMENTS.anemo;
         ped.innerHTML = `
           <span class="pedestal-slot-tag">${i + 1}</span>
-          <div style="font-size:12px;font-weight:700;color:${elInfo.color}">${elInfo.icon} ${this.getItemName(ch)}</div>
+          <div style="font-size:12px;font-weight:700;color:${elInfo.color}">✦ ${this.getItemName(ch)}</div>
           <div style="font-size:11px;color:#b8d0f2">Lv.90</div>
           <img class="pedestal-sprite" src="${getSpriteDataUrl(ch.sprite, 3, ch)}" alt="" />
           <div class="pedestal-plate"></div>
