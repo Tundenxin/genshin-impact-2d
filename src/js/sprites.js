@@ -1617,45 +1617,44 @@ const CUSTOM_CHAR_SPRITES = {
   },
   char_nahida: {
     palette: {
-      O: '#162118', // deep forest-black outline
-      W: '#f7fcf2', // snow white hair & petal dress
-      H: '#dcead4', // soft sage hair shadow
-      G: '#6ee64c', // bright dendro leaf green
-      L: '#bdff9e', // bright leaf highlight
-      T: '#237538', // deep emerald collar & sash
-      Y: '#ebd059', // warm gold trim & jewel
-      S: '#ffe8dc', // pale skin
-      P: '#f5a8a8', // soft blush
-      E: '#38c738', // vivid dendro iris
+      O: '#181c17', // crisp dark outline
+      W: '#ffffff', // pure white hair & eye shine
+      H: '#e6f0e0', // soft white-sage hair midtone
+      D: '#bfd1b4', // hair shadow
+      G: '#5ce043', // vivid dendro green leaf/tip
+      L: '#b8ff96', // bright leaf highlight
+      T: '#247539', // deep emerald collar & trim
+      Y: '#ebd059', // warm gold jewel & flower center
+      S: '#ffe8dc', // bright skin
+      P: '#f5a6a6', // soft cheek blush
+      E: '#2eb834', // rich emerald eye
     },
     rows: [
-      '.............OOO........',
-      '......OOOOOOOGYGO.......',
-      '....OOWWWWWWOYLYGO......',
-      '...OWWWWWWWWOLLGGOO.....',
-      '..OWWWWWWWWWOLGYLWWO....',
-      '..OWWWWHHHHHOOGYOWWWO...',
-      '.OWWWHOSSSOSSOOWOWWWWO..',
-      '.OWWHOSEWSSWEOSHOWWWHO..',
-      '.OHWWOSEGSSGEOSHOWWGHO..',
-      '.OHHWOOPSSSSPO.OOWWGDO..',
-      '..OWWO..OSSSSO..OGGDO...',
-      '...OO..OTTTTYTO..OOO....',
-      '......OTWWWWWWTO........',
-      '.....OWWWWWWWWWWO.......',
-      '....OWGGWWWWWWGTTGO.....',
-      '....OWGOWWWWGWOOGTGO....',
-      '....OWOOWWYYWWO..OGGO...',
-      '....OSOOWWWWWWO...OOO...',
-      '.....O.OWGWWGWO.........',
-      '.......OGWGGWGO.........',
-      '........OSSSSO..........',
-      '........OSSSSO..........',
-      '........OSS.SSO.........',
-      '........OGY.GYO.........',
-      '........OTG.GTO.........',
-      '........OOO.OOO.........',
-      '........................',
+      '......OOOOOOO...........',
+      '....OOWWWWWWWOO..OO.....',
+      '...OWWWWWWWWWWWOOGGO....',
+      '..OWWWWWWWWWWWOGGYGGO...',
+      '..OWWWHHHHHHHWOOGGOOWO..',
+      '.OWWHWWHHHWWHWWOOGOWWWO.',
+      '.OWWHOSSSSSSOHWO..OWWWO.',
+      '.OWHOSSEWSSEWOHWO.OWWWO.',
+      '.OHWOSEEGSEEGOHWO.OHHHO.',
+      '..OHOSSPSSSPSSOHO.OGGHO.',
+      '..OH.OSSSSSSSO.HO.OGGO..',
+      '...O..OOTTYTOO.O...OO...',
+      '.....OTTTTTTTTO.........',
+      '....OWWWWWWWWWWO........',
+      '...OWWWHWWWWWHWWOGGO....',
+      '...OWGOWWWWWWGWOOGGGO...',
+      '..OWSOOWWYYWWWO..OGGGO..',
+      '..OO.OWWWWWWWWWO..OGGO..',
+      '.....OWGWGGWGWWO...OO...',
+      '......OOTTTTOO..........',
+      '.......OSSOSSO..........',
+      '.......OSS.SSO..........',
+      '.......OGY.GYO..........',
+      '.......OTG.GTO..........',
+      '.......OOO.OOO..........',
       '........................'
     ]
   }
