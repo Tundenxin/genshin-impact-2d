@@ -1426,48 +1426,54 @@ const CUSTOM_CHAR_SPRITES = {
   },
   char_gojo: {
     palette: {
-      O: '#12121a', // crisp dark outline
-      W: '#ffffff', // white hair highlight / eye sclera
-      H: '#dce2f5', // silver-lavender hair
-      D: '#8a88b8', // purple-grey hair shadow
+      O: '#12121a', // crisp black outline
+      W: '#ffffff', // pure white hair & pant highlight
+      H: '#dce0f5', // silver-lavender hair
+      D: '#8a86b5', // purple-grey hair shadow
       C: '#42e8ff', // Six Eyes glowing cyan
-      S: '#f7d8c8', // skin
-      P: '#d49f8e', // skin muscle shade
-      T: '#32343d', // tight black tee
-      K: '#1a1b22', // deep black shade & waist sash
-      Q: '#747fa6', // wide blue-grey hakama/pants
-      V: '#4e5678', // pants shadow
-      U: '#edf0fa', // bright pants highlight
+      S: '#f7d8c8', // skin light
+      P: '#d9a494', // skin muscle shade
+      T: '#353740', // tight black shirt
+      K: '#1a1b22', // deep black shirt shade & sash
+      Q: '#6f79a3', // wide blue-grey pants
+      V: '#4b5378', // pants dark shadow
+      U: '#f2f4fc', // bright white thigh panels
     },
     rows: [
-      '.......OO..OO.......',
-      '.....OOWO.OWOO......',
-      '....OWWHWOHHWWO.....',
-      '...OWWHHWHHHWHWO....',
-      '...ODHHHHDDHHHDO....',
-      '....ODHOSSSSOHDO....',
-      '....O.OSCWOWCSO.....',
-      '......OSSSSSSPO.....',
-      '.......OSSPSSO......',
-      '......OOOSSPOOO.....',
-      '.....OTTTTTTTTTO....',
-      '....OTTTTTTTTTTKO...',
-      '...OSTTTTKTTKTTTSO..',
-      '...OSTTTKKKKKTTTSO..',
-      '..OSPOSTTTTTTTSPSO..',
-      '..OSPO.OKKKKKO.OPSO.',
-      '..OSSO.OKWKKWO.OSSO.',
-      '...OO..OQKKKQO..OO..',
-      '......OQUKKKUQO.....',
-      '......OQUUKUUQO.....',
-      '.....OQUUOKOUUQO....',
-      '.....OQUU.O.UUQO....',
-      '.....OQVO...OVQO....',
-      '.....OQVO...OVQO....',
-      '.....OVQO...OQVO....',
-      '.....OVVO...OVVO....',
-      '.....OKKO...OKKO....',
-      '.....OOOO...OOOO....'
+      '..........OO..OO........',
+      '........OOWO.OWOO.......',
+      '......OOWWHWOHHWWO......',
+      '.....OWWWHHWHHHWHWO.....',
+      '.....ODHHHHDDHHHHDO.....',
+      '....OODHDDDDDDDDHDOO....',
+      '......OHOSSPOOSSHO......',
+      '......O.OSCWOWCSO.......',
+      '........OSSSSSSPO.......',
+      '........OSSSSPSSO.......',
+      '.........OSSPPSSO.......',
+      '........OOOSSPOOO.......',
+      '......OOTTTTTTTTTTO.....',
+      '.....OTTTTTTTTTTTTKO....',
+      '....OSTTTTKTTTKTTTTSO...',
+      '....OSTTTTKKKKKTTTTSO...',
+      '...OSPOSTTTTTTTTTSPSO...',
+      '...OSPO.OTKKKKKTO.OPSO..',
+      '...OSPO.OKWKKKWKO.OPSO..',
+      '...OSSO.OQKKKKKQO.OSSO..',
+      '....OO..OQUKKKUQO..OO...',
+      '.......OQUUOKOUUQO......',
+      '.......OQUUOKOUUQO......',
+      '......OQUUU.O.UUUQO.....',
+      '......OQVVU...UVVQO.....',
+      '......OQVVQ...QVVQO.....',
+      '......OQVQQ...QQVQO.....',
+      '......OVQVO...OVQVO.....',
+      '......OVQVO...OVQVO.....',
+      '......OVVVO...OVVVO.....',
+      '......OVVVO...OVVVO.....',
+      '......OKKKO...OKKKO.....',
+      '......OOOOO...OOOOO.....',
+      '........................'
     ]
   }
 };

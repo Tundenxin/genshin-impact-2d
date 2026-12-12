@@ -3049,7 +3049,7 @@ class StarterWorldMap {
           ? this.engine.state.travelerName
           : (this.engine.state.lang === 'vi' && activeChar.nameVi ? activeChar.nameVi : activeChar.name),
         facingLeft: this.player.facingLeft,
-        bob: this.player.moving ? (Math.floor(this.player.walkTimer / 5) % 2 === 0 ? -2 : 0) : Math.round(Math.sin(this.tick * 0.07) * 0.5)
+        bob: this.player.moving ? Math.sin(this.player.walkTimer * 0.34) * 0.85 : Math.sin(this.tick * 0.07) * 0.4
       }
     ].sort((a, b) => a.y - b.y);
 
@@ -3130,23 +3130,23 @@ class StarterWorldMap {
       if (isWalking) {
         const sw = spr.width;
         const sh = spr.height;
-        const splitSrcY = Math.floor(sh * 0.74);
-        const splitDstY = Math.floor(dh * 0.74);
+        const splitSrcY = Math.floor(sh * 0.72);
+        const splitDstY = Math.floor(dh * 0.72);
         const legSrcH = sh - splitSrcY;
         const legDstH = dh - splitDstY;
         const halfSrcW = Math.floor(sw / 2);
         const halfDstW = dw / 2;
-        const stride = Math.sin(this.tick * 0.36);
-        const lx = stride * 1.6;
-        const ly = -Math.max(0, stride) * 1.5;
-        const rx = -stride * 1.6;
-        const ry = -Math.max(0, -stride) * 1.5;
+        const walkPhase = (a.kind === 'player' ? this.player.walkTimer : this.tick) * 0.34;
+        const liftL = Math.max(0, Math.sin(walkPhase)) * 1.4;
+        const liftR = Math.max(0, -Math.sin(walkPhase)) * 1.4;
+        const stepL = Math.cos(walkPhase) * 0.85;
+        const stepR = -stepL;
 
-        // Upper body with subtle run lean
-        ctx.drawImage(spr, 0, 0, sw, splitSrcY, 0, 0, dw, splitDstY);
-        // Animated left & right legs stepping alternately
-        ctx.drawImage(spr, 0, splitSrcY, halfSrcW, legSrcH, lx, splitDstY + ly, halfDstW, legDstH);
-        ctx.drawImage(spr, halfSrcW, splitSrcY, sw - halfSrcW, legSrcH, halfDstW + rx, splitDstY + ry, dw - halfDstW, legDstH);
+        // Upper body drawn smoothly
+        ctx.drawImage(spr, 0, 0, sw, splitSrcY, 0, 0, dw, splitDstY + 0.6);
+        // Smoothly alternating left & right legs
+        ctx.drawImage(spr, 0, splitSrcY, halfSrcW, legSrcH, stepL, splitDstY - liftL, halfDstW, legDstH);
+        ctx.drawImage(spr, halfSrcW, splitSrcY, sw - halfSrcW, legSrcH, halfDstW + stepR, splitDstY - liftR, dw - halfDstW, legDstH);
       } else {
         ctx.drawImage(spr, 0, 0, dw, dh);
       }
