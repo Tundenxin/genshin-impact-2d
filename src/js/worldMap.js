@@ -444,11 +444,15 @@ class StarterWorldMap {
   }
 
   setPartyIds(newIds) {
+    const inv = this.engine.state.inventory || {};
+    const travelerId = this.engine.state.travelerChoice || 'aether';
     const clean = [];
     for (const id of newIds) {
-      if (id && !clean.includes(id) && ITEMS[id]) clean.push(id);
+      if (id && !clean.includes(id) && ITEMS[id] && this.isCompletedChar(id) && (id === travelerId || (inv[id] || 0) > 0)) {
+        clean.push(id);
+      }
     }
-    if (clean.length === 0) return;
+    if (clean.length === 0) clean.push(travelerId);
     this.partyIds = clean.slice(0, 4);
     if (!this.partyIds.includes(this.activeCharId)) {
       this.selectCharacter(this.partyIds[0]);

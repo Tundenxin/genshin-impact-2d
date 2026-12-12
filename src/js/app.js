@@ -473,6 +473,9 @@ class App {
   }
 
   getItemName(item) {
+    if ((item.id === 'aether' || item.id === 'lumine') && this.engine.state.travelerName) {
+      return this.engine.state.travelerName;
+    }
     if (this.engine.state.lang === 'vi' && item.nameVi) return item.nameVi;
     return item.name;
   }
@@ -549,7 +552,8 @@ class App {
     document.getElementById('btn-close-party-setup')?.addEventListener('click', () => this.closePartySetupModal());
     document.getElementById('btn-party-deploy')?.addEventListener('click', () => this.closePartySetupModal());
     document.getElementById('btn-party-quick')?.addEventListener('click', () => {
-      this.worldMap.setPartyIds(['hutao', 'raiden', 'furina', 'nahida']);
+      const roster = this.worldMap.getPartyRoster().filter(c => this.isCharacterCompleted(c.id));
+      this.worldMap.setPartyIds(roster.slice(0, 4).map(c => c.id));
       this.renderPartySetupModal();
     });
     document.getElementById('btn-party-remove')?.addEventListener('click', () => {
