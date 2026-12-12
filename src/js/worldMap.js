@@ -283,8 +283,8 @@ class StarterWorldMap {
     const rect = parent.getBoundingClientRect();
     if (rect.width < 120 || rect.height < 120) return;
     const aspect = rect.width / rect.height;
-    let vw = Math.round(240 * aspect);
-    vw = Math.min(this.mapW || 576, Math.max(320, vw));
+    let vw = Math.round(330 * aspect);
+    vw = Math.min(this.mapW || 576, Math.max(360, vw));
     let vh = Math.round(vw / aspect);
     if (this.mapH && vh > this.mapH) {
       vh = this.mapH;

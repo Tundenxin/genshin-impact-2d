@@ -52,6 +52,7 @@ img, canvas {
   flex-direction: column;
   padding: 6px 10px;
   gap: 6px;
+  overflow-x: hidden;
 }
 
 /* Pixel Border Helper */
@@ -910,6 +911,7 @@ img, canvas {
 
 #world-view {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -918,8 +920,8 @@ img, canvas {
 .world-stage {
   position: relative;
   width: 100%;
-  flex: 1;
-  min-height: calc(100vh - 185px);
+  height: calc(100vh - 178px);
+  min-height: 400px;
   background: #141e18;
   border: 3px solid var(--border-light);
   box-shadow: 0 4px 0 var(--border-dark);
