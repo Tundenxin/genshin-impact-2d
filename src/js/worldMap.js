@@ -1088,11 +1088,7 @@ class StarterWorldMap {
   castSkillE() {
     const ch = this.getActiveChar();
     const lang = this.engine.state.lang;
-    if (this.player.eCooldown > 0) {
-      this.addFloatingText(this.player.x, this.player.y - 24, `E: ${(this.player.eCooldown / 60).toFixed(1)}s`, '#9aa6c4');
-      return;
-    }
-    this.player.eCooldown = 0; // 0s cooldown for other chars
+    this.player.eCooldown = 0; // 0s cooldown for all characters
 
     if (ch.id === 'hutao') {
       // Hu Tao: Guide to Afterlife (consumes 30% current HP, Pyro infusion for 9s)
@@ -1242,7 +1238,7 @@ class StarterWorldMap {
         // Lần 1: Đạn Đỏ (Thuật Thức Đảo Nghịch: Hách)
         let dmg = Math.round(26000 + st.em * 24);
         if (isCrit) dmg = Math.round(dmg * (1 + st.critDmg / 100));
-        this.player.eCooldown = 30; // 0.5s
+        this.player.eCooldown = 0;
         this.player.gojoEStage = 1;
         this.player.gojoEWindowTimer = 360;
         this.player.shakeTimer = 5;
@@ -1259,7 +1255,7 @@ class StarterWorldMap {
         // Lần 2: Đạn Xanh (Thuật Thức Thuận Chuyển: Thương)
         let dmg = Math.round(29000 + st.em * 26);
         if (isCrit) dmg = Math.round(dmg * (1 + st.critDmg / 100));
-        this.player.eCooldown = 30; // 0.5s
+        this.player.eCooldown = 0;
         this.player.gojoEStage = 2;
         this.player.gojoEWindowTimer = 360;
         this.player.shakeTimer = 5;
@@ -1276,7 +1272,7 @@ class StarterWorldMap {
         // Lần 3: Xanh + Đỏ hợp vào nhau -> Hư Thức: Tử (Hollow Purple) với sấm sét nổi bật!
         let dmg = Math.round(58000 + st.em * 40);
         if (isCrit) dmg = Math.round(dmg * (1 + st.critDmg / 100));
-        this.player.eCooldown = 180; // 3s
+        this.player.eCooldown = 0;
         this.player.gojoEStage = 0;
         this.player.gojoEWindowTimer = 0;
         this.player.shakeTimer = 14;
@@ -1320,11 +1316,7 @@ class StarterWorldMap {
   castBurstQ() {
     const ch = this.getActiveChar();
     const lang = this.engine.state.lang;
-    if (this.player.qCooldown > 0) {
-      this.addFloatingText(this.player.x, this.player.y - 26, `Q: ${(this.player.qCooldown / 60).toFixed(1)}s`, '#9aa6c4');
-      return;
-    }
-    this.player.qCooldown = 0; // 0s cooldown for other chars
+    this.player.qCooldown = 0; // 0s cooldown for all characters
 
     if (ch.id === 'hutao') {
       // Hu Tao: Spirit Soother (Boo Tao Ghost AoE + Heal per enemy hit!)
@@ -1510,7 +1502,7 @@ class StarterWorldMap {
     } else if (ch.id === 'gojo') {
       // Gojo Satoru Q: Bành Trướng Lãnh Địa (Fixed 5s outer-space domain, traps & freezes enemies 3s, 15s CD)
       const domR = 118;
-      this.player.qCooldown = 900; // 15s
+      this.player.qCooldown = 0;
       this.player.infiniteVoidTimer = 300; // 5s fixed duration
       this.player.infiniteVoidDomain = { x: this.player.x, y: this.player.y - 6, r: domR };
       this.player.shakeTimer = 14;
