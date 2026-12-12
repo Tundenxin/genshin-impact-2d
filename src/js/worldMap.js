@@ -3641,56 +3641,49 @@ class StarterWorldMap {
       return;
     }
 
-    const shoulderX = actor.x + dir * (dw * 0.22);
-    const shoulderY = dy + dh * 0.58;
-    const walkBob = this.player.moving ? Math.sin(this.tick * 0.28) : Math.sin(this.tick * 0.08) * 0.35;
+    const shoulderX = actor.x + dir * (dw * 0.30);
+    const shoulderY = dy + dh * 0.68;
+    const walkBob = this.player.moving ? Math.sin(this.tick * 0.28) : Math.sin(this.tick * 0.08) * 0.3;
 
-    let angle = wpn.weaponType === 'bow' ? -0.32 : 0.55;
-    let handX = shoulderX + dir * (wpn.weaponType === 'bow' ? 3.5 : 2.5);
-    let handY = shoulderY + 2 + walkBob * 1.4;
+    let angle = wpn.weaponType === 'bow' ? -0.22 : wpn.weaponType === 'polearm' ? 0.22 : 0.32;
+    let handX = actor.x + dir * (dw * 0.36);
+    let handY = dy + dh * 0.73 + walkBob * 0.9;
 
     if (this.player.moving && this.player.attackTimer <= 0) {
-      handX += dir * walkBob * 1.1;
-      angle += walkBob * 0.12;
+      handX += dir * walkBob * 0.6;
+      angle += walkBob * 0.08;
     }
 
     if (this.player.attackTimer > 0) {
       const p = 1 - this.player.attackTimer / this.player.attackDuration;
       if (wpn.weaponType === 'bow') {
-        handX = shoulderX + dir * 5;
-        handY = shoulderY - 0.5;
-        angle = -0.45 + Math.sin(p * Math.PI) * 0.14;
+        handX = shoulderX + dir * 4;
+        handY = shoulderY - 1;
+        angle = -0.4 + Math.sin(p * Math.PI) * 0.14;
       } else if ((this.player.attackCombo === 1 || this.player.attackCombo === 2) && wpn.weaponType === 'polearm') {
-        const reach = Math.sin(p * Math.PI) * (this.player.attackCombo === 2 ? 9.5 : 8);
-        handX = shoulderX + dir * (2.5 + reach);
-        handY = shoulderY + 1;
+        const reach = Math.sin(p * Math.PI) * (this.player.attackCombo === 2 ? 8.5 : 7);
+        handX = shoulderX + dir * (2 + reach);
+        handY = shoulderY;
         angle = this.player.attackCombo === 2 ? 1.15 : 0.86;
       } else {
-        const sweep = -1.1 + p * 2.4;
-        handX = shoulderX + dir * (2 + Math.cos(sweep) * 4.2);
-        handY = shoulderY + 1 + Math.sin(sweep) * 4.2;
-        angle = sweep + 0.35;
+        const sweep = -1.05 + p * 2.35;
+        handX = shoulderX + dir * (1.5 + Math.cos(sweep) * 3.8);
+        handY = shoulderY + Math.sin(sweep) * 3.8;
+        angle = sweep + 0.3;
       }
     }
 
     const wSize = wpn.weaponType === 'polearm' || wpn.weaponType === 'claymore' ? 18 : 14;
 
-    // Draw articulated arm connecting shoulder to gripping hand
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = '#181424';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(shoulderX, shoulderY);
-    ctx.lineTo(handX, handY);
-    ctx.stroke();
-    ctx.strokeStyle = '#ffe0cc';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(shoulderX, shoulderY);
-    ctx.lineTo(handX, handY);
-    ctx.stroke();
-    ctx.restore();
+    // Only extend a pixel sleeve + hand during active attack swings so idle/walk uses the sprite's natural arm
+    if (this.player.attackTimer > 0) {
+      const midX = Math.round((shoulderX + handX) * 0.5);
+      const midY = Math.round((shoulderY + handY) * 0.5);
+      ctx.fillStyle = '#181424';
+      ctx.fillRect(midX - 1, midY - 1, 3, 3);
+      ctx.fillStyle = '#ffe0cc';
+      ctx.fillRect(midX, midY, 2, 2);
+    }
 
     // Draw weapon anchored firmly at the hand's grip
     ctx.save();
@@ -3718,9 +3711,7 @@ class StarterWorldMap {
     }
     ctx.restore();
 
-    // Draw gripping fist over the weapon hilt so the hand visibly holds it
-    ctx.fillStyle = '#181424';
-    ctx.fillRect(Math.round(handX - 1.5), Math.round(handY - 1.5), 3, 3);
+    // Small pixel hand grip over weapon hilt
     ctx.fillStyle = '#ffe0cc';
     ctx.fillRect(Math.round(handX - 1), Math.round(handY - 1), 2, 2);
   }
