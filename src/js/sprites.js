@@ -1526,59 +1526,255 @@ const CUSTOM_CHAR_SPRITES = {
       '......OOOOO...OOOOO.....',
       '........................'
     ]
-  },
-  char_furina: {
-    palette: {
-      O: '#4d3645', // soft plum-brown RPG outline
-      N: '#24305e', // deep navy hat & coat
-      B: '#184ee6', // royal blue ribbon & bow
-      C: '#6be8ff', // bright cyan hydro gem & highlight
-      G: '#c99b52', // crown & button gold
-      W: '#f0f3ff', // bright white-lavender hair
-      H: '#d8dcf5', // mid lavender-white hair
-      D: '#a3a2cf', // hair shadow
-      M: '#c4f4ff', // cyan hair strand accent
-      S: '#ffe4d6', // skin
-      P: '#f2a49e', // blush
-      E: '#2274f0', // hydro blue eye
-      L: '#7894db', // inner vest light blue-purple
-      K: '#1b1d33', // black collar / thigh band / shoes
-      A: '#f7f9ff', // white ankle socks
-    },
-    rows: [
-      '...........OOOO.........',
-      '..........OGCGO.........',
-      '..OOO...OOOBGGOO........',
-      '.OH.HO.ONNNBGBGGO.......',
-      '.OH..OONNNBBBCGGO.......',
-      '..OOOHNNNNNBBBBBGO......',
-      '..OHWWWNNNNNBBBNO.......',
-      '.OHWWWWWHNNNWWHO........',
-      'OWWWWWWWMMWWWWHO........',
-      '.OWWWWHHHMMWWWWHO.......',
-      '.OHHHWSHHSHWWWHHO.......',
-      '..OHHSHESSEHHWHDO.......',
-      '..OHHSPEEEPSSHHDO.......',
-      '..ODHOOOOOOOOHDDO.......',
-      '...O.ONKCKNO.ODO........',
-      '....ONCKLKCNNO..........',
-      '...ONNGLLLGNNNO.........',
-      '..ONGNNLLLNNNGNO........',
-      '..ONKONLLLNOKNNO........',
-      '..OSOBBCLLNCCOSO........',
-      '..O.OBBNOONNO.O.........',
-      '...OBBOKSSKNO...........',
-      '...ONNOSKKSNO...........',
-      '....ONOSSOSNO...........',
-      '...ONDNOSSONO...........',
-      '...ODNO.AA.NO...........',
-      '..ODNO.OKK.KO...........',
-      '..OOO..OOOOOO...........'
-    ]
   }
 };
 
+// === FURINA HD PIXEL ART RPG ANIMATION SYSTEM (44x52, 6 States) ===
+const FURINA_FRAME_CACHE = {};
+
+function buildFurinaFrame(state, frameIdx) {
+  const w = 44;
+  const h = 52;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  const px = (x, y, c) => {
+    const rx = Math.round(x), ry = Math.round(y);
+    if (rx < 0 || rx >= w || ry < 0 || ry >= h || !c) return;
+    ctx.fillStyle = c;
+    ctx.fillRect(rx, ry, 1, 1);
+  };
+  const rect = (x, y, rw, rh, c) => {
+    if (!c || rw <= 0 || rh <= 0) return;
+    ctx.fillStyle = c;
+    ctx.fillRect(Math.round(x), Math.round(y), Math.round(rw), Math.round(rh));
+  };
+
+  const O  = '#18142c'; // deep indigo outline
+  const N  = '#1d295e'; // navy hat & coat
+  const NH = '#2e408a'; // coat highlight
+  const ND = '#12183a'; // coat shadow
+  const B  = '#1c66ff'; // royal blue flower & ribbon
+  const BH = '#5eb0ff'; // blue highlight
+  const C  = '#74ebff'; // hydro cyan gem & tail glow
+  const G  = '#e8bf5a'; // gold crown & trim
+  const GD = '#b58932'; // gold shadow
+  const W  = '#f5f9ff'; // snow white hair
+  const H  = '#d4e4ff'; // ice-blue hair midtone
+  const HD = '#8fb3f2'; // blue-lavender hair shadow
+  const S  = '#ffe6da'; // skin
+  const SS = '#f0bfb0'; // skin shadow
+  const P  = '#f59ea0'; // blush
+  const E  = '#2478ff'; // hydro iris
+  const ED = '#113b8c'; // pupil
+  const V  = '#9eb5f5'; // inner vest
+  const K  = '#181a30'; // collar, thigh strap & boots
+
+  const isRun = state === 'run';
+  const isWalk = state === 'walk';
+  const isAtk = state === 'attack';
+  const isSkill = state === 'skill';
+  const isHit = state === 'hit';
+
+  // Offsets per state & frame for smooth body/hair/leg motion
+  const bob = state === 'idle' ? (frameIdx % 2 === 1 ? 1 : 0)
+    : isWalk ? (frameIdx % 2 === 1 ? -1 : 0)
+    : isRun ? (frameIdx % 2 === 1 ? -2 : 0)
+    : isSkill ? -1
+    : isHit ? 1 : 0;
+
+  const leanX = isRun ? 2 : isAtk ? 2 : isHit ? -2 : 0;
+  const hairFlow = isRun ? (frameIdx % 2 === 0 ? -4 : -3) : isWalk ? -1 : isSkill ? -2 : 0;
+  const bx = 22 + leanX; // horizontal center
+  const by = 24 + bob;   // torso/head pivot
+
+  // 1. Long Flowing White-Blue Back Hair & Coat Tails (Hydro gradient)
+  const hx = bx + hairFlow;
+  // Back hair mass
+  rect(hx - 12, by - 10, 22, 20, O);
+  rect(hx - 11, by - 9, 20, 18, HD);
+  rect(hx - 10, by - 9, 17, 15, H);
+  rect(hx - 9, by - 8, 12, 10, W);
+  // Flowing twin side hair locks
+  rect(hx - 14, by - 2, 6, 13, O);
+  rect(hx - 13, by - 1, 4, 11, H);
+  rect(hx - 13, by, 2, 8, W);
+  rect(hx - 15, by + 6, 4, 6, HD);
+
+  // Flowing Hydro Tailcoat behind legs
+  const tailShift = isRun ? -4 : isWalk ? -2 : 0;
+  rect(bx - 11 + tailShift, by + 11, 16, 14, O);
+  rect(bx - 10 + tailShift, by + 12, 14, 12, ND);
+  rect(bx - 9 + tailShift, by + 12, 10, 11, N);
+  rect(bx - 8 + tailShift, by + 15, 7, 7, BH);
+  rect(bx - 7 + tailShift, by + 17, 5, 4, C); // luminous cyan inner lining
+
+  // 2. Legs & X-Buckle Boots (6-state animated leg positions)
+  let lLegX = bx - 4, lLegY = by + 14;
+  let rLegX = bx + 2, rLegY = by + 14;
+  if (isWalk) {
+    if (frameIdx === 0) { lLegX -= 2; lLegY -= 1; rLegX += 2; }
+    else if (frameIdx === 2) { lLegX += 2; rLegX -= 2; rLegY -= 1; }
+  } else if (isRun) {
+    if (frameIdx === 0) { lLegX -= 4; lLegY -= 2; rLegX += 3; }
+    else if (frameIdx === 1) { lLegX -= 2; rLegX += 1; lLegY -= 1; }
+    else if (frameIdx === 2) { lLegX += 3; rLegX -= 4; rLegY -= 2; }
+    else { lLegX += 1; rLegX -= 2; rLegY -= 1; }
+  } else if (isAtk) {
+    lLegX -= 2; rLegX += 3;
+  } else if (isHit) {
+    lLegX -= 1; rLegX += 2;
+  }
+
+  const drawLeg = (lx, ly, isFront) => {
+    const sk = isFront ? S : SS;
+    rect(lx - 2, ly, 5, 12, O);
+    rect(lx - 1, ly, 3, 6, sk);        // thigh
+    rect(lx - 1, ly + 2, 3, 1, K);     // black thigh strap
+    rect(lx - 1, ly + 6, 3, 5, K);     // tall navy-black boot
+    px(lx, ly + 7, G); px(lx + 1, ly + 8, G); // gold X-buckle
+    rect(lx - 1, ly + 10, 4, 1, ND);
+  };
+  drawLeg(lLegX, lLegY, false);
+  drawLeg(rLegX, rLegY, true);
+
+  // 3. Torso: Tailcoat, Periwinkle Vest, Gold Buttons & Waist Bow
+  rect(bx - 6, by + 2, 13, 13, O);
+  rect(bx - 5, by + 3, 11, 11, N);
+  rect(bx - 5, by + 3, 5, 10, NH);
+  // Inner periwinkle vest & collar
+  rect(bx - 2, by + 3, 5, 9, V);
+  rect(bx - 2, by + 2, 5, 2, K);
+  px(bx, by + 3, C); // cyan collar gem
+  // Gold coat buttons
+  px(bx - 3, by + 6, G); px(bx + 3, by + 6, G);
+  px(bx - 3, by + 9, G); px(bx + 3, by + 9, G);
+  // Waist Hydro Bow (left hip)
+  rect(bx - 6, by + 10, 5, 4, O);
+  rect(bx - 5, by + 11, 3, 2, B);
+  px(bx - 4, by + 11, C);
+
+  // 4. Arms (Dynamic Pose per Animation State!)
+  if (isSkill) {
+    // Raised casting arm summoning Hydro crown & bubbles
+    rect(bx + 5, by - 3, 4, 8, O);
+    rect(bx + 6, by - 2, 2, 5, NH);
+    px(bx + 6, by - 1, G); // gold cuff
+    rect(bx + 6, by - 3, 2, 2, S);
+    rect(bx - 8, by + 4, 3, 6, O);
+    rect(bx - 7, by + 5, 1, 3, N);
+    px(bx - 7, by + 8, S);
+  } else if (isAtk) {
+    // Forward slashing arm
+    rect(bx + 5, by + 3, 7, 4, O);
+    rect(bx + 6, by + 4, 4, 2, NH);
+    px(bx + 9, by + 4, G);
+    rect(bx + 10, by + 4, 2, 2, S);
+    rect(bx - 8, by + 4, 3, 6, O);
+    rect(bx - 7, by + 5, 1, 3, N);
+    px(bx - 7, by + 8, S);
+  } else if (isRun) {
+    const sw = frameIdx % 2 === 0 ? 2 : -2;
+    rect(bx - 8, by + 3 + sw, 3, 6, O); rect(bx - 7, by + 4 + sw, 1, 3, N); px(bx - 7, by + 7 + sw, S);
+    rect(bx + 6, by + 3 - sw, 3, 6, O); rect(bx + 7, by + 4 - sw, 1, 3, NH); px(bx + 7, by + 7 - sw, S);
+  } else {
+    const sw = isWalk && frameIdx % 2 === 1 ? 1 : 0;
+    rect(bx - 8, by + 3 + sw, 3, 7, O); rect(bx - 7, by + 4 + sw, 1, 4, N); px(bx - 7, by + 7 + sw, G); px(bx - 7, by + 8 + sw, S);
+    rect(bx + 6, by + 3 - sw, 3, 7, O); rect(bx + 7, by + 4 - sw, 1, 4, NH); px(bx + 7, by + 7 - sw, G); px(bx + 7, by + 8 - sw, S);
+  }
+
+  // 5. Head, Expressive Face & Detailed Eyes
+  rect(bx - 7, by - 12, 15, 14, O);
+  rect(bx - 6, by - 11, 13, 12, W); // hair dome
+  rect(bx - 5, by - 7, 11, 8, S);  // face skin
+  rect(bx - 5, by - 7, 11, 2, SS); // bangs drop shadow
+  rect(bx - 4, by - 1, 9, 1, SS);  // chin shadow
+  px(bx - 4, by - 2, P); px(bx + 4, by - 2, P); // blush
+
+  // Eyes per state (Normal / Happy Wink / Hurt > <)
+  if (isHit) {
+    px(bx - 4, by - 4, O); px(bx - 3, by - 3, O); px(bx - 4, by - 2, O);
+    px(bx + 4, by - 4, O); px(bx + 3, by - 3, O); px(bx + 4, by - 2, O);
+  } else if (isAtk && frameIdx === 1) {
+    rect(bx - 4, by - 4, 3, 1, O); // confident wink
+    rect(bx + 2, by - 5, 3, 1, ED); rect(bx + 2, by - 4, 3, 2, E); px(bx + 2, by - 4, W);
+  } else {
+    rect(bx - 4, by - 5, 3, 1, ED); rect(bx - 4, by - 4, 3, 2, E); px(bx - 4, by - 4, W);
+    rect(bx + 2, by - 5, 3, 1, ED); rect(bx + 2, by - 4, 3, 2, E); px(bx + 2, by - 4, W);
+  }
+
+  // Front Hair Bangs & Long Side Strand
+  rect(bx - 7, by - 11, 15, 4, H);
+  rect(bx - 6, by - 12, 12, 3, W);
+  rect(bx - 6, by - 8, 3, 5, H);
+  rect(bx + 3, by - 8, 4, 6, W);
+  rect(bx + 1, by - 9, 2, 4, H);
+  px(bx + 5, by - 3, HD);
+
+  // Iconic Curved Ahoge Loop on top-left
+  const ahogeBob = (isWalk || isRun) && frameIdx % 2 === 1 ? 1 : 0;
+  rect(bx - 6, by - 17 + ahogeBob, 4, 1, O);
+  rect(bx - 7, by - 16 + ahogeBob, 1, 4, O);
+  rect(bx - 6, by - 16 + ahogeBob, 3, 1, W);
+  rect(bx - 6, by - 15 + ahogeBob, 1, 3, H);
+
+  // 6. Signature Tilted Top Hat with 3-Point Gold Crown, Blue Flower & Ribbon
+  const hatX = bx + 1;
+  const hatY = by - 18;
+  // Navy hat body
+  rect(hatX - 5, hatY + 2, 12, 5, O);
+  rect(hatX - 4, hatY + 3, 10, 3, N);
+  rect(hatX - 3, hatY + 3, 6, 2, NH);
+  // Tilted brim
+  rect(hatX - 7, hatY + 6, 15, 2, O);
+  rect(hatX - 6, hatY + 6, 13, 1, N);
+  // Gold 3-point Crown on top
+  px(hatX - 1, hatY, G); px(hatX + 2, hatY - 1, G); px(hatX + 5, hatY, G);
+  rect(hatX - 2, hatY + 1, 8, 2, GD);
+  rect(hatX - 1, hatY + 1, 6, 1, G);
+  px(hatX + 2, hatY + 1, C); // center cyan jewel
+  // Royal Blue 4-petal Flower & Long Ribbon on right side
+  rect(hatX + 4, hatY + 4, 4, 4, O);
+  rect(hatX + 5, hatY + 4, 2, 3, B);
+  px(hatX + 5, hatY + 5, C);
+  rect(hatX + 7, hatY + 7, 3, 6, O);
+  rect(hatX + 8, hatY + 8, 1, 4, B);
+
+  // 7. Skill / Hit Overlay FX
+  if (isSkill) {
+    // Floating Hydro bubble & sparkles around raised hand
+    const sp = frameIdx % 3;
+    rect(bx + 7, by - 9 - sp, 4, 4, BH);
+    px(bx + 8, by - 8 - sp, C); px(bx + 8, by - 9 - sp, W);
+    px(bx - 10, by - 4 + sp, C); px(bx + 12, by + 2 - sp, BH);
+  }
+  if (isHit && frameIdx === 0) {
+    // Crisp white impact flash outline tint
+    px(bx - 8, by - 10, W); px(bx + 8, by - 10, W);
+  }
+
+  return canvas;
+}
+
+function getFurinaAnimFrame(state = 'idle', tick = 0) {
+  const counts = { idle: 2, walk: 4, run: 4, attack: 3, skill: 3, hit: 2 };
+  const speeds = { idle: 24, walk: 9, run: 6, attack: 4, skill: 7, hit: 6 };
+  const s = counts[state] ? state : 'idle';
+  const idx = Math.floor(tick / speeds[s]) % counts[s];
+  const key = `${s}_${idx}`;
+  if (!FURINA_FRAME_CACHE[key]) {
+    FURINA_FRAME_CACHE[key] = buildFurinaFrame(s, idx);
+  }
+  return FURINA_FRAME_CACHE[key];
+}
+
 function buildCharacterCanvas(spriteKey) {
+  if (spriteKey === 'char_furina') {
+    return getFurinaAnimFrame('idle', 0);
+  }
   if (CUSTOM_CHAR_SPRITES[spriteKey]) {
     const spec = CUSTOM_CHAR_SPRITES[spriteKey];
     return buildCustomPixelSprite(spec.rows, spec.palette);

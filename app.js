@@ -1,4 +1,4 @@
- / Genshin Impact 2D Pixel Wish Simulator - Main Application Controller
+// Genshin Impact 2D Pixel Wish Simulator - Main Application Controller
 
 const I18N = {
   vi: {

@@ -1117,6 +1117,7 @@ class StarterWorldMap {
     } else if (ch.id === 'furina') {
       // Furina E: Ousia (3 Salon Attack Pets) or Pneuma (Singer of Many Waters Healing Pet!)
       this.player.eTimer = 540; // 9s Hydro sword infusion
+      this.player.skillAnimTimer = 22;
       this.player.shakeTimer = 6;
       if (this.player.furinaPneuma) {
         this.player.singerTimer = 900; // 15s healing pet
@@ -1315,6 +1316,7 @@ class StarterWorldMap {
       // Furina: Let the People Rejoice (Fontaine Mini Theater Stage + 15s Fanfare +up to 75% DMG Buff + Heal!)
       this.player.fanfareTimer = 900; // 15s
       this.player.fanfareStacks = 100;
+      this.player.skillAnimTimer = 26;
       this.player.furinaStage = { x: this.player.x, y: this.player.y };
       this.player.shakeTimer = 14;
 
@@ -1746,6 +1748,7 @@ class StarterWorldMap {
     }
     this.player.hp = Math.max(0, this.player.hp - amount);
     this.player.shakeTimer = 6;
+    this.player.hitTimer = 18;
     this.addFloatingText(this.player.x, this.player.y - 20, `-${amount.toLocaleString()}`, '#ff5252');
     if (this.player.hp <= 0) {
       this.player.hp = this.player.maxHp;
@@ -2136,6 +2139,8 @@ class StarterWorldMap {
     }
     if ((this.player.infinityTimer || 0) > 0) this.player.infinityTimer--;
     if ((this.player.infiniteVoidTimer || 0) > 0) this.player.infiniteVoidTimer--;
+    if ((this.player.hitTimer || 0) > 0) this.player.hitTimer--;
+    if ((this.player.skillAnimTimer || 0) > 0) this.player.skillAnimTimer--;
     if (this.player.nahidaHoldE) {
       this.player.nahidaHoldFrames++;
       const dir = this.player.facingLeft ? -1 : 1;
@@ -3083,9 +3088,26 @@ class StarterWorldMap {
       ctx.fill();
       ctx.restore();
 
-      const spr = getSpriteCanvas(a.sprite);
-      const dw = isBoss ? 30 : a.kind === 'enemy' ? 16 : a.kind === 'companion' ? 12 : 20;
-      const dh = isBoss ? 30 : a.kind === 'enemy' ? 16 : a.kind === 'companion' ? 15 : 24;
+      const isFurinaAnim = a.sprite === 'char_furina' && typeof getFurinaAnimFrame === 'function';
+      let spr = getSpriteCanvas(a.sprite);
+      let furinaState = 'idle';
+      if (isFurinaAnim) {
+        if (a.kind === 'player') {
+          if ((this.player.hitTimer || 0) > 0) furinaState = 'hit';
+          else if ((this.player.skillAnimTimer || 0) > 0) furinaState = 'skill';
+          else if (this.player.attackTimer > 0) furinaState = 'attack';
+          else if (this.player.moving && this.player.isRunning) furinaState = 'run';
+          else if (this.player.moving) furinaState = 'walk';
+        } else if (a.kind === 'remote' && a.remote?.moving) {
+          furinaState = 'walk';
+        }
+        const animTick = (furinaState === 'walk' || furinaState === 'run') && a.kind === 'player'
+          ? this.player.walkTimer
+          : this.tick;
+        spr = getFurinaAnimFrame(furinaState, animTick);
+      }
+      const dw = isBoss ? 30 : a.kind === 'enemy' ? 16 : a.kind === 'companion' ? 12 : isFurinaAnim ? 22 : 20;
+      const dh = isBoss ? 30 : a.kind === 'enemy' ? 16 : a.kind === 'companion' ? 15 : isFurinaAnim ? 26 : 24;
       const dx = Math.floor(a.x - dw / 2);
       const dy = Math.floor(a.y - dh + 2 + a.bob);
 
@@ -3149,7 +3171,7 @@ class StarterWorldMap {
         ctx.translate(dx, dy);
       }
 
-      if (isWalking) {
+      if (isWalking && !isFurinaAnim) {
         if (isRunning) {
           ctx.translate(dw / 2, dh / 2);
           ctx.rotate(0.065);
