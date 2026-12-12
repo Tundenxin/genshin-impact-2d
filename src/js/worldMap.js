@@ -254,6 +254,10 @@ class StarterWorldMap {
       gojoInfinityCd: 0,       // 13s (780 frames) recharge when all 3 used
       infiniteVoidTimer: 0,    // 5s (300 frames) Domain Expansion
       infiniteVoidDomain: null,// Fixed { x, y, r } circle in world space
+      gojoPunchStyle: 'two_hand',
+      gojoBlackFlashQueue: 0,
+      gojoBlackFlashTimer: 0,
+      blackFlashDimTimer: 0,
       mouseWorldX: null,
       mouseWorldY: null,
       hutaoDashHideTimer: 0,   // Hide Hu Tao sprite during Charged Attack butterfly dash
@@ -736,7 +740,7 @@ class StarterWorldMap {
     const dir = this.player.facingLeft ? -1 : 1;
 
     // Catalyst Ranged Normal Attack (Nahida fires Akasha Keycap tiles!)
-    if (ch.weaponType === 'catalyst') {
+    if (ch.weaponType === 'catalyst' && ch.id !== 'gojo') {
       const fanfareMult = this.getFanfareMult();
       const st = this.engine.getCharacterStats(ch);
       let target = null;
@@ -782,6 +786,49 @@ class StarterWorldMap {
     // Small forward combat step
     const stepX = this.player.x + dir * (isMusou ? 5 : 3);
     if (this.canStandAt(stepX, this.player.y)) this.player.x = stepX;
+    if (this.player.infiniteVoidTimer > 0 && this.player.infiniteVoidDomain) {
+      const dom = this.player.infiniteVoidDomain;
+      const dp = Math.hypot(this.player.x - dom.x, this.player.y - dom.y);
+      if (dp > dom.r - 6) {
+        const ang = Math.atan2(this.player.y - dom.y, this.player.x - dom.x);
+        this.player.x = dom.x + Math.cos(ang) * (dom.r - 6);
+        this.player.y = dom.y + Math.sin(ang) * (dom.r - 6);
+      }
+    }
+
+    if (ch.id === 'gojo') {
+      // Gojo Satoru: Bare-handed 2-hand melee combo!
+      this.player.gojoPunchStyle = 'two_hand';
+      let nearest = null;
+      let bestD = 56;
+      for (const en of this.enemies) {
+        if (en.respawnTimer !== 0) continue;
+        const d = Math.hypot(en.x - this.player.x, en.y - this.player.y);
+        if (d < bestD) { bestD = d; nearest = en; }
+      }
+      if (nearest) this.player.facingLeft = nearest.x < this.player.x;
+      const gDir = this.player.facingLeft ? -1 : 1;
+      const st = this.engine.getCharacterStats(ch);
+      const fanfareMult = this.getFanfareMult();
+      const hitX = this.player.x + gDir * 15;
+      const hitY = this.player.y - 8;
+      this.effects.push({ type: 'ring', x: hitX, y: hitY - 3, r: 2, maxR: 16, color: '#58d8ff', life: 10, maxLife: 10 });
+      this.effects.push({ type: 'ring', x: hitX, y: hitY + 3, r: 2, maxR: 16, color: '#b466ff', life: 10, maxLife: 10 });
+      this.spawnElementalBurst(hitX, hitY, 'electro', 8);
+      pixelAudio.playTone(300 + this.player.attackCombo * 55, 0.08, 'triangle', 0.06, 0);
+
+      for (const en of this.enemies) {
+        if (en.respawnTimer !== 0) continue;
+        if (Math.hypot(en.x - hitX, (en.y - 6) - hitY) <= 32) {
+          const isCrit = Math.random() * 100 < st.critRate;
+          const comboMult = this.player.attackCombo === 2 ? 1.3 : 1.0;
+          let dmg = Math.round((14500 + Math.floor(Math.random() * 3200)) * comboMult * fanfareMult);
+          if (isCrit) dmg = Math.round(dmg * (1 + st.critDmg / 100));
+          this.damageEnemy(en, dmg, 'electro', isCrit, false);
+        }
+      }
+      return;
+    }
 
     // Spawn slash visual arc
     this.slashes.push({
@@ -904,7 +951,7 @@ class StarterWorldMap {
     }
 
     // Catalyst: Ranged Elemental / Nahida Akasha Selection Box Slam!
-    if (ch.weaponType === 'catalyst') {
+    if (ch.weaponType === 'catalyst' && ch.id !== 'gojo') {
       let cx = this.player.x + dir * 70;
       let cy = this.player.y - 4;
       let bestD = 140;
@@ -947,6 +994,14 @@ class StarterWorldMap {
           this.damageEnemy(en, dmg, el, isCrit, false);
         }
       }
+      return;
+    }
+
+    // Gojo Satoru Charged Attack: Dash forward & 1-hand Black Flash punch (3 hits!)
+    if (ch.id === 'gojo') {
+      this.player.gojoBlackFlashQueue = 2;
+      this.player.gojoBlackFlashTimer = 9;
+      this.triggerGojoBlackFlash(0);
       return;
     }
 
@@ -1082,6 +1137,70 @@ class StarterWorldMap {
     }
     if (this.callbacks.onCoopAction) {
       this.callbacks.onCoopAction('charged', { x: this.player.x, y: this.player.y, facingLeft: this.player.facingLeft, charId: ch.id, mapId: this.currentMapId });
+    }
+  }
+
+  triggerGojoBlackFlash(hitIdx = 0) {
+    const ch = this.getActiveChar();
+    const lang = this.engine.state.lang;
+    const st = this.engine.getCharacterStats(ch);
+    const fanfareMult = this.getFanfareMult();
+
+    let nearest = null;
+    let bestD = 95;
+    for (const en of this.enemies) {
+      if (en.respawnTimer !== 0) continue;
+      const d = Math.hypot(en.x - this.player.x, en.y - this.player.y);
+      if (d < bestD) { bestD = d; nearest = en; }
+    }
+    if (nearest) this.player.facingLeft = nearest.x < this.player.x;
+    const dir = this.player.facingLeft ? -1 : 1;
+
+    // Dash forward 18px
+    for (let step = 0; step < 3; step++) {
+      const nx = this.player.x + dir * 6;
+      if (this.canStandAt(nx, this.player.y)) this.player.x = nx;
+    }
+    if (this.player.infiniteVoidTimer > 0 && this.player.infiniteVoidDomain) {
+      const dom = this.player.infiniteVoidDomain;
+      const dp = Math.hypot(this.player.x - dom.x, this.player.y - dom.y);
+      if (dp > dom.r - 6) {
+        const ang = Math.atan2(this.player.y - dom.y, this.player.x - dom.x);
+        this.player.x = dom.x + Math.cos(ang) * (dom.r - 6);
+        this.player.y = dom.y + Math.sin(ang) * (dom.r - 6);
+      }
+    }
+
+    this.player.attackTimer = 10;
+    this.player.gojoPunchStyle = 'one_hand';
+    this.player.blackFlashDimTimer = 24;
+    this.player.shakeTimer = 10;
+
+    const fx = this.player.x + dir * 16;
+    const fy = this.player.y - 9;
+    this.effects.push({ type: 'black_flash', x: fx, y: fy, dir, life: 16, maxLife: 16 });
+    this.effects.push({ type: 'ring', x: fx, y: fy, r: 3, maxR: 38, color: '#ff2e4c', life: 14, maxLife: 14 });
+    this.effects.push({ type: 'ring', x: fx, y: fy, r: 2, maxR: 22, color: '#140812', life: 12, maxLife: 12 });
+    for (let p = 0; p < 12; p++) {
+      const ang = (Math.PI * 2 * p) / 12 + Math.random() * 0.3;
+      const spd = 1.0 + Math.random() * 1.8;
+      this.particles.push({
+        x: fx, y: fy,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+        color: p % 2 === 0 ? '#ff2442' : '#160812',
+        size: 2.3, life: 15
+      });
+    }
+    this.addFloatingText(this.player.x, this.player.y - 28 - hitIdx * 6, lang === 'vi' ? '⚡ HẮC THIỂM!' : '⚡ BLACK FLASH!', '#ff3858');
+    pixelAudio.playTone(170 + hitIdx * 40, 0.14, 'sawtooth', 0.08, 0);
+    pixelAudio.playTone(540 + hitIdx * 80, 0.1, 'square', 0.05, 0.02);
+
+    for (const en of this.enemies) {
+      if (en.respawnTimer !== 0) continue;
+      if (Math.hypot(en.x - fx, (en.y - 6) - fy) <= 44) {
+        let dmg = Math.round((32000 + st.em * 28 + Math.floor(Math.random() * 6000)) * fanfareMult * (1 + st.critDmg / 100));
+        this.damageEnemy(en, dmg, 'electro', true, false);
+      }
     }
   }
 
@@ -1500,9 +1619,10 @@ class StarterWorldMap {
         pixelAudio.playTone(f, 0.16, 'triangle', 0.06, i * 0.05);
       });
     } else if (ch.id === 'gojo') {
-      // Gojo Satoru Q: Bành Trướng Lãnh Địa (Fixed 5s outer-space domain, traps & freezes enemies 3s, 15s CD)
+      // Gojo Satoru Q: Bành Trướng Lãnh Địa (Fixed 5s outer-space domain, traps & freezes enemies 3s, halves E CDs)
       const domR = 118;
       this.player.qCooldown = 0;
+      if (this.player.eCooldown > 0) this.player.eCooldown = Math.floor(this.player.eCooldown * 0.5);
       this.player.infiniteVoidTimer = 300; // 5s fixed duration
       this.player.infiniteVoidDomain = { x: this.player.x, y: this.player.y - 6, r: domR };
       this.player.shakeTimer = 14;
@@ -2138,6 +2258,17 @@ class StarterWorldMap {
       if (this.canStandAt(nx, this.player.y)) this.player.x = nx;
       if (this.canStandAt(this.player.x, ny)) this.player.y = ny;
 
+      // Domain caster cannot exit their own Domain Expansion
+      if (this.player.infiniteVoidTimer > 0 && this.player.infiniteVoidDomain) {
+        const dom = this.player.infiniteVoidDomain;
+        const dp = Math.hypot(this.player.x - dom.x, this.player.y - dom.y);
+        if (dp > dom.r - 6) {
+          const ang = Math.atan2(this.player.y - dom.y, this.player.x - dom.x);
+          this.player.x = dom.x + Math.cos(ang) * (dom.r - 6);
+          this.player.y = dom.y + Math.sin(ang) * (dom.r - 6);
+        }
+      }
+
       if (dx < -0.1) this.player.facingLeft = true;
       else if (dx > 0.1) this.player.facingLeft = false;
       if (dy < -0.1) {
@@ -2190,8 +2321,21 @@ class StarterWorldMap {
         });
       }
     }
-    if (this.player.eCooldown > 0) this.player.eCooldown--;
+    if (this.player.eCooldown > 0) {
+      this.player.eCooldown--;
+      if (this.player.infiniteVoidTimer > 0 && this.player.eCooldown > 0) this.player.eCooldown--; // Domain halves E cooldowns
+    }
     if (this.player.qCooldown > 0) this.player.qCooldown--;
+    if (this.player.blackFlashDimTimer > 0) this.player.blackFlashDimTimer--;
+    if ((this.player.gojoBlackFlashQueue || 0) > 0) {
+      this.player.gojoBlackFlashTimer--;
+      if (this.player.gojoBlackFlashTimer <= 0) {
+        const hitIdx = 3 - this.player.gojoBlackFlashQueue;
+        this.player.gojoBlackFlashQueue--;
+        this.player.gojoBlackFlashTimer = 9;
+        this.triggerGojoBlackFlash(hitIdx);
+      }
+    }
     if (this.player.shakeTimer > 0) this.player.shakeTimer--;
 
     // Raiden Shogun Timers (Eye of Stormy Judgment + Musou Isshin + Dimension Flash)
@@ -3192,6 +3336,13 @@ class StarterWorldMap {
       ctx.fillRect(camX, camY, this.vw, this.vh);
     }
 
+    // Soft dark dim during Gojo Black Flash so the map stays visible while Black Flash pops!
+    if ((this.player.blackFlashDimTimer || 0) > 0) {
+      const bfAlpha = Math.min(0.42, (this.player.blackFlashDimTimer / 24) * 0.42);
+      ctx.fillStyle = `rgba(4, 2, 10, ${bfAlpha})`;
+      ctx.fillRect(camX, camY, this.vw, this.vh);
+    }
+
     // Depth-sort NPCs, Companion Paimon, Enemies, and Player
     const activeChar = this.getActiveChar();
     const actors = [
@@ -3618,6 +3769,35 @@ class StarterWorldMap {
         ctx.stroke();
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      } else if (ef.type === 'black_flash') {
+        const pct = ef.life / ef.maxLife;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, pct * 1.4);
+        ctx.shadowColor = '#ff1e42';
+        ctx.shadowBlur = 18;
+        // Jagged black & crimson lightning bolts
+        for (let b = 0; b < 6; b++) {
+          const ang = (Math.PI * 2 * b) / 6 + (ef.maxLife - ef.life) * 0.18;
+          const r1 = 6;
+          const r2 = 16 + (b % 2) * 8;
+          const r3 = 28 + (b % 3) * 6;
+          ctx.strokeStyle = b % 2 === 0 ? '#0d050a' : '#ff2442';
+          ctx.lineWidth = b % 2 === 0 ? 3 : 1.8;
+          ctx.beginPath();
+          ctx.moveTo(ef.x + Math.cos(ang) * r1, ef.y + Math.sin(ang) * r1);
+          ctx.lineTo(ef.x + Math.cos(ang + 0.35) * r2, ef.y + Math.sin(ang + 0.35) * r2);
+          ctx.lineTo(ef.x + Math.cos(ang - 0.15) * r3, ef.y + Math.sin(ang - 0.15) * r3);
+          ctx.stroke();
+        }
+        // Pitch-black core with crimson rim
+        ctx.fillStyle = '#090307';
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, 9 * pct + 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ff3858';
+        ctx.lineWidth = 2;
         ctx.stroke();
         ctx.restore();
       } else if (ef.type === 'gojo_red') {
@@ -4217,7 +4397,7 @@ class StarterWorldMap {
       return;
     }
 
-    // Gojo Satoru fights bare-handed with Cursed Energy; draw thin circular Infinity passive barrier
+    // Gojo Satoru fights bare-handed with Cursed Energy; draw 2-hand/1-hand punches + thin circular Infinity passive barrier
     if (actor.charItem.id === 'gojo') {
       const charges = actor.kind === 'player' ? (this.player.gojoInfinityCharges ?? 3) : 3;
       if (charges > 0) {
@@ -4227,6 +4407,34 @@ class StarterWorldMap {
         ctx.beginPath();
         ctx.arc(actor.x, dy + dh * 0.52, 13.5 + Math.sin(this.tick * 0.16) * 0.7, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.restore();
+      }
+      if (actor.kind === 'player' && this.player.attackTimer > 0) {
+        ctx.save();
+        const isOneHand = this.player.gojoPunchStyle === 'one_hand';
+        const punchReach = isOneHand ? 11 : 8;
+        const fistY = dy + dh * 0.56;
+        if (isOneHand) {
+          // 1-hand Black Flash punch
+          ctx.fillStyle = '#14060d';
+          ctx.strokeStyle = '#ff2e4c';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(actor.x + dir * punchReach, fistY, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          // 2-hand bare-handed combo punches
+          ctx.fillStyle = '#ffe4d4';
+          ctx.strokeStyle = '#58d8ff';
+          ctx.lineWidth = 1.2;
+          for (const oy of [-3, 3]) {
+            ctx.beginPath();
+            ctx.arc(actor.x + dir * punchReach, fistY + oy, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
         ctx.restore();
       }
       return;
