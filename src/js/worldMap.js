@@ -4271,64 +4271,123 @@ class StarterWorldMap {
 
   drawTile(ctx, ch, px, py, tx, ty) {
     const isDom = this.currentMapId === 'domain';
+    const hash = Math.abs((tx * 73856093) ^ (ty * 19349663)) % 100;
+    const isGrassLike = (c) => c === '.' || c === 'M' || c === 'f' || c === 'T';
+
     if (isDom) {
-      ctx.fillStyle = (tx + ty) % 2 === 0 ? '#14192b' : '#111526';
+      ctx.fillStyle = (tx + ty) % 2 === 0 ? '#181d33' : '#14192b';
       ctx.fillRect(px, py, 16, 16);
+      if (hash < 18) {
+        ctx.fillStyle = '#222a47';
+        ctx.fillRect(px + (hash % 10), py + ((hash * 3) % 10), 3, 2);
+      }
     } else {
-      ctx.fillStyle = (tx + ty) % 2 === 0 ? '#3a7a47' : '#357042';
+      // Cozy 16-bit lush grass base
+      ctx.fillStyle = (tx + ty) % 2 === 0 ? '#5ea856' : '#569e4f';
       ctx.fillRect(px, py, 16, 16);
+      if (hash < 28) {
+        ctx.fillStyle = '#73bf67';
+        ctx.fillRect(px + 2 + (hash % 8), py + 3 + ((hash * 3) % 8), 3, 2);
+        ctx.fillRect(px + 5 + (hash % 6), py + 2 + ((hash * 5) % 9), 1, 1);
+      } else if (hash >= 78) {
+        ctx.fillStyle = '#478a41';
+        ctx.fillRect(px + 3 + (hash % 7), py + 6 + ((hash * 2) % 6), 2, 2);
+      }
     }
 
     if (ch === '.' || ch === 'M' || ch === 'A') {
       if (ch === 'A') {
-        ctx.fillStyle = '#969bb0';
+        ctx.fillStyle = '#dfd0b8';
         ctx.fillRect(px, py, 16, 16);
-      } else if (!isDom && (tx * 7 + ty * 13) % 5 === 0) {
-        ctx.fillStyle = '#4c9458';
-        ctx.fillRect(px + 4, py + 6, 2, 2);
-        ctx.fillRect(px + 10, py + 11, 2, 1);
+        ctx.fillStyle = '#ede1ce';
+        ctx.fillRect(px + 1, py + 1, 6, 6);
+        ctx.fillRect(px + 9, py + 9, 6, 6);
+      } else if (!isDom && hash < 16) {
+        // Tiny pixel wildflower / clover accent
+        ctx.fillStyle = '#3f7d3a';
+        ctx.fillRect(px + 6, py + 9, 4, 2);
+        ctx.fillStyle = hash < 8 ? '#fff7d6' : '#a8f08f';
+        ctx.fillRect(px + 7, py + 8, 2, 2);
       }
       return;
     }
 
     if (ch === 'f') {
-      ctx.fillStyle = '#4c9458';
-      ctx.fillRect(px + 2, py + 3, 12, 10);
-      ctx.fillStyle = (tx + ty) % 2 === 0 ? '#ff6b8b' : '#ffe066';
-      ctx.fillRect(px + 3, py + 4, 3, 3);
-      ctx.fillRect(px + 10, py + 9, 3, 3);
+      // Cozy lush flowerbed tuft
+      ctx.fillStyle = '#3c7a38';
+      ctx.fillRect(px + 2, py + 4, 12, 9);
+      ctx.fillStyle = '#6ec25d';
+      ctx.fillRect(px + 3, py + 3, 10, 8);
+      const fc = hash < 33 ? '#ff7597' : hash < 66 ? '#ffe46b' : '#96d4ff';
+      ctx.fillStyle = fc;
+      ctx.fillRect(px + 4, py + 4, 3, 3);
+      ctx.fillRect(px + 9, py + 7, 3, 3);
+      ctx.fillRect(px + 5, py + 9, 2, 2);
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(px + 4, py + 5, 1, 1);
-      ctx.fillRect(px + 11, py + 10, 1, 1);
+      ctx.fillRect(px + 5, py + 5, 1, 1);
+      ctx.fillRect(px + 10, py + 8, 1, 1);
       return;
     }
 
     if (ch === 'p' || ch === 'S' || ch === 'G') {
-      ctx.fillStyle = ch === 'S' ? '#9e784e' : isDom ? '#262f4d' : '#969bb0';
-      ctx.fillRect(px, py, 16, 16);
-      ctx.fillStyle = ch === 'S' ? '#b88f61' : isDom ? '#333f66' : '#aeb4c9';
-      ctx.fillRect(px + 1, py + 1, 6, 6);
-      ctx.fillRect(px + 9, py + 8, 6, 6);
-      ctx.fillStyle = ch === 'S' ? '#634729' : isDom ? '#181e33' : '#6c7287';
-      ctx.fillRect(px, py + 15, 16, 1);
-      ctx.fillRect(px + 7, py, 1, 16);
-      // 3D Bridge Railings along left/right edges of 'S'
       if (ch === 'S') {
+        // Cozy honey-oak wooden bridge planks + water shadow underneath
+        ctx.fillStyle = '#1b5f9e';
+        ctx.fillRect(px, py, 16, 16);
+        ctx.fillStyle = '#b57b45';
+        ctx.fillRect(px, py, 16, 16);
+        ctx.fillStyle = '#cf9559';
+        ctx.fillRect(px + 1, py + 1, 14, 5);
+        ctx.fillRect(px + 1, py + 9, 14, 5);
+        ctx.fillStyle = '#734823';
+        ctx.fillRect(px, py + 7, 16, 1);
+        ctx.fillRect(px, py + 15, 16, 1);
         const leftN = tx > 0 ? this.mapGrid[ty][tx - 1] : '';
         const rightN = tx < this.cols - 1 ? this.mapGrid[ty][tx + 1] : '';
         if (leftN !== 'S') {
-          ctx.fillStyle = '#5c3c1e';
+          ctx.fillStyle = '#5c381a';
           ctx.fillRect(px, py, 3, 16);
+          ctx.fillStyle = '#e0ad6e';
+          ctx.fillRect(px + 1, py + 1, 1, 14);
           ctx.fillStyle = '#ffd452';
           ctx.fillRect(px, py + 2, 2, 2);
         }
         if (rightN !== 'S') {
-          ctx.fillStyle = '#5c3c1e';
+          ctx.fillStyle = '#5c381a';
           ctx.fillRect(px + 13, py, 3, 16);
+          ctx.fillStyle = '#e0ad6e';
+          ctx.fillRect(px + 14, py + 1, 1, 14);
           ctx.fillStyle = '#ffd452';
           ctx.fillRect(px + 14, py + 2, 2, 2);
         }
+        return;
       }
+
+      // Warm cream cobblestone plaza & pathways with auto-border against grass
+      ctx.fillStyle = isDom ? '#2b3454' : '#ded0b8';
+      ctx.fillRect(px, py, 16, 16);
+      ctx.fillStyle = isDom ? '#39456e' : '#ede1cc';
+      ctx.fillRect(px + 1, py + 1, 6, 6);
+      ctx.fillRect(px + 9, py + 9, 6, 6);
+      ctx.fillStyle = isDom ? '#313c61' : '#e6d8c1';
+      ctx.fillRect(px + 9, py + 1, 6, 6);
+      ctx.fillRect(px + 1, py + 9, 6, 6);
+      ctx.fillStyle = isDom ? '#1c233b' : '#b8a386';
+      ctx.fillRect(px, py + 15, 16, 1);
+      ctx.fillRect(px + 7, py, 1, 16);
+
+      if (!isDom) {
+        const up = ty > 0 ? this.mapGrid[ty - 1][tx] : 'p';
+        const dn = ty < this.rows - 1 ? this.mapGrid[ty + 1][tx] : 'p';
+        const lf = tx > 0 ? this.mapGrid[ty][tx - 1] : 'p';
+        const rt = tx < this.cols - 1 ? this.mapGrid[ty][tx + 1] : 'p';
+        ctx.fillStyle = '#8c765a';
+        if (isGrassLike(up)) ctx.fillRect(px, py, 16, 1.5);
+        if (isGrassLike(dn)) ctx.fillRect(px, py + 14.5, 16, 1.5);
+        if (isGrassLike(lf)) ctx.fillRect(px, py, 1.5, 16);
+        if (isGrassLike(rt)) ctx.fillRect(px + 14.5, py, 1.5, 16);
+      }
+
       if (ch === 'G') {
         ctx.fillStyle = '#ffd452';
         ctx.fillRect(px, py, 16, 2);
@@ -4337,29 +4396,27 @@ class StarterWorldMap {
     }
 
     if (ch === '#') {
-      // 3D Beveled Stone Wall / Rampart with front face & cast shadow
+      // 3D Beveled Stone Wall / Rampart with warm mossy highlights
       const below = ty < this.rows - 1 ? this.mapGrid[ty + 1][tx] : '#';
       const isFront = below !== '#';
       if (isFront) {
-        // Ground drop shadow
-        ctx.fillStyle = 'rgba(8, 12, 22, 0.35)';
+        ctx.fillStyle = 'rgba(18, 22, 32, 0.32)';
         ctx.fillRect(px, py + 14, 16, 4);
-        // Top cap + dark 3D front face
-        ctx.fillStyle = '#7c87a3';
+        ctx.fillStyle = '#8b93ab';
         ctx.fillRect(px, py, 16, 7);
-        ctx.fillStyle = '#9aa6c4';
+        ctx.fillStyle = '#b4bdd4';
         ctx.fillRect(px + 1, py + 1, 14, 3);
-        ctx.fillStyle = '#424a61';
+        ctx.fillStyle = '#4c546b';
         ctx.fillRect(px, py + 7, 16, 9);
-        ctx.fillStyle = '#2b3142';
+        ctx.fillStyle = '#2e3445';
         ctx.fillRect(px, py + 11, 16, 1);
         ctx.fillRect(px + 7, py + 7, 1, 9);
       } else {
-        ctx.fillStyle = '#5c657d';
+        ctx.fillStyle = '#68718a';
         ctx.fillRect(px, py, 16, 16);
-        ctx.fillStyle = '#79839e';
+        ctx.fillStyle = '#8a94b0';
         ctx.fillRect(px + 1, py + 1, 14, 6);
-        ctx.fillStyle = '#3b4254';
+        ctx.fillStyle = '#404759';
         ctx.fillRect(px, py + 8, 16, 2);
         ctx.fillRect(px + 7, py, 2, 16);
       }
@@ -4367,101 +4424,133 @@ class StarterWorldMap {
     }
 
     if (ch === 'R' || ch === 'B' || ch === 'D' || ch === 'C') {
-      // 2.5D Buildings with Pitched Roofs, Tudor Timber Frames & Cast Shadows
+      // Cozy 16-bit Houses: Red Tile & Teal Tile Roofs, Warm Cream Walls, Flowerboxes
       const above = ty > 0 ? this.mapGrid[ty - 1][tx] : '#';
       const below = ty < this.rows - 1 ? this.mapGrid[ty + 1][tx] : '#';
       const isTopRoof = (above !== ch && above !== 'D' && !(ch === 'D' && (above === 'R' || above === 'B' || above === 'C'))) || (ch === 'C' && ty === 2);
       const isBottomWall = (below !== ch && below !== 'D');
 
-      const roof = ch === 'B' ? '#2c5494' : ch === 'C' ? '#36588f' : '#a83632';
-      const roofHi = ch === 'B' ? '#4a7ec9' : ch === 'C' ? '#5680bf' : '#d15049';
-      const roofShade = ch === 'B' ? '#1e3c6b' : ch === 'C' ? '#233c63' : '#78221f';
+      const roof = ch === 'B' ? '#2c8a88' : ch === 'C' ? '#36689e' : '#c7483b';
+      const roofHi = ch === 'B' ? '#4db8b3' : ch === 'C' ? '#5890cc' : '#e66c5c';
+      const roofShade = ch === 'B' ? '#1b5c5b' : ch === 'C' ? '#23446b' : '#8a2b22';
 
       if (isTopRoof) {
-        // Upper pitched roof with sunlit ridge & shingle steps
         ctx.fillStyle = roof;
         ctx.fillRect(px, py + 2, 16, 14);
         ctx.fillStyle = roofHi;
         ctx.fillRect(px, py + 2, 16, 5);
+        // Shingle pixel texture
         ctx.fillStyle = roofShade;
         ctx.fillRect(px, py + 13, 16, 3);
+        ctx.fillRect(px + 2, py + 8, 5, 1);
+        ctx.fillRect(px + 9, py + 10, 5, 1);
         ctx.fillStyle = '#ffd452';
         if (ch === 'C') ctx.fillRect(px, py + 2, 16, 1);
       } else {
-        // 2.5D Timber-Framed Facade + Cast Shadow under bottom row
         if (isBottomWall) {
-          ctx.fillStyle = 'rgba(8, 12, 22, 0.35)';
+          ctx.fillStyle = 'rgba(18, 22, 32, 0.30)';
           ctx.fillRect(px, py + 14, 16, 3);
         }
-        ctx.fillStyle = ch === 'C' ? '#f5efe4' : '#ebe2ce';
+        ctx.fillStyle = ch === 'C' ? '#f7f1e6' : '#f2e8d5';
         ctx.fillRect(px, py, 16, 16);
-        // Eave shadow at top
-        ctx.fillStyle = 'rgba(20, 16, 28, 0.22)';
+        ctx.fillStyle = 'rgba(30, 20, 14, 0.2)';
         ctx.fillRect(px, py, 16, 3);
-        // Tudor timber beams
-        ctx.fillStyle = ch === 'C' ? '#c2b08e' : '#5e3c24';
+        ctx.fillStyle = ch === 'C' ? '#c7b493' : '#734a2b';
         ctx.fillRect(px, py + 14, 16, 2);
         ctx.fillRect(px, py, 2, 16);
         if (ch === 'D') {
-          ctx.fillStyle = '#6b3e20';
+          ctx.fillStyle = '#7a4724';
           ctx.fillRect(px + 3, py + 2, 10, 14);
-          ctx.fillStyle = '#4a2912';
+          ctx.fillStyle = '#522d14';
           ctx.fillRect(px + 4, py + 3, 8, 11);
           ctx.fillStyle = '#ffd452';
           ctx.fillRect(px + 10, py + 9, 2, 2);
         } else if (tx % 2 === 0) {
-          ctx.fillStyle = '#4a2e1b';
-          ctx.fillRect(px + 4, py + 4, 8, 8);
-          ctx.fillStyle = ch === 'C' ? '#8ce8ff' : '#ffe585';
-          ctx.fillRect(px + 5, py + 5, 6, 6);
-          ctx.fillStyle = '#4a2e1b';
-          ctx.fillRect(px + 7, py + 5, 2, 6);
-          ctx.fillRect(px + 5, py + 7, 6, 2);
+          ctx.fillStyle = '#52321d';
+          ctx.fillRect(px + 4, py + 3, 8, 8);
+          ctx.fillStyle = ch === 'C' ? '#9eeeff' : '#ffea8f';
+          ctx.fillRect(px + 5, py + 4, 6, 6);
+          ctx.fillStyle = '#52321d';
+          ctx.fillRect(px + 7, py + 4, 2, 6);
+          ctx.fillRect(px + 5, py + 6, 6, 2);
+          // Cozy flowerbox under window
+          ctx.fillStyle = '#734a2b';
+          ctx.fillRect(px + 3, py + 11, 10, 2);
+          ctx.fillStyle = '#5eb854';
+          ctx.fillRect(px + 4, py + 10, 8, 1);
+          ctx.fillStyle = '#ff6b8b';
+          ctx.fillRect(px + 5, py + 10, 2, 1);
+          ctx.fillRect(px + 9, py + 10, 2, 1);
         }
       }
       return;
     }
 
     if (ch === '~') {
-      // Cider Lake Shimmering Water with gentle shoreline shading
-      ctx.fillStyle = '#1c69c2';
+      // Cozy Sparkling Turquoise River with shoreline edge & lilypads
+      ctx.fillStyle = '#257fd4';
       ctx.fillRect(px, py, 16, 16);
+      const up = ty > 0 ? this.mapGrid[ty - 1][tx] : '~';
+      if (isGrassLike(up)) {
+        ctx.fillStyle = '#7a5838';
+        ctx.fillRect(px, py, 16, 2);
+        ctx.fillStyle = '#a8e8ff';
+        ctx.fillRect(px, py + 2, 16, 1.5);
+      }
       const wave = (Math.floor(this.tick / 16) + tx + ty) % 3 === 0;
-      ctx.fillStyle = wave ? '#8ce8ff' : '#3395eb';
-      ctx.fillRect(px + 2, py + 5, 6, 2);
-      ctx.fillRect(px + 8, py + 11, 5, 2);
+      ctx.fillStyle = wave ? '#c2f3ff' : '#4fa8f5';
+      ctx.fillRect(px + 2, py + 6, 6, 1.5);
+      ctx.fillRect(px + 8, py + 11, 5, 1.5);
+      if (hash < 10) {
+        // Cute pixel lilypad
+        ctx.fillStyle = '#3b8c47';
+        ctx.fillRect(px + 5, py + 8, 5, 4);
+        ctx.fillStyle = '#62bd68';
+        ctx.fillRect(px + 6, py + 9, 3, 2);
+      }
       return;
     }
 
     if (ch === 'W') {
-      // 3D Stone Fountain Basin
-      ctx.fillStyle = '#8d96ad';
+      // Cozy Stone Fountain Basin
+      ctx.fillStyle = '#9ca5bd';
       ctx.fillRect(px, py, 16, 16);
-      ctx.fillStyle = '#b7c2db';
+      ctx.fillStyle = '#cad3eb';
       ctx.fillRect(px + 1, py + 1, 14, 2);
-      ctx.fillStyle = '#2d8be8';
+      ctx.fillStyle = '#2d93e8';
       ctx.fillRect(px + 2, py + 2, 12, 12);
       const wave = (Math.floor(this.tick / 14) + tx + ty) % 2 === 0;
-      ctx.fillStyle = wave ? '#a8f2ff' : '#4cc2ff';
-      ctx.fillRect(px + 4, py + 4, 5, 2);
-      ctx.fillRect(px + 7, py + 9, 5, 2);
+      ctx.fillStyle = wave ? '#c2f5ff' : '#59c8ff';
+      ctx.fillRect(px + 4, py + 4, 5, 1.5);
+      ctx.fillRect(px + 7, py + 9, 5, 1.5);
       return;
     }
 
     if (ch === 'T') {
-      // 2.5D Layered Tree with ground shadow
-      ctx.fillStyle = 'rgba(8, 12, 20, 0.32)';
+      // Cozy 4-tone Shaded Trees (Lush Round, Pine, & occasional Cherry Blossom!)
+      ctx.fillStyle = 'rgba(18, 28, 22, 0.28)';
       ctx.beginPath();
-      ctx.ellipse(px + 8, py + 14, 6, 2.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(px + 8, py + 14, 6.5, 2.6, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#5c3822';
+      ctx.fillStyle = '#6e4326';
       ctx.fillRect(px + 6, py + 9, 4, 6);
-      ctx.fillStyle = '#1a4725';
+      ctx.fillStyle = '#945d37';
+      ctx.fillRect(px + 7, py + 9, 1, 5);
+
+      const isSakura = hash >= 84;
+      const cDark = isSakura ? '#b84b76' : '#1f542a';
+      const cMid  = isSakura ? '#f279a6' : '#34853e';
+      const cHi   = isSakura ? '#ffb8d2' : '#5eb856';
+      const cTop  = isSakura ? '#ffe3ee' : '#8de077';
+
+      ctx.fillStyle = cDark;
       ctx.fillRect(px + 2, py + 3, 12, 9);
-      ctx.fillStyle = '#2b7339';
-      ctx.fillRect(px + 3, py + 1, 10, 8);
-      ctx.fillStyle = '#52ab59';
-      ctx.fillRect(px + 4, py + 2, 5, 4);
+      ctx.fillStyle = cMid;
+      ctx.fillRect(px + 2, py + 2, 11, 8);
+      ctx.fillStyle = cHi;
+      ctx.fillRect(px + 3, py + 1, 8, 6);
+      ctx.fillStyle = cTop;
+      ctx.fillRect(px + 4, py + 2, 4, 3);
       return;
     }
 
