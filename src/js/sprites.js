@@ -1361,8 +1361,8 @@ function buildCustomPixelSprite(rows, palette) {
       ctx.fillStyle = col;
       ctx.fillRect(sx, sy, 2, 2);
 
-      // Skip shading on dark outlines
-      if (col === '#12121a' || col === '#181424' || col === '#151624') continue;
+      // Skip shading on dark outlines & delicate skin/face pixels so features stay crisp
+      if (col === '#12121a' || col === '#181424' || col === '#151624' || col === '#1c172b' || col === '#0f1018' || col === '#ffe0cc' || col === '#ffe4d6') continue;
 
       // Top-left rim highlight & bottom-right pixel shading
       if (!up && col !== '#ffffff') {
@@ -1489,25 +1489,25 @@ const CUSTOM_CHAR_SPRITES = {
       M: '#1b1f3b', // uniform shadow & collar fold
     },
     rows: [
-      '..........OO........',
-      '.........OWWO.......',
-      '.....OO.OWWWWO.OO...',
-      '....OWWOOWWWWOWWWO..',
-      '....OWWWWWWWWWWWWO..',
-      '..OOOWWWWWWWWWWWOO..',
-      '.OWWWWWWHWWWHWWWHWO.',
-      '..OWWHWHWHHWHWHWWO..',
-      '..OHHHDDHHHHHDDHDO..',
-      '...OOKKKKKKKKKKOO...',
-      '...OKBBBBBBBBBBKO...',
-      '...OKKKKKKKKKKKKO...',
-      '..OSOKKKOKKKOKKOSO..',
-      '..OSOOSSSSSSSSOOSO..',
+      '.........OO.........',
+      '........OWWO........',
+      '....OO.OWWWWO.OO....',
+      '...OWWOOWWWWOWWWO...',
+      '...OWWWWWWWWWWWWO...',
+      '.OOOWWWWWWWWWWWWOO..',
+      'OWWWWWWHWWWHWWWHWWO.',
+      '.OWWHWHWHHWHWHWHWO..',
+      '.OHHHDDHHHHHDDHHDO..',
+      '..OOKKKKKKKKKKKOO...',
+      '..OKBBBBBBBBBBBKO...',
+      '..OSOKKKKKKKKOSOO...',
+      '..OSOOSSSSSSSOOSO...',
       '...OOSSSSSSSSSSOO...',
-      '....OSSSSPPSSSSO....',
-      '....OOOMMMMMMOOO....',
-      '...OMNNNNMMNNNMMO...',
-      '...OMNNNNMMNNNMMO...',
+      '...OOSSSSPPSSSSOO...',
+      '....OOSSSSSSSSOO....',
+      '....OOMMMMMMMMOO....',
+      '...OMNNNNMMNNNNMO...',
+      '...OMNNNNMMNNNNMO...',
       '..ONNNNNNMMNNNNNNO..',
       '..ONNOONNMMNNOONNO..',
       '..ONNOONNMMNNOONNO..',

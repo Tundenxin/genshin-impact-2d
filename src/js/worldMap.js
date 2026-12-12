@@ -3102,8 +3102,9 @@ class StarterWorldMap {
           : this.tick;
         spr = getFurinaAnimFrame(furinaState, animTick);
       }
-      const dw = isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isFurinaAnim ? 24 : 22;
-      const dh = isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 16 : isFurinaAnim ? 28 : 26;
+      const isGojoSpr = a.sprite === 'char_gojo';
+      const dw = isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isFurinaAnim ? 24 : isGojoSpr ? 20 : 22;
+      const dh = isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 16 : isFurinaAnim ? 28 : isGojoSpr ? 30 : 26;
       const dx = Math.floor(a.x - dw / 2);
       const dy = Math.floor(a.y - dh + 2 + a.bob);
 
