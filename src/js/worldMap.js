@@ -1162,34 +1162,21 @@ class StarterWorldMap {
         }
       }
     } else if (ch.id === 'aether' || ch.id === 'lumine') {
-      // Traveler (Anemo): Palm Vortex (pull + swirling Anemo blast + 6s Anemo infusion)
-      this.player.eTimer = 360;
+      // Traveler (Anemo): Palm Vortex Hold (3s weapon hidden, stationary, swirling Anemo sphere in hand, final blast!)
+      this.player.eTimer = 180;
+      this.player.anemoPalmTimer = 180; // 3s
+      this.player.anemoPalmTick = 0;
+      this.player.targetX = null;
+      this.player.targetY = null;
       this.player.shakeTimer = 6;
       const dir = this.player.facingLeft ? -1 : 1;
-      const vx = this.player.x + dir * 24;
-      const vy = this.player.y - 6;
-      this.effects.push({ type: 'ring', x: vx, y: vy, r: 4, maxR: 48, color: '#5cf2b8', life: 20, maxLife: 20 });
-      this.effects.push({ type: 'ring', x: vx, y: vy, r: 10, maxR: 28, color: '#c8ffea', life: 16, maxLife: 16 });
-      this.spawnElementalBurst(vx, vy, 'anemo', 28);
-      this.addFloatingText(this.player.x, this.player.y - 26, lang === 'vi' ? 'Kiếm Gió!' : 'Palm Vortex!', '#5cf2b8');
-      pixelAudio.playTone(587.33, 0.1, 'sine', 0.06, 0);
-      pixelAudio.playTone(880, 0.15, 'triangle', 0.06, 0.05);
-
-      const st = this.engine.getCharacterStats(ch);
-      for (const en of this.enemies) {
-        if (en.respawnTimer !== 0) continue;
-        const dist = Math.hypot(en.x - vx, en.y - vy);
-        if (dist <= 64) {
-          if (!en.isBoss && dist > 6) {
-            en.x += ((vx - en.x) / dist) * Math.min(18, dist * 0.45);
-            en.y += ((vy - en.y) / dist) * Math.min(18, dist * 0.45);
-          }
-          const isCrit = Math.random() * 100 < st.critRate;
-          let dmg = 19000 + st.em * 14;
-          if (isCrit) dmg = Math.round(dmg * (1 + st.critDmg / 100));
-          this.damageEnemy(en, dmg, 'anemo', isCrit, false);
-        }
-      }
+      const vx = this.player.x + dir * 11;
+      const vy = this.player.y - 10;
+      this.effects.push({ type: 'ring', x: vx, y: vy, r: 4, maxR: 38, color: '#5cf2b8', life: 16, maxLife: 16 });
+      this.spawnElementalBurst(vx, vy, 'anemo', 18);
+      this.addFloatingText(this.player.x, this.player.y - 26, lang === 'vi' ? 'Kiếm Gió (3s)!' : 'Palm Vortex (3s)!', '#5cf2b8');
+      pixelAudio.playTone(587.33, 0.12, 'sine', 0.06, 0);
+      pixelAudio.playTone(880, 0.18, 'triangle', 0.06, 0.06);
     } else {
       // Other rolled characters: elemental skill + 6s infusion
       this.player.eTimer = 360;
@@ -1903,7 +1890,67 @@ class StarterWorldMap {
       if (this.keys['KeyD'] || this.keys['ArrowRight']) dx += 1;
     }
 
-    if (dx !== 0 || dy !== 0) {
+    const activeChForMove = this.getActiveChar();
+    const isPalmHolding = (this.player.anemoPalmTimer || 0) > 0 && (activeChForMove.id === 'aether' || activeChForMove.id === 'lumine');
+    if (isPalmHolding) {
+      dx = 0;
+      dy = 0;
+      this.player.targetX = null;
+      this.player.targetY = null;
+      this.player.anemoPalmTimer--;
+      const dir = this.player.facingLeft ? -1 : 1;
+      const vx = this.player.x + dir * 11;
+      const vy = this.player.y - 10;
+      if (this.tick % 4 === 0) {
+        const ang = Math.random() * Math.PI * 2;
+        this.particles.push({
+          x: vx + Math.cos(ang) * 16,
+          y: vy + Math.sin(ang) * 14,
+          vx: -Math.cos(ang) * 0.9,
+          vy: -Math.sin(ang) * 0.8,
+          color: Math.random() < 0.5 ? '#5cf2b8' : '#d2fff0',
+          size: 2,
+          life: 14
+        });
+      }
+      this.player.anemoPalmTick = (this.player.anemoPalmTick || 0) - 1;
+      if (this.player.anemoPalmTick <= 0) {
+        this.player.anemoPalmTick = 18;
+        const st = this.engine.getCharacterStats(activeChForMove);
+        for (const en of this.enemies) {
+          if (en.respawnTimer !== 0) continue;
+          const dist = Math.hypot(en.x - vx, en.y - vy);
+          if (dist <= 68) {
+            if (!en.isBoss && dist > 6) {
+              en.x += ((vx - en.x) / dist) * Math.min(10, dist * 0.35);
+              en.y += ((vy - en.y) / dist) * Math.min(10, dist * 0.35);
+            }
+            const isCrit = Math.random() * 100 < st.critRate;
+            let dmg = 12500 + st.em * 10;
+            if (isCrit) dmg = Math.round(dmg * (1 + st.critDmg / 100));
+            this.damageEnemy(en, dmg, 'anemo', isCrit, false);
+          }
+        }
+      }
+      if (this.player.anemoPalmTimer <= 0) {
+        // Final Anemo burst blast when 3s hold completes
+        this.player.shakeTimer = 8;
+        this.effects.push({ type: 'ring', x: vx, y: vy, r: 6, maxR: 64, color: '#5cf2b8', life: 20, maxLife: 20 });
+        this.effects.push({ type: 'ring', x: vx, y: vy, r: 4, maxR: 42, color: '#ffffff', life: 16, maxLife: 16 });
+        this.spawnElementalBurst(vx, vy, 'anemo', 30);
+        pixelAudio.playTone(783.99, 0.16, 'triangle', 0.07, 0);
+        const st = this.engine.getCharacterStats(activeChForMove);
+        for (const en of this.enemies) {
+          if (en.respawnTimer !== 0) continue;
+          if (Math.hypot(en.x - vx, en.y - vy) <= 70) {
+            const isCrit = Math.random() * 100 < st.critRate;
+            let dmg = 26000 + st.em * 16;
+            if (isCrit) dmg = Math.round(dmg * (1 + st.critDmg / 100));
+            this.damageEnemy(en, dmg, 'anemo', isCrit, false);
+          }
+        }
+      }
+    } else if (dx !== 0 || dy !== 0) {
       this.player.targetX = null;
       this.player.targetY = null;
     } else if (this.player.targetX !== null && this.player.targetY !== null) {
@@ -2275,27 +2322,31 @@ class StarterWorldMap {
       } else if (ef.type === 'anemo_tornado') {
         ef.x += ef.vx;
         ef.y += ef.vy;
-        if (this.tick % 4 === 0) {
-          this.spawnElementalBurst(ef.x, ef.y - 4, 'anemo', 3);
+        if (this.tick % 3 === 0) {
+          this.spawnElementalBurst(ef.x, ef.y - 8, 'anemo', 4);
         }
         ef.tickCd = (ef.tickCd || 0) - 1;
         for (const en of this.enemies) {
           if (en.respawnTimer !== 0) continue;
           const dist = Math.hypot(en.x - ef.x, en.y - ef.y);
-          if (dist <= 44) {
+          if (dist <= 50) {
             if (!en.isBoss && dist > 4) {
-              en.x += ((ef.x - en.x) / dist) * 0.9;
-              en.y += ((ef.y - en.y) / dist) * 0.9;
+              en.x += ((ef.x - en.x) / dist) * 1.15;
+              en.y += ((ef.y - en.y) / dist) * 1.15;
             }
             if (ef.tickCd <= 0) {
               const isCrit = Math.random() * 100 < (ef.critRate || 25);
-              let dmg = 14500 + (ef.em || 0) * 10;
+              let dmg = 16500 + (ef.em || 0) * 12;
               if (isCrit) dmg = Math.round(dmg * (1 + (ef.critDmg || 100) / 100));
               this.damageEnemy(en, dmg, 'anemo', isCrit, false, { isBurstDmg: true });
             }
           }
         }
-        if (ef.tickCd <= 0) ef.tickCd = 18;
+        if (ef.tickCd <= 0) ef.tickCd = 16;
+        if (ef.life === 1) {
+          this.effects.push({ type: 'ring', x: ef.x, y: ef.y, r: 4, maxR: 56, color: '#5cf2b8', life: 18, maxLife: 18 });
+          this.spawnElementalBurst(ef.x, ef.y - 6, 'anemo', 24);
+        }
       } else if (ef.type === 'ruin_missile') {
         if (ef.life === 1) {
           const p = 1;
@@ -3210,18 +3261,55 @@ class StarterWorldMap {
         ctx.stroke();
         ctx.restore();
       } else if (ef.type === 'anemo_tornado') {
-        const spin = this.tick * 0.35;
+        const spin = this.tick * 0.42;
+        const alpha = Math.min(1, ef.life / 25);
         ctx.save();
-        ctx.globalAlpha = Math.min(1, ef.life / 25) * 0.88;
-        for (let ring = 0; ring < 4; ring++) {
-          const ry = ef.y - ring * 7;
-          const rw = 10 + ring * 5 + Math.sin(spin + ring) * 2;
-          const rh = 4 + ring * 1.5;
-          ctx.strokeStyle = ring % 2 === 0 ? '#5cf2b8' : '#d2fff0';
-          ctx.lineWidth = 2;
+        ctx.globalAlpha = alpha * 0.92;
+        ctx.shadowColor = '#5cf2b8';
+        ctx.shadowBlur = 12;
+
+        // Ground wind shockwave ring
+        ctx.strokeStyle = 'rgba(130, 255, 212, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(ef.x, ef.y + 2, 18 + Math.sin(spin) * 3, 6, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Glowing central wind core
+        const grad = ctx.createLinearGradient(ef.x, ef.y + 2, ef.x, ef.y - 42);
+        grad.addColorStop(0, 'rgba(92, 242, 184, 0.65)');
+        grad.addColorStop(0.5, 'rgba(176, 255, 228, 0.45)');
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0.15)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(ef.x - 5, ef.y + 2);
+        ctx.lineTo(ef.x + 5, ef.y + 2);
+        ctx.lineTo(ef.x + 20, ef.y - 42);
+        ctx.lineTo(ef.x - 20, ef.y - 42);
+        ctx.closePath();
+        ctx.fill();
+
+        // 6 stacked swirling tornado rings
+        for (let ring = 0; ring < 6; ring++) {
+          const ry = ef.y - ring * 6.8;
+          const rw = 6 + ring * 3.2 + Math.sin(spin + ring * 0.9) * 2;
+          const rh = 3 + ring * 0.9;
+          const ox = Math.cos(spin + ring * 1.1) * (1.5 + ring * 0.35);
+          ctx.strokeStyle = ring % 2 === 0 ? '#5cf2b8' : '#e0fff4';
+          ctx.lineWidth = ring % 2 === 0 ? 2.4 : 1.6;
           ctx.beginPath();
-          ctx.ellipse(ef.x + Math.cos(spin + ring * 1.3) * 2, ry, rw, rh, 0, 0, Math.PI * 2);
+          ctx.ellipse(ef.x + ox, ry, rw, rh, 0, 0, Math.PI * 2);
           ctx.stroke();
+        }
+
+        // Orbiting wind shards & leaves
+        for (let s = 0; s < 6; s++) {
+          const sa = spin * 1.25 + s * (Math.PI / 3);
+          const sy = ef.y - 6 - ((s * 6 + this.tick * 0.6) % 34);
+          const sr = 8 + ((ef.y - sy) / 34) * 14;
+          const sx = ef.x + Math.cos(sa) * sr;
+          ctx.fillStyle = s % 2 === 0 ? '#ffffff' : '#7bffcf';
+          ctx.fillRect(Math.round(sx - 1), Math.round(sy - 1), 3, 2);
         }
         ctx.restore();
       } else if (ef.type === 'nahida_camera_wave') {
@@ -3623,6 +3711,47 @@ class StarterWorldMap {
     const wpn = this.getEquippedWeapon(actor.charItem);
     const wSpr = getPixelSpriteCanvas(wpn.sprite, wpn);
     const dir = actor.facingLeft ? -1 : 1;
+
+    // Traveler E (Palm Vortex Hold): hide weapon for 3s and show swirling circular Anemo vortex in extended hand
+    if ((this.player.anemoPalmTimer || 0) > 0 && (actor.charItem.id === 'aether' || actor.charItem.id === 'lumine')) {
+      const palmX = actor.x + dir * 11;
+      const palmY = dy + dh * 0.56;
+      const spin = this.tick * 0.48;
+
+      // Pixel arm reaching toward the vortex sphere
+      ctx.fillStyle = '#181424';
+      ctx.fillRect(Math.round(actor.x + dir * 5) - 1, Math.round(palmY) - 1, 5, 3);
+      ctx.fillStyle = '#ffe0cc';
+      ctx.fillRect(Math.round(actor.x + dir * 6), Math.round(palmY), 4, 2);
+
+      // Circular swirling Anemo vortex sphere
+      ctx.save();
+      ctx.shadowColor = '#5cf2b8';
+      ctx.shadowBlur = 12;
+
+      ctx.fillStyle = 'rgba(92, 242, 184, 0.35)';
+      ctx.beginPath();
+      ctx.arc(palmX, palmY, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#e0fff4';
+      ctx.beginPath();
+      ctx.arc(palmX, palmY, 3.2 + Math.sin(spin * 0.7) * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (let i = 0; i < 3; i++) {
+        const a0 = spin + i * ((Math.PI * 2) / 3);
+        const r = 5.5 + (i % 2) * 2.5;
+        ctx.strokeStyle = i === 0 ? '#ffffff' : '#5cf2b8';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(palmX, palmY, r, a0, a0 + Math.PI * 1.15);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+
     const isCatalyst = wpn.weaponType === 'catalyst' && !(actor.charItem.id === 'raiden' && this.player.musouTimer > 0);
 
     // Catalysts float gracefully beside the character instead of being swung by hand
