@@ -1338,18 +1338,21 @@ const CUSTOM_CHAR_SPRITES = {
   char_aether: {
     palette: {
       O: '#181424', // outline
-      H: '#f2cb52', // gold hair
-      L: '#fff3aa', // hair highlight
-      D: '#c9972c', // hair shadow
-      S: '#ffe0c8', // skin
-      E: '#e39e24', // amber eye
-      B: '#151524', // pupil
-      W: '#f7f8fc', // white scarf & star buckle
-      G: '#f2c144', // gold trim & cape
-      K: '#c79124', // cape shadow
-      T: '#3b2422', // dark brown outfit
-      M: '#593632', // brown highlight
-      A: '#221b24', // boots / belt
+      H: '#f5dc96', // pale blonde hair
+      L: '#fff7d6', // hair highlight
+      D: '#d4b36a', // hair shadow
+      S: '#ffe4d4', // skin
+      E: '#b88c52', // warm amber/hazel eye
+      B: '#1c1a29', // pupil
+      W: '#f4f7ff', // white coat
+      V: '#d6e0f2', // coat shadow
+      U: '#2e64cc', // royal blue shoulder accent
+      C: '#63b3ff', // light blue crystal/feather
+      R: '#c88fb8', // lilac shoulder trim
+      N: '#1f2842', // dark navy inner vest
+      P: '#c4cad6', // light grey trousers
+      G: '#e6be5a', // gold trim
+      A: '#2b242c', // dark boots & gloves
     },
     rows: [
       '.........OO.........',
@@ -1362,62 +1365,62 @@ const CUSTOM_CHAR_SPRITES = {
       '...OHHOSSSSOHHHHO...',
       '...ODHOBSSBOHDO.....',
       '...ODHOSESSESHDO....',
-      '..OHO.OSSSSSSO......',
-      '..OHO..OOOOOO.......',
-      '..ODHOOWWWWWGOO.....',
-      '.O.OHOWWWWGWWWOO....',
-      '.O.OOOTTTTTTTTGO....',
-      '.....OTTGTTTTTGO....',
-      '....OSOTTTTTTOSO....',
-      '.....O.OSSSSO.O.....',
-      '......OOAAWAAOO.....',
-      '......OTTTTTTTO.....',
-      '......OTTM.MTTO.....',
-      '......OGGO.OGGO.....',
-      '......OAAO.OAAO.....',
-      '......OOOO.OOOO.....'
+      '....O.OSSSSSSO......',
+      '.......OOOOOO.......',
+      '....OORWWNNWWUUO....',
+      '...OWRWWNNNNWWCUO...',
+      '...OWWOWNWWVWOCCO...',
+      '...OWO.OWVVWWO.OWO..',
+      '...OAO.OWWWWWOOAO...',
+      '....O..OWGWGWO.O....',
+      '.......OWPPPWWO.....',
+      '.......OVPPPVVO.....',
+      '.......OVP.PVVO.....',
+      '.......OGG.OGGO.....',
+      '.......OAA.OAAO.....',
+      '.......OOO.OOOO.....'
     ]
   },
   char_lumine: {
     palette: {
       O: '#181424', // outline
-      H: '#f7dc7e', // blonde hair
-      L: '#fff7c7', // hair highlight
-      D: '#d4ab42', // hair shadow
-      S: '#ffe4d4', // skin
-      E: '#e39e24', // amber eye
-      B: '#151524', // pupil
-      F: '#ffffff', // Inteyvat flower white
-      C: '#78d0ff', // blue center / gem
-      Q: '#8ccfff', // light blue ribbon
-      W: '#f7f9ff', // white dress & boots
-      V: '#dce8fa', // dress shade
-      G: '#e6bd4c', // gold trim
+      H: '#f7e09e', // pale blonde hair
+      L: '#fff9db', // hair highlight
+      D: '#d6b66e', // hair shadow
+      S: '#ffe6d8', // skin
+      E: '#b88c52', // warm eye
+      B: '#1c1a29', // pupil
+      F: '#ffffff', // white flower & dress
+      R: '#d89ec4', // rose-lilac brooch/ribbon
+      W: '#f7f9ff', // white dress & sleeves
+      V: '#dce4f5', // dress shade
+      T: '#4a3530', // dark brown skirt hem & boots
+      G: '#e6be5a', // gold trim
     },
     rows: [
       '........OOOO........',
       '......OOHLLHOO......',
       '.....OHLLHHHHHO.....',
       '....OHLHHHHFFFO.....',
-      '....OHHHHHFCFFFO....',
+      '....OHHHHHFRFFFO....',
       '....OHHHDDHFFFO.....',
       '...OHHHOSSOHHHO.....',
       '...OHHOSSSSOHHHO....',
       '...ODHOBSSSBODHO....',
       '...ODHOSESSESODHO...',
       '...OHDOSSSSSSODHO...',
-      '..OQQO.OSSSSO.OHO...',
-      '..OQO..OOWWGO..O....',
-      '..OQO.OWWCCWWO......',
-      '...O.OSOWWWWOSO.....',
-      '.....O.OWVVWWO......',
-      '....OSOWWWWWWWOO....',
-      '.....OOWWGWWGWWO....',
-      '.....OWWVWVWWVWWO...',
-      '.....OGWWWWQQWWGO...',
-      '......OOSSO.OSSOO...',
-      '.......OWWO.OWWO....',
-      '.......OGGO.OGGO....',
+      '....OO.OSSSSO.OO....',
+      '......OOWRRWOO......',
+      '.....OWWWRWWWO......',
+      '....OWSOWWWWOSWO....',
+      '....OWOOWVVWOOWO....',
+      '.....O.OWWWWWO.O....',
+      '......OWWWWWWO......',
+      '.....OWWWTGTWWWO....',
+      '.....OGWTTTTTWGO....',
+      '......OOGSO.OSGOO...',
+      '.......OTTO.OTTO....',
+      '.......OTTO.OTTO....',
       '.......OOOO.OOOO....'
     ]
   }
