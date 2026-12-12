@@ -1388,7 +1388,7 @@ function buildCustomPixelSprite(rows, palette) {
 const CUSTOM_CHAR_SPRITES = {
   char_aether: {
     palette: {
-      O: '#181424', // outline
+      O: '#1c172b', // Eastward deep indigo outline
       H: '#f5dc96', // pale blonde hair
       L: '#fff7d6', // hair highlight
       D: '#d4b36a', // hair shadow
@@ -1434,7 +1434,7 @@ const CUSTOM_CHAR_SPRITES = {
   },
   char_lumine: {
     palette: {
-      O: '#181424', // outline
+      O: '#1c172b', // Eastward deep indigo outline
       H: '#f7e09e', // pale blonde hair
       L: '#fff9db', // hair highlight
       D: '#d6b66e', // hair shadow
@@ -1477,7 +1477,7 @@ const CUSTOM_CHAR_SPRITES = {
   },
   char_gojo: {
     palette: {
-      O: '#12121a', // crisp black outline
+      O: '#1c172b', // Eastward deep indigo outline
       W: '#ffffff', // pure white hair & pant highlight
       H: '#dce0f5', // silver-lavender hair
       D: '#8a86b5', // purple-grey hair shadow
@@ -1525,6 +1525,140 @@ const CUSTOM_CHAR_SPRITES = {
       '......OKKKO...OKKKO.....',
       '......OOOOO...OOOOO.....',
       '........................'
+    ]
+  },
+  char_hutao: {
+    palette: {
+      O: '#1c172b', // Eastward outline
+      M: '#2e1e26', // hat dark brown
+      B: '#4a2c2a', // hat brim highlight
+      R: '#e03e36', // crimson plum blossom & trim
+      G: '#ffd452', // gold trim & star eye glint
+      H: '#54322b', // chestnut brown hair
+      L: '#7a4b40', // hair highlight
+      D: '#361f1b', // hair shadow
+      S: '#ffe4d6', // skin
+      P: '#f29e9a', // blush
+      E: '#ff4242', // crimson eye
+      C: '#2b181f', // dark funeral coat
+      T: '#9e2622', // coat inner red
+      W: '#f7f5f0', // white socks & talisman
+    },
+    rows: [
+      '.......OOOOOOOO.......',
+      '.....OOMMMMMMMMO......',
+      '....OMMBBBBBBBMMO.....',
+      '...OOBBMMMMMMRRGO.....',
+      '..OOMMMMMMMMMRRRWO....',
+      '..OOOHHHHHHHHWWOOO....',
+      '...OHLHHHHLLHHHHO.....',
+      '..OHHHOSSSOSSOHHHO....',
+      '..OHHOSESSESEOHHDO....',
+      '..ODHOSGPSSPGOHHDO....',
+      '..OHHO.OSSSSO.OHHO....',
+      '.OHHO..ORGGRO..OHHO...',
+      '.OHDO.OCCTGCCO.ODHO...',
+      '.OHDO.OCCTTCCO.ODHO...',
+      '.ODHOOSCCCCCCSOODHO...',
+      '.ODHO.OCCCCCCOOODHO...',
+      '..OO..OCTTTTCO..OO....',
+      '......OCWCCWCO........',
+      '......OCC..CCO........',
+      '......OSS..SSO........',
+      '......OWW..WWO........',
+      '......OWW..WWO........',
+      '......OCC..CCO........',
+      '......OOO..OOO........',
+      '......................',
+      '......................'
+    ]
+  },
+  char_raiden: {
+    palette: {
+      O: '#1c172b', // Eastward outline
+      H: '#5e3b8c', // deep violet hair
+      L: '#8f66c4', // lavender hair highlight
+      D: '#3b215e', // hair shadow
+      G: '#f2c94c', // gold hairpin & trim
+      F: '#e0a8ff', // flower hair ornament
+      S: '#ffe2d6', // skin
+      P: '#eb9eb0', // blush
+      E: '#c47dff', // electro eye
+      K: '#482473', // kimono purple
+      M: '#7a4ca8', // sleeve lavender
+      B: '#1f162b', // dark navy/black
+      R: '#a82848', // crimson obi ribbon
+      W: '#f5eeff', // white highlight
+    },
+    rows: [
+      '.......OOOOOOOO.......',
+      '.....OOHLLLLHHO.......',
+      '....OHLLLHHHHHFO......',
+      '...OHHLLLLHHHFFGO.....',
+      '...OHHHHHDDDDHHHO.....',
+      '...OHHOSSSOSSOHHO.....',
+      '...OHOSESSSESOHHO.....',
+      '...ODOSPSSSPSSHDO.....',
+      '...OHH.OSSSSO.HDO.....',
+      '...OHD.OBBBBO.HDO.....',
+      '...OHD.OKKKKO.HDO.....',
+      '..OMKDOOKWWKOOOKMO....',
+      '..OMMOKKKKKKKKOMMO....',
+      '..OMMOKRRRRRRKOMMO....',
+      '..OMSOOKRGRRKOOSMO....',
+      '...OO..OKKKKO..OO.....',
+      '.......OKKKKO.........',
+      '......OKKSSKKO........',
+      '......OKSSSSKO........',
+      '......OKS..SKO........',
+      '......OHB..BHO........',
+      '......OBB..BBO........',
+      '......OBB..BBO........',
+      '......OOB..BOO........',
+      '.......OO..OO.........',
+      '......................'
+    ]
+  },
+  char_nahida: {
+    palette: {
+      O: '#1c172b', // Eastward outline
+      W: '#f4faee', // snow-white hair & dress
+      H: '#dcebd5', // pale sage hair shade
+      G: '#68d448', // dendro leaf green
+      L: '#b8ff96', // leaf highlight
+      T: '#2e8c45', // deep emerald trim
+      Y: '#f2c94c', // gold ornament
+      S: '#ffe6da', // skin
+      P: '#f5a6a6', // blush
+      E: '#5cd943', // dendro eye
+    },
+    rows: [
+      '..........OO..........',
+      '.........OGLO.........',
+      '.......OOOWGGOO.......',
+      '.....OOWWWWWWWOO......',
+      '....OWWWWWWWWWWWO.....',
+      '...OWWWHHHHHHHWWWO....',
+      '...OWWOSSSOSSOWWWO....',
+      '...OWWOSESSESOWWWO....',
+      '...OHWOSPSSSPOWWHO....',
+      '...OHH.OSSSSO.OHHO....',
+      '...OWO.OTGGTO.OWHO....',
+      '...OYOOWWWWWWOOWHO....',
+      '...OWOOWWTTWWO.OHHO...',
+      '...O.OSOWWWWOSO.OO....',
+      '.....OOWWWWWWO........',
+      '.....OWWWTGTWWO.......',
+      '....OWWWWWWWWWWO......',
+      '....OWGWWWWWWGWO......',
+      '.....OOOGYYGOOO.......',
+      '.......OSSOSSO........',
+      '.......OSS.SSO........',
+      '.......OYY.YYO........',
+      '.......OSS.SSO........',
+      '.......OOO.OOO........',
+      '......................',
+      '......................'
     ]
   }
 };
