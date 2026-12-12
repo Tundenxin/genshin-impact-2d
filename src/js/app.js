@@ -429,9 +429,9 @@ class App {
     if (this.coop.roomCode) {
       const count = this.coop.getMemberCount();
       if (statusEl) {
-        statusEl.textContent = this.coop.connected
+        statusEl.textContent = this.coop.statusText || (this.coop.connected
           ? `Phòng: ${this.coop.roomCode} (${count} người) — Đã kết nối`
-          : `Phòng: ${this.coop.roomCode} — Đang kết nối P2P / Local Tab...`;
+          : `Phòng: ${this.coop.roomCode} — Đang kết nối P2P...`);
       }
       copyBtn?.classList.remove('hidden');
       leaveBtn?.classList.remove('hidden');

@@ -138,6 +138,19 @@ class AuthManager {
   }
 }
 
+const PEER_ROOM_PREFIX = 'g2d_teyvat_room_';
+const PEER_CONFIG = {
+  debug: 1,
+  config: {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:stun2.l.google.com:19302' },
+      { urls: 'stun:stun.cloudflare.com:3478' }
+    ]
+  }
+};
+
 class CoopManager {
   constructor(callbacks = {}) {
     this.callbacks = callbacks;
@@ -150,6 +163,7 @@ class CoopManager {
     this.bc = null;
     this.members = new Map(); // id -> { id, name, uid, charId }
     this.statusText = 'Chưa kết nối Co-op';
+    this.retryTimer = null;
   }
 
   setStatus(text) {
@@ -161,31 +175,40 @@ class CoopManager {
     return 1 + this.members.size;
   }
 
-  createRoom(localInfo) {
+  createRoom(localInfo, retryAttempt = 0) {
     this.leave();
-    const code = String(Math.floor(1000 + Math.random() * 9000));
+    const code = String(Math.floor(100000 + Math.random() * 899999));
     this.roomCode = code;
     this.isHost = true;
-    this.connected = true;
+    this.connected = false;
     this.localInfo = localInfo;
     this.setupBroadcastChannel(code);
+    this.setStatus(`Đang mở phòng #${code} trên máy chủ P2P...`);
 
     if (typeof Peer !== 'undefined') {
       try {
-        this.peer = new Peer('genshin2d-' + code);
+        this.peer = new Peer(PEER_ROOM_PREFIX + code, PEER_CONFIG);
         this.peer.on('open', () => {
-          this.setStatus(`Phòng Co-op #${code} (Đang mở • 1/4)`);
+          this.connected = true;
+          this.setStatus(`Phòng Co-op #${code} đã mở (1/4 người)`);
         });
         this.peer.on('connection', (conn) => {
           this.attachPeerConn(conn);
         });
-        this.peer.on('error', () => {
-          this.setStatus(`Phòng #${code} (Chế độ cùng trình duyệt / Local)`);
+        this.peer.on('error', (err) => {
+          if (err && err.type === 'unavailable-id' && retryAttempt < 3) {
+            this.createRoom(localInfo, retryAttempt + 1);
+            return;
+          }
+          this.connected = true;
+          this.setStatus(`Phòng #${code} (Lỗi P2P: ${err?.type || 'mạng'}, chỉ đồng bộ cùng trình duyệt)`);
         });
       } catch {
+        this.connected = true;
         this.setStatus(`Phòng #${code} (Local Tab Sync)`);
       }
     } else {
+      this.connected = true;
       this.setStatus(`Phòng #${code} (Local Tab Sync)`);
     }
     return code;
@@ -197,25 +220,38 @@ class CoopManager {
     this.leave();
     this.roomCode = code;
     this.isHost = false;
-    this.connected = true;
+    this.connected = false;
     this.localInfo = localInfo;
     this.setupBroadcastChannel(code);
-    this.setStatus(`Đang vào phòng #${code}...`);
+    this.setStatus(`Đang kết nối P2P tới phòng #${code}...`);
 
     if (typeof Peer !== 'undefined') {
+      let retries = 0;
+      const tryConnect = () => {
+        if (!this.peer || this.peer.destroyed || this.roomCode !== code) return;
+        const conn = this.peer.connect(PEER_ROOM_PREFIX + code, { reliable: true });
+        this.attachPeerConn(conn);
+      };
       try {
-        this.peer = new Peer();
+        this.peer = new Peer(PEER_CONFIG);
         this.peer.on('open', () => {
-          const conn = this.peer.connect('genshin2d-' + code, { reliable: false });
-          this.attachPeerConn(conn);
+          tryConnect();
         });
-        this.peer.on('error', () => {
-          this.setStatus(`Phòng #${code} (Đồng bộ Tab cùng máy)`);
+        this.peer.on('error', (err) => {
+          if (err && err.type === 'peer-unavailable' && retries < 3 && this.roomCode === code) {
+            retries++;
+            this.setStatus(`Đang thử kết nối lại phòng #${code} (${retries}/3)...`);
+            clearTimeout(this.retryTimer);
+            this.retryTimer = setTimeout(tryConnect, 1200);
+            return;
+          }
+          this.setStatus(`Không tìm thấy phòng #${code} (${err?.type || 'P2P error'})`);
         });
       } catch {
         this.setStatus(`Phòng #${code} (Local Tab Sync)`);
       }
     } else {
+      this.connected = true;
       this.setStatus(`Phòng #${code} (Local Tab Sync)`);
     }
     return true;
@@ -236,10 +272,11 @@ class CoopManager {
 
   attachPeerConn(conn) {
     conn.on('open', () => {
+      this.connected = true;
       this.conns.set(conn.peer, conn);
       this.setStatus(`Phòng #${this.roomCode} (${this.getMemberCount()}/4 người)`);
       if (this.localInfo) {
-        conn.send({ type: 'state', senderId: this.localId, ...this.localInfo });
+        try { conn.send({ type: 'state', senderId: this.localId, ...this.localInfo }); } catch {}
       }
     });
     conn.on('data', (msg) => {
@@ -256,6 +293,9 @@ class CoopManager {
     });
     conn.on('close', () => {
       this.conns.delete(conn.peer);
+      if (!this.isHost && this.conns.size === 0) {
+        this.connected = false;
+      }
       this.setStatus(`Phòng #${this.roomCode} (${this.getMemberCount()}/4 người)`);
     });
   }
@@ -308,6 +348,7 @@ class CoopManager {
   }
 
   leave() {
+    clearTimeout(this.retryTimer);
     if (this.connected) {
       this.broadcast({ type: 'leave' });
     }
