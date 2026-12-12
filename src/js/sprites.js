@@ -1477,54 +1477,48 @@ const CUSTOM_CHAR_SPRITES = {
   },
   char_gojo: {
     palette: {
-      O: '#1c172b', // Eastward deep indigo outline
-      W: '#ffffff', // pure white hair & pant highlight
-      H: '#dce0f5', // silver-lavender hair
-      D: '#8a86b5', // purple-grey hair shadow
-      C: '#42e8ff', // Six Eyes glowing cyan
-      S: '#f7d8c8', // skin light
-      P: '#d9a494', // skin muscle shade
-      T: '#353740', // tight black shirt
-      K: '#1a1b22', // deep black shirt shade & sash
-      Q: '#6f79a3', // wide blue-grey pants
-      V: '#4b5378', // pants dark shadow
-      U: '#f2f4fc', // bright white thigh panels
+      O: '#0f1018', // crisp black outline
+      W: '#f4f6ff', // snow white spiky hair
+      H: '#d8dcf0', // silver hair midtone
+      D: '#b2b8d4', // hair shadow
+      B: '#2d2f3b', // blindfold fabric highlight
+      K: '#1a1b24', // blindfold dark fold & shoes
+      S: '#ffe0cc', // face & hands skin
+      P: '#d99f8c', // ear shade & mouth
+      N: '#262b4f', // Jujutsu uniform dark navy
+      M: '#1b1f3b', // uniform shadow & collar fold
     },
     rows: [
-      '..........OO..OO........',
-      '........OOWO.OWOO.......',
-      '......OOWWHWOHHWWO......',
-      '.....OWWWHHWHHHWHWO.....',
-      '.....ODHHHHDDHHHHDO.....',
-      '....OODHDDDDDDDDHDOO....',
-      '......OHOSSPOOSSHO......',
-      '......O.OSCWOWCSO.......',
-      '........OSSSSSSPO.......',
-      '........OSSSSPSSO.......',
-      '.........OSSPPSSO.......',
-      '........OOOSSPOOO.......',
-      '......OOTTTTTTTTTTO.....',
-      '.....OTTTTTTTTTTTTKO....',
-      '....OSTTTTKTTTKTTTTSO...',
-      '....OSTTTTKKKKKTTTTSO...',
-      '...OSPOSTTTTTTTTTSPSO...',
-      '...OSPO.OTKKKKKTO.OPSO..',
-      '...OSPO.OKWKKKWKO.OPSO..',
-      '...OSSO.OQKKKKKQO.OSSO..',
-      '....OO..OQUKKKUQO..OO...',
-      '.......OQUUOKOUUQO......',
-      '.......OQUUOKOUUQO......',
-      '......OQUUU.O.UUUQO.....',
-      '......OQVVU...UVVQO.....',
-      '......OQVVQ...QVVQO.....',
-      '......OQVQQ...QQVQO.....',
-      '......OVQVO...OVQVO.....',
-      '......OVQVO...OVQVO.....',
-      '......OVVVO...OVVVO.....',
-      '......OVVVO...OVVVO.....',
-      '......OKKKO...OKKKO.....',
-      '......OOOOO...OOOOO.....',
-      '........................'
+      '..........OO........',
+      '.........OWWO.......',
+      '.....OO.OWWWWO.OO...',
+      '....OWWOOWWWWOWWWO..',
+      '....OWWWWWWWWWWWWO..',
+      '..OOOWWWWWWWWWWWOO..',
+      '.OWWWWWWHWWWHWWWHWO.',
+      '..OWWHWHWHHWHWHWWO..',
+      '..OHHHDDHHHHHDDHDO..',
+      '...OOKKKKKKKKKKOO...',
+      '...OKBBBBBBBBBBKO...',
+      '...OKKKKKKKKKKKKO...',
+      '..OSOKKKOKKKOKKOSO..',
+      '..OSOOSSSSSSSSOOSO..',
+      '...OOSSSSSSSSSSOO...',
+      '....OSSSSPPSSSSO....',
+      '....OOOMMMMMMOOO....',
+      '...OMNNNNMMNNNMMO...',
+      '...OMNNNNMMNNNMMO...',
+      '..ONNNNNNMMNNNNNNO..',
+      '..ONNOONNMMNNOONNO..',
+      '..ONNOONNMMNNOONNO..',
+      '..ONNOONNNNNNOONNO..',
+      '..OSOOONNNNNNOOOSO..',
+      '...OO..OMMMMO..OO...',
+      '.......ONNNNO.......',
+      '......ONNOONNO......',
+      '......ONNOONNO......',
+      '......OKKOOKKO......',
+      '......OOOO.OOO......'
     ]
   },
   char_hutao: {
