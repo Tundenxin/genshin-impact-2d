@@ -903,10 +903,44 @@ img, canvas {
   margin-left: 8px;
 }
 
+.pixel-app.world-active {
+  padding: 0;
+  gap: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.pixel-app.world-active .top-bar,
+.pixel-app.world-active .world-topbar,
+.pixel-app.world-active .party-panel {
+  display: none !important;
+}
+
+.pixel-app.world-active .world-stage {
+  height: 100vh;
+  min-height: 100vh;
+  border: none;
+  box-shadow: none;
+}
+
 .world-notice {
+  position: absolute;
+  top: 56px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(10, 15, 28, 0.86);
+  border: 1px solid rgba(255, 212, 82, 0.55);
+  padding: 4px 12px;
+  border-radius: 6px;
   font-size: 13px;
   color: var(--gold);
   font-weight: 700;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.world-notice:empty {
+  display: none;
 }
 
 #world-view {

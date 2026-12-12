@@ -263,6 +263,16 @@ class App {
     const goWish = () => this.setMode('wish');
     document.getElementById('btn-hud-paimon')?.addEventListener('click', goWish);
     document.getElementById('btn-hud-wish')?.addEventListener('click', goWish);
+    document.getElementById('btn-hud-party')?.addEventListener('click', () => this.openPartySetupModal());
+    document.getElementById('btn-hud-fullscreen')?.addEventListener('click', () => {
+      pixelAudio.click();
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+      setTimeout(() => this.worldMap?.resizeViewport(), 120);
+    });
     document.getElementById('btn-hud-bag')?.addEventListener('click', () => this.openInventoryModal('weapon'));
     document.getElementById('btn-hud-char')?.addEventListener('click', () => this.openCharacterDetailModal(this.worldMap.getActiveChar().id));
     document.getElementById('btn-hud-char-quick')?.addEventListener('click', () => this.openCharacterDetailModal(this.worldMap.getActiveChar().id));
@@ -375,6 +385,7 @@ class App {
   setMode(mode) {
     this.mode = mode;
     const isWorld = mode === 'world';
+    document.getElementById('app').classList.toggle('world-active', isWorld);
     document.getElementById('wish-view').classList.toggle('hidden', isWorld);
     document.getElementById('world-view').classList.toggle('hidden', !isWorld);
     document.getElementById('mode-toggle-label').textContent = isWorld ? this.t('enterWish') : this.t('enterTown');
