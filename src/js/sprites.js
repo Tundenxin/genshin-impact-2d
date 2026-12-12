@@ -1893,14 +1893,149 @@ function buildFurinaFrame(state, frameIdx) {
   return canvas;
 }
 
+const FURINA_BASE_GRID = [
+  '............OO..........',
+  '...........OGGO.........',
+  '...........OGGO.OO......',
+  '..........OOGGOGGO......',
+  '......OOOOOONGNGGO.OO...',
+  '.....OWWWWNNCNNCGOGGO...',
+  '....OWWOOONNNNNNNGGGO...',
+  '....OWO..OWWWNNNCBBGO...',
+  '.....OO.OWWWWWWWNBBO....',
+  '.......OWWWCCWWWWNNO....',
+  '......OWWWWWHCWWWWDO....',
+  '.....OCCWWWWHHCWWWDO....',
+  '....OWWWWWWHWWCHWWWO....',
+  '.....OWWWHWSSWWCHWO.....',
+  '.....OWWHOESSEOCHWO.....',
+  '......OWHOESSESOHWO.....',
+  '......OWHCSSSSCHWDO.....',
+  '.......OOWOONNOOODO.....',
+  '......ONNCOOCNNO........',
+  '.....ONGNNCCCCNNO.......',
+  '....ONGNNOONNOOGNO......',
+  '...OOSONNOGCONNOOSO.....',
+  '...OO.ONOYGYONNO.OO.....',
+  '......ONNGYGNWNO........',
+  '......OOKKKKKBNO........',
+  '......O.OSS.SSOO........',
+  '........OWW.WWO.........',
+  '........OBB.BBO.........',
+  '........OKK.KKO.........',
+  '........OOO.OOO.........'
+];
+
+const FURINA_PALETTE = {
+  O: '#101018', // crisp black outline
+  G: '#dec06b', // crown & Vision gold
+  N: '#1c2659', // deep navy hat & coat
+  C: '#4cc6ff', // hydro cyan gem & hair streak
+  B: '#254ec7', // royal blue ribbon & shoes
+  W: '#f2f6ff', // snow white hair & socks
+  H: '#d6dff2', // light silver-blue hair shade
+  D: '#6a6cb8', // periwinkle hair/ribbon shade
+  S: '#ffe8dc', // skin
+  E: '#2252b8', // hydro iris
+  Y: '#ffd85c', // bright Vision core
+  K: '#22222c', // black shorts & boot sole
+};
+
+function buildFurinaRefFrame(state, frameIdx) {
+  const gw = 24;
+  const gh = 30;
+  const canvas = document.createElement('canvas');
+  canvas.width = gw * 2;
+  canvas.height = gh * 2;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  const isWalk = state === 'walk';
+  const isRun = state === 'run';
+  const isAtk = state === 'attack';
+  const isSkill = state === 'skill';
+  const isHit = state === 'hit';
+
+  const bobY = state === 'idle' ? (frameIdx % 2 === 1 ? 1 : 0)
+    : isWalk ? (frameIdx % 2 === 1 ? -1 : 0)
+    : isRun ? (frameIdx % 2 === 1 ? -2 : 0)
+    : isSkill ? -1
+    : isHit ? 1 : 0;
+  const leanX = isRun ? 2 : isAtk ? 2 : isHit ? -2 : 0;
+
+  const drawPix = (x, y, col, w = 2, h = 2) => {
+    if (!col) return;
+    ctx.fillStyle = col;
+    ctx.fillRect(Math.round(x), Math.round(y), w, h);
+  };
+
+  for (let gy = 0; gy < gh; gy++) {
+    const row = FURINA_BASE_GRID[gy];
+    for (let gx = 0; gx < gw; gx++) {
+      const ch = row[gx];
+      let col = FURINA_PALETTE[ch];
+      if (!col) continue;
+
+      let sx = gx * 2 + leanX;
+      let sy = gy * 2 + bobY;
+
+      if (gy <= 7 && gx <= 7 && (isWalk || isRun) && frameIdx % 2 === 1) sy += 1;
+      if (isHit && gy >= 14 && gy <= 15 && (gx === 10 || gx === 14)) col = FURINA_PALETTE.O;
+      else if (isAtk && frameIdx === 1 && gy === 14 && gx === 10) col = FURINA_PALETTE.S;
+
+      if (gy >= 25) {
+        const isLeftLeg = gx < 12;
+        if (isWalk) {
+          if (frameIdx === 0 && isLeftLeg) { sx -= 2; sy -= 2; }
+          if (frameIdx === 2 && !isLeftLeg) { sx += 2; sy -= 2; }
+        } else if (isRun) {
+          if (frameIdx === 0) { sx += isLeftLeg ? -4 : 3; if (isLeftLeg) sy -= 3; }
+          else if (frameIdx === 1) { sx += isLeftLeg ? -2 : 1; }
+          else if (frameIdx === 2) { sx += isLeftLeg ? 3 : -4; if (!isLeftLeg) sy -= 3; }
+          else { sx += isLeftLeg ? 1 : -2; }
+        } else if (isAtk) {
+          sx += isLeftLeg ? -2 : 3;
+        } else if (isHit) {
+          sx += isLeftLeg ? -2 : 2;
+        }
+      }
+
+      if (gy >= 20 && gy <= 22 && (gx <= 4 || gx >= 19)) {
+        const isRightArm = gx >= 19;
+        if (isSkill && isRightArm) { sy -= 8; sx += 2; }
+        else if (isAtk && isRightArm) { sx += 4; sy -= 2; }
+        else if (isRun) {
+          const swing = frameIdx % 2 === 0 ? 2 : -2;
+          sy += isRightArm ? -swing : swing;
+        }
+      }
+
+      drawPix(sx, sy, col, 2, 2);
+    }
+  }
+
+  if (isSkill) {
+    const sp = frameIdx % 3;
+    drawPix(40, 26 - sp * 2, FURINA_PALETTE.C, 4, 4);
+    drawPix(41, 27 - sp * 2, FURINA_PALETTE.W, 2, 2);
+    drawPix(4, 24 + sp * 2, FURINA_PALETTE.B, 2, 2);
+  }
+  if (isHit && frameIdx === 0) {
+    drawPix(10, 20, FURINA_PALETTE.W, 2, 2);
+    drawPix(36, 20, FURINA_PALETTE.W, 2, 2);
+  }
+
+  return canvas;
+}
+
 function getFurinaAnimFrame(state = 'idle', tick = 0) {
   const counts = { idle: 2, walk: 4, run: 4, attack: 3, skill: 3, hit: 2 };
   const speeds = { idle: 24, walk: 9, run: 6, attack: 4, skill: 7, hit: 6 };
   const s = counts[state] ? state : 'idle';
   const idx = Math.floor(tick / speeds[s]) % counts[s];
-  const key = `${s}_${idx}`;
+  const key = `ref_${s}_${idx}`;
   if (!FURINA_FRAME_CACHE[key]) {
-    FURINA_FRAME_CACHE[key] = buildFurinaFrame(s, idx);
+    FURINA_FRAME_CACHE[key] = buildFurinaRefFrame(s, idx);
   }
   return FURINA_FRAME_CACHE[key];
 }
