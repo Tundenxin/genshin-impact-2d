@@ -1,7 +1,8 @@
 // Authentication (Register / Login) & Real-Time Co-op Multiplayer (PeerJS + BroadcastChannel)
 
-const AUTH_ACCOUNTS_KEY = 'genshin2d_accounts_v1';
-const AUTH_SESSION_KEY = 'genshin2d_session_v1';
+const AUTH_ACCOUNTS_KEY = 'genshin2d_accounts_v2';
+const AUTH_SESSION_KEY = 'genshin2d_session_v2';
+const AUTH_RESET_FLAG = 'genshin2d_reset_v2_done';
 
 async function hashPassword(pw) {
   try {
@@ -21,8 +22,24 @@ async function hashPassword(pw) {
 
 class AuthManager {
   constructor() {
+    this.resetLegacyAccountsOnce();
     this.accounts = this.loadAccounts();
     this.currentUser = this.loadSession();
+  }
+
+  resetLegacyAccountsOnce() {
+    try {
+      if (localStorage.getItem(AUTH_RESET_FLAG)) return;
+      localStorage.removeItem('genshin2d_accounts_v1');
+      localStorage.removeItem('genshin2d_session_v1');
+      const keysToRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('genshin_2d_pixel_wish_save_')) keysToRemove.push(k);
+      }
+      keysToRemove.forEach(k => localStorage.removeItem(k));
+      localStorage.setItem(AUTH_RESET_FLAG, '1');
+    } catch {}
   }
 
   loadAccounts() {
@@ -78,18 +95,18 @@ class AuthManager {
 
   async register(username, password) {
     const clean = (username || '').trim();
-    if (clean.length < 3 || clean.length > 16) {
-      return { ok: false, msgVi: 'Tên đăng nhập phải từ 3–16 ký tự!', msgEn: 'Username must be 3–16 chars!' };
+    if (clean.length < 4 || clean.length > 15) {
+      return { ok: false, msgVi: 'Đăng ký thất bại! Tên tài khoản phải từ 4–15 ký tự.', msgEn: 'Registration failed! Username must be 4–15 chars.' };
     }
     if (!/^[a-zA-Z0-9_\u00C0-\u024F\u1E00-\u1EFF]+$/.test(clean)) {
-      return { ok: false, msgVi: 'Tên chỉ được chứa chữ, số hoặc dấu gạch dưới _', msgEn: 'Alphanumeric or _ only!' };
+      return { ok: false, msgVi: 'Đăng ký thất bại! Tên chỉ được chứa chữ, số hoặc dấu gạch dưới _', msgEn: 'Registration failed! Alphanumeric or _ only.' };
     }
     if (!password || password.length < 4) {
-      return { ok: false, msgVi: 'Mật khẩu phải ít nhất 4 ký tự!', msgEn: 'Password must be at least 4 chars!' };
+      return { ok: false, msgVi: 'Đăng ký thất bại! Mật khẩu phải ít nhất 4 ký tự.', msgEn: 'Registration failed! Password min 4 chars.' };
     }
     const key = clean.toLowerCase();
     if (this.accounts[key]) {
-      return { ok: false, msgVi: 'Tài khoản này đã tồn tại!', msgEn: 'Username already exists!' };
+      return { ok: false, msgVi: 'Tài khoản đã tồn tại!', msgEn: 'Account already exists!' };
     }
     const pwHash = await hashPassword(password);
     const uid = this.generateNextUid();

@@ -180,22 +180,37 @@ class App {
         : await this.auth.login(username, password);
       if (!res.ok) {
         if (errEl) {
-          errEl.textContent = res.msgVi || 'Lỗi xác thực!';
+          errEl.style.color = '#ff6b4a';
+          errEl.textContent = res.msgVi || (this.authMode === 'register' ? 'Đăng ký thất bại!' : 'Đăng nhập thất bại!');
           errEl.classList.remove('hidden');
         }
         return;
       }
-      if (errEl) errEl.classList.add('hidden');
       if (passEl) passEl.value = '';
       this.engine.switchAccountSave(res.user.key);
       this.worldMap?.syncRolledCharacters?.();
       this.updateUI();
       this.updateAuthUI();
-      this.closeAuthModal();
-      this.showWorldNotice(`Xin chào ${res.user.username}! (UID: ${res.user.uid})`);
-      if (this.pendingStartAfterAuth) {
-        this.pendingStartAfterAuth = false;
-        this.enterGameFlow();
+      if (this.authMode === 'register' && errEl) {
+        errEl.style.color = '#5cf29e';
+        errEl.textContent = 'Đăng ký thành công!';
+        errEl.classList.remove('hidden');
+        this.showWorldNotice(`Đăng ký thành công! Xin chào ${res.user.username} (UID: ${res.user.uid})`);
+        setTimeout(() => {
+          this.closeAuthModal();
+          if (this.pendingStartAfterAuth) {
+            this.pendingStartAfterAuth = false;
+            this.enterGameFlow();
+          }
+        }, 850);
+      } else {
+        if (errEl) errEl.classList.add('hidden');
+        this.closeAuthModal();
+        this.showWorldNotice(`Xin chào ${res.user.username}! (UID: ${res.user.uid})`);
+        if (this.pendingStartAfterAuth) {
+          this.pendingStartAfterAuth = false;
+          this.enterGameFlow();
+        }
       }
     };
     document.getElementById('btn-auth-submit')?.addEventListener('click', submitAuth);
