@@ -1,0 +1,1560 @@
+// Genshin Impact 2D Pixel Wish Simulator - Pure 2D Pixel Art Sprite Renderer
+
+const SpriteCache = new Map();
+
+function compilePixelGrid(grid, palette) {
+  const h = grid.length;
+  const w = grid[0].length;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  for (let y = 0; y < h; y++) {
+    const row = grid[y];
+    for (let x = 0; x < row.length; x++) {
+      const ch = row[x];
+      if (ch === '.' || ch === ' ') continue;
+      const color = palette[ch];
+      if (!color) continue;
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, 1, 1);
+    }
+  }
+  return canvas;
+}
+
+// === UI & ELEMENT PIXEL ART (16x16) ===
+const UI_SPRITES = {
+  primogem: {
+    palette: {
+      'O': '#2a2a4a',
+      'L': '#e8fbff',
+      'C': '#96e4ff',
+      'B': '#63b8f2',
+      'P': '#d9b5ff',
+      'W': '#ffffff'
+    },
+    grid: [
+      '.......OO.......',
+      '......OLLO......',
+      '.....OLWWLO.....',
+      '.....OLCCLO.....',
+      '....OLCBBCLO....',
+      '..OOOCCBBBCOOO..',
+      '.OLWWCCBBBCCPLO.',
+      'OLWCCCCBBBCCPPLO',
+      'OLCCCCBBBBCCPPPO',
+      '.OLCCCBBBBCCPPO.',
+      '..OOOCBBBBCOOO..',
+      '....OCBBBBCO....',
+      '.....OCBBCO.....',
+      '.....OCPPCO.....',
+      '......OPPO......',
+      '.......OO.......'
+    ]
+  },
+  intertwined: {
+    palette: {
+      'O': '#241c38',
+      'P': '#ff9ce6',
+      'M': '#d866c4',
+      'C': '#88e8ff',
+      'B': '#4ca4e8',
+      'W': '#ffffff',
+      'G': '#ffe28a'
+    },
+    grid: [
+      '......OOOO......',
+      '....OOPPPPOO....',
+      '...OPWWPPCCPO...',
+      '..OPWPPPPPCCBO..',
+      '.OPPPPPGGCCCBO..',
+      '.OPPMMPGGCCBBBO.',
+      'OPPMMMGGGGCCBBBO',
+      'OPMMMWGGGGWBBBOO',
+      'OPMMGGGGGGGBBBOO',
+      '.OMMMGGPPGGGBBO.',
+      '.OMMMPPPPPBBBBO.',
+      '..OMMPPPPPBBBO..',
+      '...OMMPPPBBBO...',
+      '....OOMMMBOO....',
+      '......OOOO......',
+      '................'
+    ]
+  },
+  acquaint: {
+    palette: {
+      'O': '#1b2b44',
+      'L': '#e6fbff',
+      'C': '#84dcff',
+      'B': '#4298df',
+      'D': '#2864a8',
+      'W': '#ffffff',
+      'G': '#fff0a8'
+    },
+    grid: [
+      '......OOOO......',
+      '....OOLLLLOO....',
+      '...OLWWLLCCLO...',
+      '..OLWLLCCCCBBO..',
+      '.OLLLCGGGGCCBBO.',
+      '.OLCCGGWWGGCBBO.',
+      'OLCCCGGGGGGCBDBO',
+      'OLCCGGWWWWGGCBDO',
+      'OLCCCGGGGGGCBBDO',
+      '.OCCCGGWWGGCBDO.',
+      '.OBCCCGGGGCBDBO.',
+      '..OBBCCCCCCDBO..',
+      '...OBBBCCBBDO...',
+      '....OOBBBDOO....',
+      '......OOOO......',
+      '................'
+    ]
+  },
+  starglitter: {
+    palette: {
+      'O': '#3d2410',
+      'G': '#ffe76b',
+      'A': '#f2a830',
+      'P': '#d966c8',
+      'W': '#ffffff'
+    },
+    grid: [
+      '.......OO.......',
+      '......OGGO......',
+      '.....OGWWGO.....',
+      '.....OGGGGO.....',
+      '....OAGGGGPO....',
+      '..OOAAGGGGAPOO..',
+      '.OGWWGGGGGGAPGO.',
+      'OGWGGGGGGGGGGPGO',
+      'OGGGGGGGGGGGPPGO',
+      '.OGGGGGGGGPAPGO.',
+      '..OOAAGGGGAPOO..',
+      '....OAAGGGPO....',
+      '.....OAGGPO.....',
+      '.....OAGGAO.....',
+      '......OAAO......',
+      '.......OO.......'
+    ]
+  },
+  stardust: {
+    palette: {
+      'O': '#1e2040',
+      'L': '#b4e4ff',
+      'B': '#5a94e8',
+      'P': '#9c6be8',
+      'W': '#ffffff'
+    },
+    grid: [
+      '.......OO.......',
+      '......OLLO......',
+      '.....OLWWLO.....',
+      '....OLLBBLLO....',
+      '...OLBBBBPPLO...',
+      '..OLBBPPPPBBLO..',
+      '.OLBBPWWWWPBBLO.',
+      'OLBBPPWWWWPPBBLO',
+      '.OBBPPWWWWPPBBO.',
+      '..OBBPPPPPPBBO..',
+      '...OBBBBBPPBO...',
+      '....OBBBBBBO....',
+      '.....OBBBBO.....',
+      '......OBBO......',
+      '.......OO.......',
+      '................'
+    ]
+  },
+  chest: {
+    palette: {
+      'O': '#2a1810',
+      'W': '#ffe885',
+      'G': '#e5a42e',
+      'B': '#9e532b',
+      'D': '#6b3216',
+      'C': '#66e4ff'
+    },
+    grid: [
+      '................',
+      '..OOOOOOOOOOOO..',
+      '.OGGGGGGGGGGGGO.',
+      '.OGBBBBBBBBBBGO.',
+      'OOGBBBBWWBBBBGOO',
+      'OGBBBBWCCWBBBBGO',
+      'OGGGGGGGGGGGGGGO',
+      'OOGGGGWWWWGGGGOO',
+      'ODDDDWWCCWWDDDDO',
+      'ODGGGGWWWWGGGGDO',
+      'ODBBBBBBBBBBBBDO',
+      'ODBBBBBBBBBBBBDO',
+      'ODGGGGGGGGGGGGDO',
+      '.OOOOOOOOOOOOOO.',
+      '................',
+      '................'
+    ]
+  },
+  chest_wood: {
+    palette: {
+      'O': '#26140c',
+      'W': '#b8834d',
+      'G': '#78502c',
+      'B': '#8f552d',
+      'D': '#593118',
+      'C': '#d4b475'
+    },
+    grid: [
+      '................',
+      '..OOOOOOOOOOOO..',
+      '.OGGGGGGGGGGGGO.',
+      '.OGBBBBBBBBBBGO.',
+      'OOGBBBBWWBBBBGOO',
+      'OGBBBBWCCWBBBBGO',
+      'OGGGGGGGGGGGGGGO',
+      'OOGGGGWWWWGGGGOO',
+      'ODDDDWWCCWWDDDDO',
+      'ODGGGGWWWWGGGGDO',
+      'ODBBBBBBBBBBBBDO',
+      'ODBBBBBBBBBBBBDO',
+      'ODGGGGGGGGGGGGDO',
+      '.OOOOOOOOOOOOOO.',
+      '................',
+      '................'
+    ]
+  },
+  chest_silver: {
+    palette: {
+      'O': '#182438',
+      'W': '#ffffff',
+      'G': '#c8d6eb',
+      'B': '#7d92b5',
+      'D': '#4e6080',
+      'C': '#7ce8ff'
+    },
+    grid: [
+      '................',
+      '..OOOOOOOOOOOO..',
+      '.OGGGGGGGGGGGGO.',
+      '.OGBBBBBBBBBBGO.',
+      'OOGBBBBWWBBBBGOO',
+      'OGBBBBWCCWBBBBGO',
+      'OGGGGGGGGGGGGGGO',
+      'OOGGGGWWWWGGGGOO',
+      'ODDDDWWCCWWDDDDO',
+      'ODGGGGWWWWGGGGDO',
+      'ODBBBBBBBBBBBBDO',
+      'ODBBBBBBBBBBBBDO',
+      'ODGGGGGGGGGGGGDO',
+      '.OOOOOOOOOOOOOO.',
+      '................',
+      '................'
+    ]
+  },
+  chest_purple: {
+    palette: {
+      'O': '#1f0c36',
+      'W': '#ffe885',
+      'G': '#b86bff',
+      'B': '#5b2896',
+      'D': '#381563',
+      'C': '#ff85e8'
+    },
+    grid: [
+      '................',
+      '..OOOOOOOOOOOO..',
+      '.OGGGGGGGGGGGGO.',
+      '.OGBBBBBBBBBBGO.',
+      'OOGBBBBWWBBBBGOO',
+      'OGBBBBWCCWBBBBGO',
+      'OGGGGGGGGGGGGGGO',
+      'OOGGGGWWWWGGGGOO',
+      'ODDDDWWCCWWDDDDO',
+      'ODGGGGWWWWGGGGDO',
+      'ODBBBBBBBBBBBBDO',
+      'ODBBBBBBBBBBBBDO',
+      'ODGGGGGGGGGGGGDO',
+      '.OOOOOOOOOOOOOO.',
+      '................',
+      '................'
+    ]
+  },
+  elem_pyro: {
+    palette: { 'O': '#33100a', 'R': '#ff4d2e', 'Y': '#ffb84d', 'W': '#fff0b3' },
+    grid: [
+      '.......OO.......',
+      '......ORRO......',
+      '.....ORRRO......',
+      '....ORRYRRO.....',
+      '....ORYWRRO.....',
+      '...ORRYWRRRO....',
+      '..ORRRYYRRRRO...',
+      '..ORRYWWYRRRO...',
+      '.ORRRWWWWWRRRO..',
+      '.ORRWWYYWWWRRO..',
+      '.ORRWWYYWWWRRO..',
+      '..ORRYYYYRRRO...',
+      '..OORRRRRRROO...',
+      '...OORRRRROO....',
+      '.....OOOOOO.....',
+      '................'
+    ]
+  },
+  elem_hydro: {
+    palette: { 'O': '#0a223a', 'B': '#2d9cff', 'C': '#78e2ff', 'W': '#e8fbff' },
+    grid: [
+      '.......OO.......',
+      '......OBBO......',
+      '.....OBCCBO.....',
+      '....OBCWWCBO....',
+      '....OBCCCCBO....',
+      '...OBCCBBCCBO...',
+      '..OBCBBBBBCBO...',
+      '..OBCBBBBBCBO...',
+      '.OBCCBBBBBBCBO..',
+      '.OBCBBWWWWBCBO..',
+      '.OBCBBWWWWBCBO..',
+      '..OBCBBBBBCBO...',
+      '..OOBBBBBBBBO...',
+      '...OOBBBBBBOO...',
+      '.....OOOOOO.....',
+      '................'
+    ]
+  },
+  elem_electro: {
+    palette: { 'O': '#220e3d', 'P': '#a855f7', 'L': '#e2b3ff', 'W': '#ffffff' },
+    grid: [
+      '......OOOOO.....',
+      '.....OPLLLPO....',
+      '....OPLWWLPO....',
+      '....OPLLPO......',
+      '...OPLLLPO......',
+      '..OPLWWLPOOOO...',
+      '..OPLLLLLLLLPO..',
+      '...OOOOPPLWLLPO.',
+      '......OPLWWLPO..',
+      '.....OPLLWWPO...',
+      '....OPLLPPPO....',
+      '....OPLLPO......',
+      '...OPLLPO.......',
+      '...OPLPO........',
+      '....OOO.........',
+      '................'
+    ]
+  },
+  elem_cryo: {
+    palette: { 'O': '#0f2d3a', 'C': '#64d8ff', 'L': '#c4f5ff', 'W': '#ffffff' },
+    grid: [
+      '.......OO.......',
+      '......OWWO......',
+      '..OO..OCCO..OO..',
+      '..OCOOOCCOOOCO..',
+      '...OCCLLLLCCO...',
+      '....OCLWWLCO....',
+      '.OO.OCWWWWCO.OO.',
+      'OWWCCWWWWWWCCWWO',
+      '.OO.OCWWWWCO.OO.',
+      '....OCLWWLCO....',
+      '...OCCLLLLCCO...',
+      '..OCOOOCCOOOCO..',
+      '..OO..OCCO..OO..',
+      '......OWWO......',
+      '.......OO.......',
+      '................'
+    ]
+  },
+  elem_anemo: {
+    palette: { 'O': '#0a3328', 'G': '#38e8aa', 'L': '#a6ffdf', 'W': '#ffffff' },
+    grid: [
+      '.....OOOOOO.....',
+      '...OOGGGGGGOO...',
+      '..OGGLLLLLLGGO..',
+      '.OGLWWWWWWWWLGO.',
+      '.OGWGGGGGGOOWGO.',
+      '.OGWGGOOO...OGO.',
+      '..OOGGO...OOGGO.',
+      '....OGG..OGWLLGO',
+      '.....OGG.OGWWLGO',
+      '..OO..OGG.OOGGO.',
+      '.OGG...OGGO.....',
+      '.OGWGOOOGGGOO...',
+      '..OGLWWWWWWLGO..',
+      '...OOGGGGGGOO...',
+      '.....OOOOOO.....',
+      '................'
+    ]
+  },
+  elem_geo: {
+    palette: { 'O': '#332208', 'Y': '#f5b82e', 'L': '#ffe885', 'W': '#ffffff' },
+    grid: [
+      '.......OO.......',
+      '......OYYO......',
+      '.....OYLLYO.....',
+      '....OYLWWLYO....',
+      '...OYYLLLLYYO...',
+      '..OYLYYYYYYLYO..',
+      '.OYYLYYWWYYLYYO.',
+      'OYYLYYWWWWYYLYYO',
+      '.OYYLYYWWYYLYYO.',
+      '..OYLYYYYYYLYO..',
+      '...OYYLLLLYYO...',
+      '....OYLWWLYO....',
+      '.....OYLLYO.....',
+      '......OYYO......',
+      '.......OO.......',
+      '................'
+    ]
+  },
+  elem_dendro: {
+    palette: { 'O': '#18330c', 'G': '#78d936', 'L': '#c6ff80', 'W': '#ffffff' },
+    grid: [
+      '.......OO.......',
+      '......OGGO......',
+      '.....OGLLGO.....',
+      '....OGLLLLGO....',
+      '...OGLLWWLLGO...',
+      '..OGGLWWWWLGGO..',
+      '.OGGGLWWWWLGGGO.',
+      '.OGGGLLWWLLGGGO.',
+      '.OGGGGGWWGGGGGO.',
+      '..OGGGGWWGGGGO..',
+      '..OOGGGWWGGGOO..',
+      '...OOGGWWGGOO...',
+      '....OOOWWOOO....',
+      '.......OO.......',
+      '................',
+      '................'
+    ]
+  },
+  map_compass: {
+    palette: { 'O': '#1e1726', 'G': '#ffd452', 'A': '#c78c28', 'B': '#3a86ff', 'R': '#ff4d4d', 'W': '#ffffff' },
+    grid: [
+      '......OOOO......',
+      '.....OGGGGO.....',
+      '....OGWWWWGO....',
+      '..OOOGGGGGGOOO..',
+      '.OGGGGGWWGGGGGO.',
+      '.OGGGBBWWBBBGO..',
+      'OGGGBBRWWRBBBGO.',
+      'OGGGBBWWWWBBBGO.',
+      'OGGGWWRWWGGWWGO.',
+      'OGGGBBWWWWBBBGO.',
+      '.OGGBBWWWWBBGO..',
+      '.OGGGGGWWGGGGGO.',
+      '..OOOGGGGGGOOO..',
+      '....OOGGGGOO....',
+      '......OOOO......',
+      '................'
+    ]
+  },
+  boo_tao: {
+    palette: { 'O': '#2e1118', 'W': '#fff9f5', 'L': '#f0dce8', 'P': '#ff8fa8', 'K': '#1c0d14', 'R': '#ff3b24' },
+    grid: [
+      '........OOOOOO..........',
+      '......OOWWWWWWO.........',
+      '.....OWWWWWWWWWOO.......',
+      '....OWWWWWWWWWWWWO......',
+      '...OWWWKWWWWWWKWWWO.....',
+      '..OWWWKKKWWWWKKKWWWO....',
+      '..OWWWKRKWWWWKRKWWWO....',
+      '..OWWPPKWWWWWWKPPWWO....',
+      '.OOWWWWWOOOOOOWWWWWOO...',
+      'OWWWWWWOKRRRRKOWWWWWWO..',
+      'OWWWLLWOKRRRRKOWWLLLWO..',
+      '.OOOWWWOKRRRRKOWWWOOO...',
+      '...OWWWLOOOOOOLWWWO.....',
+      '...OWWWLLLLLLLLWWWO.....',
+      '...OWWWLLLLLLLLWWWOO....',
+      '....OWWWLLLLLLLLWWWWO...',
+      '....OOWWWLLLLLLLLWWWWO..',
+      '.....OOWWWLLLLLLWWWWOO..',
+      '......OOWWWLLLLWWWWOO...',
+      '.......OOWWWWWWWWOOO....',
+      '........OOOWWWWOOO......',
+      '..........OOOOOO........',
+      '........................',
+      '........................'
+    ]
+  },
+  slime_hydro: {
+    palette: { 'O': '#0d2645', 'B': '#3b9eff', 'C': '#7ce0ff', 'W': '#ffffff', 'D': '#1c5eb8' },
+    grid: [
+      '.......OO.......',
+      '......OBBO......',
+      '.....OBCCBO.....',
+      '....OBBBBBBO....',
+      '...OBCWWWWCBO...',
+      '..OBBBBBBBBBBO..',
+      '.OBBBBBBBBBBBBO.',
+      '.OBBBWBBBBWBBBO.',
+      'OBBBWWBBBBWWBBBO',
+      'OBBBWBBBBBBWBBBO',
+      'OBBBBBBBBBBBBBBO',
+      'ODBBBBBBBBBBBBDO',
+      '.ODDDDDDDDDDDDO.',
+      '..OOOOOOOOOOOO..',
+      '................',
+      '................'
+    ]
+  },
+  slime_cryo: {
+    palette: { 'O': '#143347', 'B': '#8ce8ff', 'C': '#d9f9ff', 'W': '#ffffff', 'D': '#4cb5e0' },
+    grid: [
+      '......OOOO......',
+      '.....OCCCCO.....',
+      '....OCWWWWCO....',
+      '...OBBBBBBBBO...',
+      '..OBCBBBBBBCBO..',
+      '.OBBBBBBBBBBBBO.',
+      '.OBBBWBBBBWBBBO.',
+      'OBBBWWBBBBWWBBBO',
+      'OBBBWBBBBBBWBBBO',
+      'OBBBBBBBBBBBBBBO',
+      'ODBBBBBBBBBBBBDO',
+      '.ODDDDDDDDDDDDO.',
+      '..OOOOOOOOOOOO..',
+      '................',
+      '................',
+      '................'
+    ]
+  },
+  dummy_target: {
+    palette: { 'O': '#261810', 'W': '#d4a36a', 'L': '#f0cc97', 'B': '#87552b', 'R': '#c93838' },
+    grid: [
+      '......OOOO......',
+      '.....OLLLLOO....',
+      '....OLWWWWLO....',
+      '....OWWWWWWO....',
+      '.....OOWWOO.....',
+      '..OOOOOBBOOOOO..',
+      '.OWWWWBWWBWWWWO.',
+      '..OOOOBRRBBOOO..',
+      '.....OBRRBO.....',
+      '.....OBBBBO.....',
+      '.....OBBBBO.....',
+      '......OBBO......',
+      '......OBBO......',
+      '....OOOBBOOO....',
+      '....OOOOOOOO....',
+      '................'
+    ]
+  },
+  butterfly_pyro: {
+    palette: { 'O': '#330d0a', 'R': '#ff452b', 'Y': '#ffc247', 'W': '#fff5b8' },
+    grid: [
+      '................',
+      '..OOO......OOO..',
+      '.ORRYO....OYRRO.',
+      'ORRYWRO..ORWYRRO',
+      'ORRYWROOORRWYRRO',
+      '.ORRRROOORRRRRO.',
+      '..OORROWWORROO..',
+      '...ORROYYORRO...',
+      '..ORRROYYORRRO..',
+      '..ORRO....ORRO..',
+      '...OO......OO...',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................'
+    ]
+  },
+  singer_of_waters: {
+    palette: { 'O': '#14334d', 'W': '#ffffff', 'C': '#8ef2ff', 'B': '#4cc2ff', 'G': '#ffe270', 'E': '#3b82f6' },
+    grid: [
+      '.....OGGGGO.....',
+      '....OGWWWWGO....',
+      '.....OCCCCO.....',
+      '...OOCWWWWCOO...',
+      '..OCWWWEWEWWCO..',
+      '.OCBWWWWWWWWBCO.',
+      '.OCBWWCCCCWWBCO.',
+      '..OOCWWWWWWCOO..',
+      '....OBCCCCBO....',
+      '...OBCWWWWCBO...',
+      '...OCWWWWWWCO...',
+      '..OBCWWCCWWCBO..',
+      '..OOBBBBBBBBOO..',
+      '....OO.OO.OO....',
+      '................',
+      '................'
+    ]
+  },
+  salon_crab: {
+    palette: { 'O': '#142640', 'B': '#4cc2ff', 'L': '#a6ecff', 'G': '#ffd452', 'W': '#ffffff' },
+    grid: [
+      '......OOOO......',
+      '.....OGGGGO.....',
+      '.OO...OOOO...OO.',
+      'OGGO.OBBBBO.OGGO',
+      'OGBBOLLLLLLOBBGO',
+      '.OOBBLLLLLLBBOO.',
+      '...OBBWBWWBBO...',
+      '..OBBBBBBBBBBO..',
+      '..OBLLLLLLLLBO..',
+      '..OOBBBBBBBBOO..',
+      '..OBO.OBBO.OBO..',
+      '.OBO..OBBO..OBO.',
+      '.OO...OOOO...OO.',
+      '................',
+      '................',
+      '................'
+    ]
+  },
+  salon_octopus: {
+    palette: { 'O': '#191438', 'P': '#6e5cff', 'L': '#b8b0ff', 'D': '#28224a', 'B': '#4cc2ff', 'W': '#ffffff' },
+    grid: [
+      '.....OOOOOO.....',
+      '....ODDDDDDO....',
+      '....ODDDDDDO....',
+      '..OOOBBBBBBOOO..',
+      '....OPPPPPPO....',
+      '...OPPLLLLPPO...',
+      '..OPPLWLLWLPPO..',
+      '..OPPPPPPPPPPO..',
+      '..OPPPPPPPPPPO..',
+      '..OOPPPOOLPPOO..',
+      '.OPPO.OPPO.OPPO.',
+      '.OPO..OPPO..OPO.',
+      '..O...O..O...O..',
+      '................',
+      '................',
+      '................'
+    ]
+  },
+  salon_seahorse: {
+    palette: { 'O': '#0f2b3d', 'C': '#64e2ff', 'L': '#d4fbff', 'P': '#ff85c8', 'W': '#ffffff' },
+    grid: [
+      '......OOOO......',
+      '.....OCCCCO.....',
+      '....OCLLLLCO....',
+      '...OCCWWWWCCO...',
+      '...OCCWCCCCCCOO.',
+      '....OCCCCCCCCCO.',
+      '.....OCPPCCOOO..',
+      '....OCCPPCCO....',
+      '....OCLLLLCO....',
+      '....OCCCCCCO....',
+      '.....OCCCCO.....',
+      '.....OCCCOO.....',
+      '....OCCO........',
+      '.....OO.........',
+      '................',
+      '................'
+    ]
+  },
+  boss_ruin_guard: {
+    palette: { 'O': '#1b1821', 'B': '#6e6052', 'L': '#9c8b75', 'D': '#453b33', 'Y': '#ff9d2e', 'W': '#fff5a8', 'R': '#ff4a2e' },
+    grid: [
+      '........OOOOOOOO........',
+      '......OOBLLLLLLBOO......',
+      '.....OBLLDDDDDDLLBO.....',
+      '....OBLDDYYYYYYDDLBO....',
+      '....OBLDYYWWWWYYDLBO....',
+      '....OBLDYYWWWWYYDLBO....',
+      '....OBLDDYYYYYYDDLBO....',
+      '..OOOBLLDDDDDDDDLLBOOO..',
+      '.OBLLBBBBBBBBBBBBBBLLBO.',
+      'OBLLBDDDDDDDDDDDDDDBLLBO',
+      'OBBBDLLBBRRRRRRBBLLDBBBO',
+      'OBBBDLLBBRWWWWWRBLLDBBBO',
+      'OBBBDLLBBRRRRRRBBLLDBBBO',
+      'OBBBDLLLLBBBBBBLLLLDBBBO',
+      'OOBBDDDDDDDDDDDDDDDDDBOO',
+      '.OOBBBBBDDDDDDDDDDDDDOO.',
+      '...OBBBO..OOOO..OBBBO...',
+      '...OBBBO........OBBBO...',
+      '...ODDDO........ODDDO...',
+      '...OBBBO........OBBBO...',
+      '..OOBBBOO......OOBBBOO..',
+      '..ODDDDOO......OODDDDO..',
+      '..OOOOOO........OOOOOO..',
+      '........................'
+    ]
+  },
+  boss_geovishap: {
+    palette: { 'O': '#1e1612', 'G': '#d99e3b', 'L': '#ffe07d', 'D': '#5c3b1e', 'B': '#8f5e2e', 'R': '#ff6b3d', 'W': '#fff2c2' },
+    grid: [
+      '........................',
+      '..........OO....OO......',
+      '.........OGLO..OLGO.....',
+      '........OBGGOOOBGGO..OO.',
+      '......OOBBGGGGGGGGOOLGO.',
+      '.....OBBGGLLLLGGGGGBGBO.',
+      '....OBBGGBBBBBBBBGGGBBOO',
+      '...OBGGBBDDDDDDDDBBBRWBO',
+      '..OOGBGBDDDDDDDDDBBGGGG.',
+      '.OOBBGBBDDDDDDDDDBBBLLBO',
+      'OOGGBGBBDDDDDDDDDBBOOOO.',
+      'OGLLBGBBDDDDDDDDDBBGGBO.',
+      'OOBBBBBDDDDDDDDDDBBBBBBO',
+      '..OOOOOBBGGGGGGGGBBBBBO.',
+      '......OBBGGBBBBBBGGGBO..',
+      '.....OBBGBBO....OBBGBBO.',
+      '.....OBBDBO......OBBDBO.',
+      '....OOBBBO........OBBBOO',
+      '....ODDDDO........ODDDDO',
+      '...OOBBBBOO......OOBBBBO',
+      '...OLLLLLOO......OLLLLLO',
+      '...OOOOOOO........OOOOOO',
+      '........................',
+      '........................'
+    ]
+  },
+  wpn_homa: {
+    palette: { 'O': '#24080d', 'R': '#ff3829', 'F': '#ff8c38', 'Y': '#fff5ba', 'G': '#e0a938', 'L': '#ffe680', 'D': '#8c1922', 'S': '#4a0f18' },
+    grid: [
+      '..................OOOO..',
+      '.................ORFYRO.',
+      '................ORFFYYRO',
+      '...............ORFYFYRO.',
+      '.............OOORFFRRO..',
+      '............OGLORFFROO..',
+      '...........OGGLORRRGGGO.',
+      '...........OGDOORDRLGGO.',
+      '..........OOGGDDDDRGGO..',
+      '..........ORRGDDDDGGO...',
+      '.........ORFYRGGGOO.....',
+      '.........OORROSDGO......',
+      '..........OOOSDSO.......',
+      '...........OSDSO........',
+      '..........OSGSO.........',
+      '.........OSDSO..........',
+      '........OSDSO...........',
+      '.......OSGSO............',
+      '......OSDSO.............',
+      '.....OSDSO..............',
+      '....OGGSO...............',
+      '...OGLO.................',
+      '...OOO..................',
+      '........................'
+    ]
+  },
+  wpn_engulfing: {
+    palette: { 'O': '#1c082e', 'W': '#ffffff', 'S': '#e4ccff', 'P': '#b45aff', 'V': '#6822a6', 'G': '#f0be42', 'L': '#fff099', 'H': '#3c155e' },
+    grid: [
+      '..................OOOOO.',
+      '................OOWWWWWO',
+      '..............OOWWSSSWWO',
+      '.............OWWSSPPSSO.',
+      '............OWWSPPPSSO..',
+      '...........OWWSPPVSSO...',
+      '..........OWWSPPVSSO....',
+      '.........OWWSPPVVSO.....',
+      '........OOGGPVVVSO......',
+      '.......OGGLGGVVOO.......',
+      '......OGGPHGGGO.........',
+      '.....OGGPHHHGLGO........',
+      '....OOGHHHHOPPPPO.......',
+      '....OHHHHO..OPVVPO......',
+      '....OHHHO....OPVO.......',
+      '...OHGHO......OO........',
+      '..OHHHO.................',
+      '.OHHHO..................',
+      'OHGHO...................',
+      'OGGHO...................',
+      'OGLO....................',
+      'OOO.....................',
+      '........................',
+      '........................'
+    ]
+  },
+  wpn_splendor: {
+    palette: { 'O': '#0e1d36', 'W': '#ffffff', 'L': '#80e5ff', 'B': '#2d7be0', 'G': '#f5cf5b', 'Y': '#fff5b8', 'D': '#193b6e' },
+    grid: [
+      '........................',
+      '...................OOOO.',
+      '..................OWWWO.',
+      '.................OWLLWO.',
+      '................OWLBWO..',
+      '...............OWLBWO...',
+      '..............OWLBWO....',
+      '.............OWLBWO.....',
+      '............OWLBWO......',
+      '...........OWLBWO.......',
+      '..........OWLBWO........',
+      '.........OWLBWO.........',
+      '........OWLBWO..........',
+      '......OOGLLGOO..........',
+      '.....OGGLLLLGGO.........',
+      '....OGGYWLLWYGO.........',
+      '.....OOGGBBGGO..........',
+      '......OODDOO............',
+      '.....ODDDO..............',
+      '....ODGDO...............',
+      '...OGGYO................',
+      '...OOOO.................',
+      '........................',
+      '........................'
+    ]
+  },
+  wpn_wgs: {
+    palette: { 'O': '#1a0c0e', 'R': '#c92e2e', 'L': '#ff6b57', 'D': '#4a2b2e', 'G': '#6e5252', 'S': '#2e1b1d', 'W': '#ffb8a8' },
+    grid: [
+      '........................',
+      '.................OOOOO..',
+      '................ORLLLRO.',
+      '...............ORLLWRRO.',
+      '..............ORLRRROO..',
+      '.............ORLRRRO....',
+      '............ORLRRRO.....',
+      '...........ORLRRRO......',
+      '..........ORLRRRO.......',
+      '.........ORLRRRO........',
+      '........ORLRRRO.........',
+      '.......ORLRRRO..........',
+      '......ORLRRRO...........',
+      '....OOORLRRO............',
+      '...OGGGRRGOO............',
+      '..OGGDDDDGGGO...........',
+      '...OOOSSSOOO............',
+      '.....OSSSO..............',
+      '....OSSSO...............',
+      '...OSSSO................',
+      '..OGGGO.................',
+      '..OOOO..................',
+      '........................',
+      '........................'
+    ]
+  },
+  wpn_floating_dreams: {
+    palette: { 'O': '#1a2e22', 'G': '#d9b55b', 'Y': '#fff2a6', 'E': '#42e388', 'L': '#a6ff85', 'W': '#f5f8ff', 'S': '#c4d4f0' },
+    grid: [
+      '........................',
+      '...........OO...........',
+      '..........OLLO..........',
+      '.........OELLO....OO....',
+      '.........OGGGO...OLLO...',
+      '........OOWWWO..OELOO...',
+      '.......OOGGGGGOOELO.....',
+      '..OOOO..OWEEEEEOO.......',
+      '.OWSSOOWWGGGGGGGOOOO....',
+      '..OOWSWGEEEEEEEWGOLLO...',
+      '...OOWSWGEEEEEWGGO.OLO..',
+      '....OOWSSGGGGGWGO..OLO..',
+      '.....OOWSSSSWWGO..OELO..',
+      '......OOWSSSSGOOOELLO...',
+      '.......OOGEEGGGOOOO.....',
+      '........OOGGGO..........',
+      '.........OGEO...........',
+      '.......OOOGGOOO.........',
+      '......OGGGGGGGGO........',
+      '......OOOOOOOOOO........',
+      '........................',
+      '........................',
+      '........................',
+      '........................'
+    ]
+  },
+  petrified_tree: {
+    palette: {
+      'C': 'rgba(130, 224, 255, 0.72)',
+      'L': 'rgba(205, 245, 255, 0.86)',
+      'W': 'rgba(255, 255, 255, 0.94)',
+      'B': 'rgba(72, 168, 235, 0.65)',
+      'S': 'rgba(180, 215, 245, 0.55)',
+      'G': 'rgba(255, 220, 120, 0.9)'
+    },
+    grid: [
+      '........LLLLLLLL........',
+      '......LLWWWWWWWWLL......',
+      '....LLWWCCCCCCCCWWLL....',
+      '...LWWCCLLLLLLLLCCWWL...',
+      '..LWCLLWWWWWWWWWWLLCWL..',
+      '..LWCLWWCCCCCCCCWWLCWL..',
+      '.LWCLLWCCLLLLLLCCWLLCWL.',
+      '.LCCCLWCLWWGGWWLCWLCCCL.',
+      '.BCCCLCCLWWGGWWLCCLCCCB.',
+      '..BCCCLCCLLLLLLCCLCCCB..',
+      '..BBCCCCLLLLLLLLCCCCBB..',
+      '...BBBCCCCCCCCCCCCBBB...',
+      '.....BBBCLLLLLLCBBB.....',
+      '.......BBCWWWWCBB.......',
+      '........BCWWWWCB........',
+      '........BCLLLLCB........',
+      '........BCLLLLCB........',
+      '.......BBCWWWWCBB.......',
+      '.......BBCWWWWCBB.......',
+      '......BBCCWWWWCCBB......',
+      '......BBCCLLLLCCBB......',
+      '.....BBBCCWWWWCCBBB.....',
+      '....SSSSBCWWWWCBSSSS....',
+      '...SSSSSBCLLLLCBSSSSS...',
+      '..SSSSSSBBBBBBBBSSSSSS..',
+      '...SSSSSSSSSSSSSSSSSS...',
+      '....SSSSSSSSSSSSSSSS....',
+      '........................'
+    ]
+  },
+  domain_gate: {
+    palette: { 'O': '#161b2e', 'S': '#6d7999', 'L': '#a6b5db', 'D': '#3a4361', 'B': '#3b8eff', 'C': '#8ce8ff', 'W': '#ffffff' },
+    grid: [
+      '......OOOOOOOOOOOO......',
+      '....OOLLLLLLLLLLLLOO....',
+      '...OLSSSSSSSSSSSSSSLO...',
+      '..OLSDDDDDDDDDDDDDDSLO..',
+      '..OLSDDBBBBBBBBBBDDDSO..',
+      '.OLSDDBCCCCCCCCCCBBDDSO.',
+      '.OLSDDBCWWWWWWWWCBBDDSO.',
+      '.OLSDDBCWCCCCCCWCBBDDSO.',
+      '.OLSDDBCWCCWWCCWCBBDDSO.',
+      '.OLSDDBCWCCWWCCWCBBDDSO.',
+      '.OLSDDBCWCCCCCCWCBBDDSO.',
+      '.OLSDDBCWWWWWWWWCBBDDSO.',
+      '.OLSDDBCCCCCCCCCCBBDDSO.',
+      '.OLSDDDBBBBBBBBBBDDDDSO.',
+      '.OLSDDDDDDDDDDDDDDDDDSO.',
+      '.OLSDDDCCCCCCCCCCDDDDSO.',
+      '.OLSDDDCWWWWWWWWCDDDDSO.',
+      '.OLSDDDCCCCCCCCCCDDDDSO.',
+      '.OLSDDDDDDDDDDDDDDDDDSO.',
+      '.OLSSSSSSSSSSSSSSSSSSLO.',
+      '..OOOOOOOOOOOOOOOOOOOO..',
+      '........................',
+      '........................',
+      '........................'
+    ]
+  },
+  bag_icon: {
+    palette: { 'O': '#241610', 'B': '#9e5c34', 'L': '#cfa06e', 'D': '#6b381b', 'G': '#ffd452', 'W': '#fff5c0' },
+    grid: [
+      '.....OOOOOO.....',
+      '....OBBBBBBO....',
+      '....OB....BO....',
+      '..OOOBBBBBBOOO..',
+      '.OBLLLLLLLLLLBO.',
+      '.OBBBBBBBBBBBBO.',
+      '.OBBGGGGGGGGBBO.',
+      '.OBBGWWWWWWGBBO.',
+      '.ODDDGGGGGGDDDO.',
+      '.ODBBBBBBBBBBDO.',
+      '.ODBBDDDDDDBBDO.',
+      '.ODBBBBBBBBBBDO.',
+      '.ODDDDDDDDDDDDO.',
+      '..OOOOOOOOOOOO..',
+      '................',
+      '................'
+    ]
+  },
+  mat_ore: {
+    palette: { 'O': '#181430', 'P': '#b86bff', 'L': '#e6b8ff', 'W': '#ffffff', 'B': '#5294ff' },
+    grid: [
+      '.......OO.......',
+      '......OLLO......',
+      '.....OLWWLO.....',
+      '....OLPWWPLO....',
+      '...OOBPPPPBOO...',
+      '..OBBLPPPPPLBO..',
+      '.OBWWLPPPPPPBBO.',
+      '.OBBBPPPPPPPPOO.',
+      '..OOBBPPPPPPBO..',
+      '...OBBPPPPBBO...',
+      '....OBPPPPBO....',
+      '.....OBPPBO.....',
+      '......OBBO......',
+      '.......OO.......',
+      '................',
+      '................'
+    ]
+  },
+  mat_mask: {
+    palette: { 'O': '#1c1518', 'W': '#f2ede4', 'D': '#c4b8a8', 'R': '#d93829' },
+    grid: [
+      '..OO........OO..',
+      '.OWWO......OWWO.',
+      '..OWWOOOOOOWWO..',
+      '...OWWWWWWWWO...',
+      '..OWWDDDDDDWWO..',
+      '..OWDOOWWODWWO..',
+      '..OWWWWWWWWWWO..',
+      '...OOWWRRWWOO...',
+      '....OWWWWWWO....',
+      '.....OOWWOO.....',
+      '......OOOO......',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................'
+    ]
+  },
+  mat_slime: {
+    palette: { 'O': '#142640', 'C': '#7ce8ff', 'L': '#d4fbff', 'W': '#ffffff', 'B': '#3a86ff' },
+    grid: [
+      '......OOOO......',
+      '.....OCCCCO.....',
+      '....OCLLLLCO....',
+      '...OCCWWWWCCO...',
+      '..OBCCCCCCCCBO..',
+      '..OBCCLLLLCCBO..',
+      '..OBCCCCCCCCBO..',
+      '.OBBCCCCCCCCBBO.',
+      '.OBBBBBBBBBBBBO.',
+      '..OOBBBBBBBBOO..',
+      '....OOOOOOOO....',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................'
+    ]
+  },
+  mat_core: {
+    palette: { 'O': '#241812', 'G': '#ff9d2e', 'Y': '#ffd452', 'W': '#ffffff', 'D': '#6e523a' },
+    grid: [
+      '....OOOOOOOO....',
+      '..OODDDDDDDDOO..',
+      '.ODDDGGGGGGDDDO.',
+      '.ODGGYYYYYYGGDO.',
+      'ODGGYYWWWWYYGGDO',
+      'ODGYYWWWWWWYYGDO',
+      'ODGGYYWWWWYYGGDO',
+      '.ODGGYYYYYYGGDO.',
+      '.ODDDGGGGGGDDDO.',
+      '..OODDDDDDDDOO..',
+      '....OOOOOOOO....',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................'
+    ]
+  },
+  mat_branch: {
+    palette: { 'O': '#1c120d', 'B': '#6e4226', 'L': '#a86b3e', 'C': '#7ce8ff', 'G': '#78d936' },
+    grid: [
+      '..........OOO...',
+      '.........OCCO...',
+      '........OBBO....',
+      '...OO..OBLO.....',
+      '..OGGOOBLO......',
+      '...OOBBLOO......',
+      '....OBLO..OOO...',
+      '...OBLO..OCCO...',
+      '..OBBO..OBBO....',
+      '..OBO..OBLO.....',
+      '..OO..OBLO......',
+      '.....OBBO.......',
+      '....OBBO........',
+      '....OOO.........',
+      '................',
+      '................'
+    ]
+  },
+  mat_mora: {
+    palette: { 'O': '#332008', 'G': '#ffd452', 'A': '#d99624', 'W': '#fff7c2' },
+    grid: [
+      '....OOOOOOOO....',
+      '..OOGGGGGGGGOO..',
+      '.OGGWWWWWWWWGGO.',
+      '.OGWWGGGGGGWWGO.',
+      'OGWGGAAAAAAAGGWO',
+      'OGWGAAWWWWAAAGWO',
+      'OGWGAAWWWWAAAGWO',
+      'OGWGGAAAAAAAGGWO',
+      '.OGWWGGGGGGWWGO.',
+      '.OGGAAAAAAAAAGO.',
+      '..OOAAAAAAAAOO..',
+      '....OOOOOOOO....',
+      '................',
+      '................',
+      '................',
+      '................'
+    ]
+  },
+  mob_hilichurl: {
+    palette: { 'O': '#1c1518', 'W': '#f2ede4', 'F': '#4a3c35', 'B': '#7a5236', 'R': '#d93829', 'L': '#ffd452' },
+    grid: [
+      '..OO........OO..',
+      '.OWWO......OWWO.',
+      '..OWWOOOOOOWWO..',
+      '...OWWWWWWWWO...',
+      '..OWWOOOOOOWWO..',
+      '..OWOOOWWOOOWO..',
+      '..OWWWWWWWWWWO..',
+      '...OOWWWRWWOO...',
+      '..OOFFFFFFFFOO..',
+      '.OBBFFFFFFFFBBO.',
+      '.OBOFFFFFFFFOBO.',
+      '.OOOFFFFFFFFOOO.',
+      '....OFFOOFFO....',
+      '....OFO..OFO....',
+      '....OOO..OOO....',
+      '................'
+    ]
+  },
+  mob_slime_electro: {
+    palette: { 'O': '#1e0e38', 'P': '#9c52f5', 'L': '#d4a6ff', 'W': '#ffffff', 'Y': '#ffe047' },
+    grid: [
+      '.......YY.......',
+      '......OYYO......',
+      '.....OPPPPO.....',
+      '....OPLLLLPO....',
+      '...OPLWWWWLPO...',
+      '..OPPPPPPPPPPO..',
+      '.OPPPPPPPPPPPPO.',
+      '.OPPPWPPPPWPPPO.',
+      'OPPPWWPPPPWWPPPO',
+      'OPPPWPPPPPPWPPPO',
+      'OPPPPPPPPPPPPPPO',
+      'OPPPPPPPPPPPPPPO',
+      '.OOOOOOOOOOOOOO.',
+      '................',
+      '................',
+      '................'
+    ]
+  },
+  mob_slime_pyro: {
+    palette: { 'O': '#2e0d08', 'R': '#ff4d2e', 'L': '#ff9e47', 'W': '#fff2b3', 'D': '#b82514' },
+    grid: [
+      '......L..L......',
+      '.....OLLLLO.....',
+      '....OLWWWWLO....',
+      '....ORRRRRRO....',
+      '...ORLLLLLLRO...',
+      '..ORRRRRRRRRRO..',
+      '.ORRRRRRRRRRRRO.',
+      '.ORRRWRRRRWRRRO.',
+      'ORRRWWRRRRWWRRRO',
+      'ORRRWRRRRRRWRRRO',
+      'ORRRRRRRRRRRRRRO',
+      'ODDDDDDDDDDDDDDO',
+      '.OOOOOOOOOOOOOO.',
+      '................',
+      '................',
+      '................'
+    ]
+  },
+  mob_abyss_mage: {
+    palette: { 'O': '#14182e', 'B': '#3d7be8', 'L': '#8ce8ff', 'W': '#ffffff', 'D': '#21366e', 'Y': '#ffd452' },
+    grid: [
+      '..OO........OO..',
+      '.OBBO......OBBO.',
+      '..OBBOOOOOOBBO..',
+      '...OBBBBBBBBO...',
+      '..OBBDDDDDDBBO..',
+      '..OBDYDDDDYDBO..',
+      '..OBDDDDDDDDBO..',
+      '...OOBBBBBBOO...',
+      '..OODDDDDDDDOO..',
+      '.OBBDDDDDDDDBBO.',
+      '.OBBDDDDDDDDBBO.',
+      '..OODDDDDDDDOO..',
+      '....ODDDDDDO....',
+      '.....OODDDO.....',
+      '......OOOO......',
+      '................'
+    ]
+  }
+};
+
+// === WEAPON PIXEL ART (16x16) ===
+const WEAPON_TEMPLATES = {
+  polearm: [
+    '............OOO.',
+    '...........OGGGO',
+    '..........OGWWGO',
+    '.........OGGGGO.',
+    '........OOGGOO..',
+    '.......OGGGO....',
+    '......OGHHO.....',
+    '.....OHHHO......',
+    '....OHHHO.......',
+    '...OHHHO........',
+    '..OHHHO.........',
+    '.OHHHO..........',
+    'OHHHO...........',
+    'OHHO............',
+    '.OO.............',
+    '................'
+  ],
+  sword: [
+    '............OOO.',
+    '...........OLLO.',
+    '..........OLWLO.',
+    '.........OLWLO..',
+    '........OLWLO...',
+    '.......OLWLO....',
+    '......OLWLO.....',
+    '.....OLWLO......',
+    '..OOOLWLO.......',
+    '.OGGGGGGO.......',
+    '..OOHHGG........',
+    '...OHHO.........',
+    '..OHHO..........',
+    '.OGGO...........',
+    '.OOO............',
+    '................'
+  ],
+  claymore: [
+    '...........OOOO.',
+    '..........OLLLL.',
+    '.........OLWWLLO',
+    '........OLWWLLO.',
+    '.......OLWWLLO..',
+    '......OLWWLLO...',
+    '.....OLWWLLO....',
+    '....OLWWLLO.....',
+    '.OOOOLWWLO......',
+    'OGGGGGGGGO......',
+    '.OOGHHGGGO......',
+    '...OHHO.........',
+    '..OHHO..........',
+    '.OGGGO..........',
+    '.OOOO...........',
+    '................'
+  ],
+  bow: [
+    '......OOOO......',
+    '....OOGGGGO.....',
+    '...OGGLLLLGO....',
+    '..OGGL....OHO...',
+    '.OGGL......OHO..',
+    '.OGL........OHO.',
+    'OGG.........OHHO',
+    'OGG...WWWW..OHHO',
+    'OGG.........OHHO',
+    '.OGL........OHO.',
+    '.OGGL......OHO..',
+    '..OGGL....OHO...',
+    '...OGGLLLLGO....',
+    '....OOGGGGO.....',
+    '......OOOO......',
+    '................'
+  ],
+  catalyst: [
+    '................',
+    '...OOOOOOOOOO...',
+    '..OGGGGGGGGGGO..',
+    '..OGLLLLLLLLGO..',
+    '..OGLWWGGWWLGO..',
+    '..OGLWWGGWWLGO..',
+    '..OGLLLLLLLLGO..',
+    '..OGGGGGGGGGGO..',
+    '..OGLLLLLLLLGO..',
+    '..OGLLWWWWLLGO..',
+    '..OGLLWWWWLLGO..',
+    '..OGLLLLLLLLGO..',
+    '..OGGGGGGGGGGO..',
+    '...OOOOOOOOOO...',
+    '................',
+    '................'
+  ]
+};
+
+const WEAPON_PALETTES = {
+  wpn_homa:         { 'O':'#2b0d10','G':'#ff4a3d','W':'#ffd6a8','H':'#591d24' },
+  wpn_splendor:     { 'O':'#12243b','L':'#7de8ff','W':'#ffffff','G':'#ffe885','H':'#2b609e' },
+  wpn_engulfing:    { 'O':'#230e36','G':'#c066ff','W':'#f4d9ff','H':'#4a2869' },
+  wpn_floating_dreams: { 'O':'#163022','G':'#e6b845','L':'#96e64a','W':'#ffffff' },
+  wpn_wgs:          { 'O':'#261414','L':'#9e2d2d','W':'#e05a5a','G':'#5c3d3d','H':'#3b2424' },
+  wpn_harp:         { 'O':'#102b33','G':'#4de3c6','L':'#c2fff4','H':'#82f0ff','W':'#ffffff' },
+  wpn_amos:         { 'O':'#12263d','G':'#52a4e8','L':'#b8ecff','H':'#d4b46a','W':'#ffffff' },
+  wpn_aquila:       { 'O':'#1a2b3d','L':'#a8e4ff','W':'#ffffff','G':'#ffd966','H':'#4a7bb0' },
+  wpn_prayer:       { 'O':'#212b18','G':'#64e892','L':'#d9ffe6','W':'#ffffff' },
+  wpn_fav_sword:    { 'O':'#1d263b','L':'#c6d8f0','W':'#ffffff','G':'#e8be4a','H':'#3b5998' },
+  wpn_sac_sword:    { 'O':'#1c2142','L':'#8ba2e8','W':'#e0e9ff','G':'#5078c8','H':'#2b346b' },
+  wpn_dragons_bane: { 'O':'#2e130c','G':'#ff6622','W':'#ffcf70','H':'#662211' },
+  wpn_widsith:      { 'O':'#231b3d','G':'#d4a64a','L':'#99b8ff','W':'#ffffff' },
+  wpn_stringless:   { 'O':'#142436','G':'#5ab8e8','L':'#b0e8ff','H':'#2c5882','W':'#ffffff' },
+  wpn_rust:         { 'O':'#291616','G':'#b04030','L':'#e08060','H':'#59302a','W':'#ffd8c4' },
+  wpn_fav_lance:    { 'O':'#1e2638','G':'#d4e4fa','W':'#ffffff','H':'#4c6ca8' },
+  wpn_rainslasher:  { 'O':'#1a212b','L':'#5478a8','W':'#a8d4ff','G':'#3c5473','H':'#283647' },
+  wpn_3_sword:      { 'O':'#1f2833','L':'#8fb5cc','W':'#e0f4ff','G':'#4e6d82','H':'#334857' },
+  wpn_3_dawn:       { 'O':'#24242e','L':'#b8c8e0','W':'#fff5c0','G':'#c89c3e','H':'#4d5973' },
+  wpn_3_book:       { 'O':'#261822','G':'#c44d58','L':'#f2d8b8','W':'#ffffff' },
+  wpn_3_polearm:    { 'O':'#1c1c24','G':'#707a8a','W':'#d0dae8','H':'#333642' },
+  wpn_3_bow:        { 'O':'#2b1d14','G':'#9c663b','L':'#d49b6a','H':'#5c3c24','W':'#e8e0d0' },
+  wpn_3_club:       { 'O':'#291c12','L':'#9c6b42','W':'#cfa274','G':'#7a7e8a','H':'#4a3220' },
+  wpn_3_magic:      { 'O':'#172936','G':'#42a8cc','L':'#b3ecff','W':'#ffffff' },
+  wpn_3_raven:      { 'O':'#1c1724','G':'#54406e','L':'#a084cc','H':'#2e223d','W':'#e0d8ff' }
+};
+
+// === CHARACTER PIXEL ART GENERATOR (20x24 Chibi Pixel Sprites) ===
+// Generates distinct 20x24 pixel-art chibi sprites with custom hat, hair, eyes, outfit & accent!
+const CHAR_DESIGNS = {
+  char_hutao:      { hair: '#4a2b26', hairHi: '#78463e', skin: '#ffe0cc', eye: '#ff5252', outfit: '#331c20', trim: '#d93829', hat: 'hutao', twinTail: true, aura: '#ff6b4a' },
+  char_furina:     { hair: '#d8e6f5', hairHi: '#ffffff', skin: '#ffe4d6', eye: '#3b82f6', outfit: '#1b356e', trim: '#60c4ff', hat: 'tophat', bob: true, aura: '#4cc2ff' },
+  char_raiden:     { hair: '#5b3a82', hairHi: '#8d62bd', skin: '#ffe0d4', eye: '#b466ff', outfit: '#432266', trim: '#e6b8ff', hat: 'hairpin', longHair: true, aura: '#c47dff' },
+  char_nahida:     { hair: '#f0f5ea', hairHi: '#b6e68a', skin: '#ffe6d8', eye: '#73d94e', outfit: '#ffffff', trim: '#68c942', hat: 'leafcrown', sideTail: true, aura: '#96e64a' },
+  char_zhongli:    { hair: '#422d22', hairHi: '#e6a03c', skin: '#ffdcc8', eye: '#f5b82e', outfit: '#3b2b20', trim: '#ffd059', hat: 'none', shortHair: true, aura: '#ffc64a' },
+  char_kazuha:     { hair: '#f0ebe1', hairHi: '#e64d3d', skin: '#ffe2d0', eye: '#e05b47', outfit: '#2b2224', trim: '#ff7052', hat: 'ahoge', shortHair: true, aura: '#5cf2b8' },
+  char_ayaka:      { hair: '#b8d8f0', hairHi: '#e8f6ff', skin: '#ffe6de', eye: '#68a8e8', outfit: '#2b3e6b', trim: '#9ce0ff', hat: 'hairpin', longHair: true, aura: '#8ce8ff' },
+  char_arlecchino: { hair: '#e8edf2', hairHi: '#242730', skin: '#fce4e0', eye: '#ff3333', outfit: '#1c1b24', trim: '#cc2936', hat: 'none', longHair: true, aura: '#ff4d3b' },
+
+  char_diluc:      { hair: '#c92626', hairHi: '#ff5247', skin: '#ffe0cc', eye: '#e03131', outfit: '#221f26', trim: '#c93434', hat: 'none', longHair: true, aura: '#ff6b4a' },
+  char_keqing:     { hair: '#9a7ec9', hairHi: '#cdb5ff', skin: '#ffe2d4', eye: '#a66eff', outfit: '#3f2e63', trim: '#d9b5ff', hat: 'catbuns', twinTail: true, aura: '#c47dff' },
+  char_mona:       { hair: '#382a59', hairHi: '#6b4ca3', skin: '#ffe2d8', eye: '#66d4a8', outfit: '#29224d', trim: '#ffd257', hat: 'witch', twinTail: true, aura: '#4cc2ff' },
+  char_qiqi:       { hair: '#9a8cc2', hairHi: '#c4b8eb', skin: '#e8ebf5', eye: '#d973a6', outfit: '#333b66', trim: '#e07a9c', hat: 'talisman', longHair: true, aura: '#8ce8ff' },
+  char_jean:       { hair: '#f0cf6e', hairHi: '#fff0ad', skin: '#ffe2d0', eye: '#4a9ec7', outfit: '#2d4b7a', trim: '#f2cc59', hat: 'ribbon', ponytail: true, aura: '#5cf2b8' },
+  char_tighnari:   { hair: '#1c2b26', hairHi: '#42b87a', skin: '#ffe0c8', eye: '#99d452', outfit: '#264d36', trim: '#f2b844', hat: 'foxears', bob: true, aura: '#96e64a' },
+  char_dehya:      { hair: '#2b2024', hairHi: '#7a4a3a', skin: '#ebbc98', eye: '#57b8ff', outfit: '#3d1d1f', trim: '#f0b844', hat: 'catbuns', longHair: true, aura: '#ff6b4a' },
+
+  char_bennett:    { hair: '#e8e8ee', hairHi: '#ffffff', skin: '#ffdac2', eye: '#60cf64', outfit: '#63422b', trim: '#e65539', hat: 'goggles', shortHair: true, aura: '#ff6b4a' },
+  char_xingqiu:    { hair: '#203b6b', hairHi: '#4776c7', skin: '#ffe2d0', eye: '#f2b84b', outfit: '#1f4e8c', trim: '#f2cb57', hat: 'none', bob: true, aura: '#4cc2ff' },
+  char_xiangling:  { hair: '#242b47', hairHi: '#4b598a', skin: '#ffe0cc', eye: '#e89638', outfit: '#b83526', trim: '#ffcf40', hat: 'buns', shortHair: true, aura: '#ff6b4a' },
+  char_fischl:     { hair: '#f5d472', hairHi: '#fff2b8', skin: '#ffe4d8', eye: '#42db8a', outfit: '#2c1f40', trim: '#b366ff', hat: 'eyepatch', twinTail: true, aura: '#c47dff' },
+  char_sucrose:    { hair: '#7edbb8', hairHi: '#b8ffdf', skin: '#ffe4d6', eye: '#f2b84b', outfit: '#2b4f6e', trim: '#e8f0f5', hat: 'cap', bob: true, aura: '#5cf2b8' },
+  char_sara:       { hair: '#222138', hairHi: '#504b7a', skin: '#ffe0d4', eye: '#f2b84b', outfit: '#2b243d', trim: '#d64545', hat: 'tengu', shortHair: true, aura: '#c47dff' },
+  char_kuki:       { hair: '#8be06e', hairHi: '#c4ff9e', skin: '#ffe0d0', eye: '#b873ff', outfit: '#3d2459', trim: '#d9b34a', hat: 'mask', ponytail: true, aura: '#c47dff' },
+  char_noelle:     { hair: '#dcdce6', hairHi: '#ffffff', skin: '#ffe4d8', eye: '#6be09a', outfit: '#2b2a33', trim: '#d44c5a', hat: 'maid', bob: true, aura: '#ffc64a' },
+  char_rosaria:    { hair: '#7d2942', hairHi: '#b54566', skin: '#e8dce6', eye: '#d9647a', outfit: '#331c2e', trim: '#d4af37', hat: 'veil', shortHair: true, aura: '#8ce8ff' },
+  char_collei:     { hair: '#7ae08c', hairHi: '#b8ffbd', skin: '#ffe0cc', eye: '#b86be0', outfit: '#383028', trim: '#52c44d', hat: 'ribbon', bob: true, aura: '#96e64a' },
+  char_chevreuse:  { hair: '#b88ae6', hairHi: '#e2c9ff', skin: '#ffe2d6', eye: '#8a5cf6', outfit: '#38223d', trim: '#eb4d4b', hat: 'cap', longHair: true, aura: '#ff6b4a' },
+  char_charlotte:  { hair: '#f5cc70', hairHi: '#fff0bd', skin: '#ffe4d8', eye: '#60a8ff', outfit: '#5c2633', trim: '#f2f2f2', hat: 'beret', bob: true, aura: '#8ce8ff' },
+  char_traveler:   { hair: '#f5d466', hairHi: '#fff4b3', skin: '#ffe2d0', eye: '#f2c144', outfit: '#2b2838', trim: '#5cf2b8', hat: 'ahoge', shortHair: true, aura: '#5cf2b8' },
+  npc_katheryne:   { hair: '#2e2438', hairHi: '#564766', skin: '#ffe2d4', eye: '#4cb87a', outfit: '#1c5c43', trim: '#f2d479', hat: 'ribbon', bob: true, aura: '#5cf2b8' },
+  npc_paimon:      { hair: '#f4f6ff', hairHi: '#ffffff', skin: '#ffe6de', eye: '#4c7cff', outfit: '#f0f2ff', trim: '#ffd452', hat: 'hairpin', bob: true, aura: '#ffd452' },
+  npc_venti:       { hair: '#1d2b3a', hairHi: '#48e0b8', skin: '#ffe4d6', eye: '#4ae3a8', outfit: '#287a5b', trim: '#ffffff', hat: 'beret', bob: true, aura: '#5cf2b8' },
+  npc_timmie:      { hair: '#9c7853', hairHi: '#c49d72', skin: '#ffe0cc', eye: '#5988b8', outfit: '#4e5b73', trim: '#d4a652', hat: 'none', shortHair: true, aura: '#ffd452' }
+};
+
+function buildCharacterCanvas(spriteKey) {
+  const d = CHAR_DESIGNS[spriteKey] || CHAR_DESIGNS.char_bennett;
+  const w = 20;
+  const h = 24;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  const px = (x, y, c) => {
+    if (x < 0 || x >= w || y < 0 || y >= h || !c) return;
+    ctx.fillStyle = c;
+    ctx.fillRect(x, y, 1, 1);
+  };
+  const rect = (x, y, rw, rh, c) => {
+    ctx.fillStyle = c;
+    ctx.fillRect(x, y, rw, rh);
+  };
+
+  const O = '#181424'; // dark pixel outline
+
+  // Back hair (longHair / twinTail / ponytail)
+  if (d.longHair) {
+    rect(4, 7, 12, 13, O);
+    rect(5, 8, 10, 11, d.hair);
+    rect(6, 9, 2, 8, d.hairHi);
+  } else if (d.twinTail) {
+    rect(2, 8, 4, 11, O);
+    rect(3, 9, 2, 9, d.hair);
+    rect(14, 8, 4, 11, O);
+    rect(15, 9, 2, 9, d.hair);
+  } else if (d.ponytail) {
+    rect(13, 6, 4, 9, O);
+    rect(14, 7, 2, 7, d.hair);
+  }
+
+  // Head silhouette & hair dome
+  rect(5, 3, 10, 10, O);
+  rect(4, 5, 12, 7, O);
+  rect(6, 4, 8, 4, d.hair);
+  rect(5, 5, 10, 4, d.hair);
+  // Hair highlight
+  rect(7, 4, 5, 2, d.hairHi);
+
+  // Face skin
+  rect(6, 8, 8, 5, d.skin);
+  // Bangs
+  px(6, 7, d.hair); px(7, 7, d.hair); px(9, 7, d.hair); px(10, 7, d.hair); px(12, 7, d.hair); px(13, 7, d.hair);
+  px(8, 8, d.hair); px(11, 8, d.hair);
+
+  // Eyes
+  px(7, 10, '#141422'); px(7, 11, d.eye);
+  px(12, 10, '#141422'); px(12, 11, d.eye);
+  if (d.hat === 'eyepatch') {
+    rect(6, 9, 3, 3, '#1f162b');
+  }
+  if (d.hat === 'mask') {
+    rect(7, 11, 6, 2, '#432d5e');
+  }
+
+  // Hats & Head Accessories
+  if (d.hat === 'hutao') {
+    rect(4, 2, 12, 3, O);
+    rect(5, 3, 10, 2, '#302024');
+    rect(7, 1, 6, 2, '#302024');
+    px(13, 3, '#ff4d4d'); px(14, 2, '#ffd66b'); // plum blossom
+  } else if (d.hat === 'tophat') {
+    rect(4, 3, 12, 2, O);
+    rect(6, 0, 8, 4, '#1b356e');
+    rect(5, 3, 10, 1, '#60c4ff');
+  } else if (d.hat === 'witch') {
+    rect(2, 4, 16, 2, O);
+    rect(3, 4, 14, 1, '#29224d');
+    rect(6, 1, 8, 3, '#29224d');
+    rect(8, 0, 4, 2, '#ffd257');
+  } else if (d.hat === 'talisman') {
+    rect(4, 2, 12, 3, O);
+    rect(5, 3, 10, 2, '#293259');
+    rect(9, 5, 2, 4, '#fff2b3'); // talisman paper
+  } else if (d.hat === 'foxears') {
+    rect(5, 0, 2, 4, O); px(6, 1, d.hair); px(6, 2, d.hair);
+    rect(13, 0, 2, 4, O); px(13, 1, d.hair); px(13, 2, d.hair);
+  } else if (d.hat === 'catbuns') {
+    rect(5, 2, 3, 3, d.hair); px(6, 2, d.hairHi);
+    rect(12, 2, 3, 3, d.hair); px(13, 2, d.hairHi);
+  } else if (d.hat === 'buns') {
+    rect(4, 2, 3, 3, '#e6b839'); px(5, 3, d.hair);
+    rect(13, 2, 3, 3, '#e6b839'); px(14, 3, d.hair);
+  } else if (d.hat === 'goggles') {
+    rect(6, 4, 3, 2, '#4cc2ff'); rect(11, 4, 3, 2, '#4cc2ff');
+    px(9, 4, '#9e6238'); px(10, 4, '#9e6238');
+  } else if (d.hat === 'leafcrown') {
+    px(8, 2, '#73d94e'); px(9, 2, '#b8ff99'); px(10, 2, '#73d94e'); px(11, 3, '#73d94e');
+  } else if (d.hat === 'tengu') {
+    rect(13, 2, 3, 3, '#e63946'); px(14, 3, '#ffffff');
+  } else if (d.hat === 'maid') {
+    rect(6, 2, 8, 2, '#ffffff'); px(9, 2, '#d44c5a');
+  } else if (d.hat === 'beret' || d.hat === 'cap') {
+    rect(5, 2, 10, 3, d.trim);
+    rect(7, 1, 6, 2, d.trim);
+  } else if (d.hat === 'hairpin') {
+    px(13, 4, d.trim); px(14, 5, '#ffd700');
+  } else if (d.hat === 'veil') {
+    rect(4, 3, 12, 3, '#2b1826');
+    rect(14, 5, 2, 9, '#3d2236');
+  } else if (d.hat === 'ahoge') {
+    px(10, 2, d.hair); px(11, 1, d.hairHi);
+  }
+
+  // Body & Outfit
+  rect(5, 13, 10, 7, O);
+  rect(6, 14, 8, 5, d.outfit);
+  // Trim / Vision gem on chest
+  rect(8, 14, 4, 2, d.trim);
+  px(9, 16, d.aura);
+  px(10, 16, '#ffffff');
+
+  // Arms
+  rect(4, 14, 2, 4, O);
+  px(4, 15, d.outfit); px(4, 17, d.skin);
+  rect(14, 14, 2, 4, O);
+  px(15, 15, d.outfit); px(15, 17, d.skin);
+
+  // Legs & Boots
+  rect(6, 20, 3, 4, O);
+  rect(7, 20, 2, 3, d.skin);
+  px(7, 22, d.outfit); px(8, 22, d.outfit);
+  rect(11, 20, 3, 4, O);
+  rect(11, 20, 2, 3, d.skin);
+  px(11, 22, d.outfit); px(12, 22, d.outfit);
+
+  return canvas;
+}
+
+const HD_2D_ASSETS = {
+  wpn_homa: 'assets/homa.png',
+  wpn_engulfing: 'assets/engulfing.png',
+  wpn_floating_dreams: 'assets/floating_dreams.png',
+  wpn_splendor: 'assets/splendor.png',
+  wpn_wgs: 'assets/wgs.png',
+  wpn_harp: 'assets/harp.png',
+  wpn_amos: 'assets/amos.png',
+  wpn_aquila: 'assets/aquila.png',
+  wpn_prayer: 'assets/prayer.png',
+  wpn_fav_sword: 'assets/fav_sword.png',
+  wpn_sac_sword: 'assets/sac_sword.png',
+  wpn_dragons_bane: 'assets/dragons_bane.png',
+  wpn_widsith: 'assets/widsith.png',
+  wpn_stringless: 'assets/stringless.png',
+  wpn_rust: 'assets/rust.png',
+  wpn_fav_lance: 'assets/fav_lance.png',
+  wpn_rainslasher: 'assets/rainslasher.png',
+  wpn_3_sword: 'assets/3_sword.png',
+  wpn_3_dawn: 'assets/3_dawn.png',
+  wpn_3_book: 'assets/3_book.png',
+  wpn_3_polearm: 'assets/3_polearm.png',
+  wpn_3_bow: 'assets/3_bow.png',
+  wpn_3_club: 'assets/3_club.png',
+  wpn_3_magic: 'assets/3_magic.png',
+  wpn_3_raven: 'assets/3_raven.png'
+};
+
+Object.entries(HD_2D_ASSETS).forEach(([key, path]) => {
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = 64;
+    c.height = 64;
+    c._isHd2D = true;
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, 64, 64);
+    SpriteCache.set(key, c);
+    window.dispatchEvent(new CustomEvent('hd2d-sprite-loaded', { detail: key }));
+  };
+  img.src = path;
+});
+
+const PixelSpriteCache = new Map();
+
+function getPixelSpriteCanvas(spriteKey, item = null) {
+  if (PixelSpriteCache.has(spriteKey)) return PixelSpriteCache.get(spriteKey);
+  let canvas = null;
+  if (UI_SPRITES[spriteKey]) {
+    canvas = compilePixelGrid(UI_SPRITES[spriteKey].grid, UI_SPRITES[spriteKey].palette);
+  } else if (spriteKey.startsWith('char_') || spriteKey.startsWith('npc_')) {
+    canvas = buildCharacterCanvas(spriteKey);
+  } else if (spriteKey.startsWith('wpn_')) {
+    const wpnType = item?.weaponType || 'sword';
+    const grid = WEAPON_TEMPLATES[wpnType] || WEAPON_TEMPLATES.sword;
+    const pal = WEAPON_PALETTES[spriteKey] || WEAPON_PALETTES.wpn_3_sword;
+    canvas = compilePixelGrid(grid, pal);
+  }
+  if (!canvas) {
+    canvas = compilePixelGrid(UI_SPRITES.primogem.grid, UI_SPRITES.primogem.palette);
+  }
+  PixelSpriteCache.set(spriteKey, canvas);
+  return canvas;
+}
+
+function getSpriteCanvas(spriteKey, item = null) {
+  if (SpriteCache.has(spriteKey)) return SpriteCache.get(spriteKey);
+
+  let canvas = null;
+  if (UI_SPRITES[spriteKey]) {
+    canvas = compilePixelGrid(UI_SPRITES[spriteKey].grid, UI_SPRITES[spriteKey].palette);
+  } else if (spriteKey.startsWith('char_') || spriteKey.startsWith('npc_')) {
+    canvas = buildCharacterCanvas(spriteKey);
+  } else if (spriteKey.startsWith('wpn_')) {
+    const wpnType = item?.weaponType || 'sword';
+    const grid = WEAPON_TEMPLATES[wpnType] || WEAPON_TEMPLATES.sword;
+    const pal = WEAPON_PALETTES[spriteKey] || WEAPON_PALETTES.wpn_3_sword;
+    canvas = compilePixelGrid(grid, pal);
+  }
+
+  if (!canvas) {
+    canvas = compilePixelGrid(UI_SPRITES.primogem.grid, UI_SPRITES.primogem.palette);
+  }
+  SpriteCache.set(spriteKey, canvas);
+  return canvas;
+}
+
+function getSpriteDataUrl(spriteKey, scale = 4, item = null) {
+  const src = getSpriteCanvas(spriteKey, item);
+  if (src._isHd2D) return src.toDataURL();
+  const out = document.createElement('canvas');
+  out.width = src.width * scale;
+  out.height = src.height * scale;
+  const ctx = out.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(src, 0, 0, out.width, out.height);
+  return out.toDataURL();
+}
+
+function drawSpriteToCanvas(targetCanvas, spriteKey, item = null, pixelScale = 4, bobOffset = 0) {
+  const src = getSpriteCanvas(spriteKey, item);
+  const ctx = targetCanvas.getContext('2d');
+  ctx.imageSmoothingEnabled = !!src._isHd2D;
+  const baseSize = src._isHd2D ? 24 : src.width;
+  const dw = src._isHd2D ? Math.min(targetCanvas.width - 8, baseSize * pixelScale) : src.width * pixelScale;
+  const dh = src._isHd2D ? Math.min(targetCanvas.height - 8, baseSize * pixelScale) : src.height * pixelScale;
+  const dx = Math.floor((targetCanvas.width - dw) / 2);
+  const dy = Math.floor((targetCanvas.height - dh) / 2) + bobOffset;
+  ctx.drawImage(src, dx, dy, dw, dh);
+  ctx.imageSmoothingEnabled = false;
+}

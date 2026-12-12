@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Genshin Impact 2D Pixel - Wish Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="src/css/styles.css" />
+</head>
+<body>
+  <div id="app" class="pixel-app">
+    <!-- Top HUD -->
+    <header class="top-bar">
+      <div class="brand-box">
+        <span class="brand-star">✦</span>
+        <div>
+          <div class="brand-title" data-i18n="gameTitle">GENSHIN WISH 2D</div>
+          <div class="brand-sub" data-i18n="gameSub">PIXEL ART SIMULATOR</div>
+        </div>
+      </div>
+
+      <div class="currency-strip">
+        <div class="curr-pill" title="Nguyên Thạch / Primogems">
+          <img id="icon-primo" class="px-icon" alt="Primogem" />
+          <span id="val-primo">16000</span>
+          <button id="btn-quick-primo" class="mini-plus" title="Nhận thêm Nguyên Thạch">+</button>
+        </div>
+        <div class="curr-pill" title="Mối Duyên Vương Vấn / Intertwined Fate">
+          <img id="icon-intertwined" class="px-icon" alt="Intertwined Fate" />
+          <span id="val-intertwined">20</span>
+        </div>
+        <div class="curr-pill" title="Mối Duyên Tương Ngộ / Acquaint Fate">
+          <img id="icon-acquaint" class="px-icon" alt="Acquaint Fate" />
+          <span id="val-acquaint">10</span>
+        </div>
+        <div class="curr-pill hide-sm" title="Tinh Huy Vô Chủ / Starglitter">
+          <img id="icon-starglitter" class="px-icon" alt="Starglitter" />
+          <span id="val-starglitter">0</span>
+        </div>
+        <div class="curr-pill hide-sm" title="Tinh Trần Vô Chủ / Stardust">
+          <img id="icon-stardust" class="px-icon" alt="Stardust" />
+          <span id="val-stardust">0</span>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <button id="btn-mode-toggle" class="px-btn px-btn-sm px-btn-gold" title="Chuyển sang Mondstadt 2D">
+          <img id="icon-map-mode" class="px-icon-sm" alt="" />
+          <span id="mode-toggle-label" data-i18n="enterTown">Mondstadt</span>
+        </button>
+        <button id="btn-sandbox" class="px-btn px-btn-sm" title="Chế độ Roll Miễn Phí Vô Hạn">
+          <span id="sandbox-label">∞ FREE: OFF</span>
+        </button>
+        <button id="btn-mute" class="px-btn px-btn-sm" title="Âm thanh 8-bit">🔊</button>
+        <button id="btn-lang" class="px-btn px-btn-sm" title="Ngôn ngữ">VI</button>
+      </div>
+    </header>
+
+    <!-- WISH VIEW -->
+    <div id="wish-view" class="view-section">
+      <!-- Banner Selector Tabs -->
+      <nav id="banner-tabs" class="banner-tabs" aria-label="Banners"></nav>
+
+      <!-- Main Banner Stage -->
+      <main class="stage-wrap">
+        <section class="banner-frame">
+          <canvas id="banner-canvas" class="banner-canvas"></canvas>
+
+          <!-- Pixel Overlay Info on Banner -->
+          <div class="banner-overlay-left">
+            <div id="banner-type-badge" class="type-badge">CẦU NGUYỆN NHÂN VẬT</div>
+            <h1 id="banner-title" class="banner-title">Xích Điệp U Minh</h1>
+            <div id="banner-rateup-box" class="rateup-box"></div>
+          </div>
+
+          <!-- Epitomized Path Widget (Weapon Banner only) -->
+          <button id="btn-epitomized" class="epitomized-box hidden">
+            <div class="ep-title" data-i18n="epitomized">ĐỊNH CHUẨN THẦN ĐÚC</div>
+            <div id="ep-target-name" class="ep-name">Staff of Homa</div>
+            <div id="ep-points" class="ep-points">Điểm Định Mệnh: 0 / 1</div>
+          </button>
+
+          <!-- Live Pity & Rate HUD -->
+          <div class="pity-hud">
+            <div class="pity-stat">
+              <span class="pity-lbl" data-i18n="pity5">Pity 5★</span>
+              <span id="hud-pity5" class="pity-val gold">0 / 90</span>
+            </div>
+            <div class="pity-stat">
+              <span class="pity-lbl" data-i18n="rate5">Tỉ lệ 5★</span>
+              <span id="hud-rate5" class="pity-val">0.60%</span>
+            </div>
+            <div class="pity-stat">
+              <span class="pity-lbl" data-i18n="pity4">Pity 4★</span>
+              <span id="hud-pity4" class="pity-val purple">0 / 10</span>
+            </div>
+            <div class="pity-stat">
+              <span class="pity-lbl" data-i18n="status5050">Trạng thái</span>
+              <span id="hud-guarantee" class="pity-val">50/50</span>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom Action Bar -->
+      <footer class="bottom-bar">
+        <div class="menu-actions">
+          <button id="btn-shop" class="px-btn">
+            <img id="btn-icon-shop" class="px-icon-sm" alt="" />
+            <span data-i18n="shop">Cửa Hàng</span>
+          </button>
+          <button id="btn-details" class="px-btn">
+            <span data-i18n="details">Chi Tiết & Tỉ Lệ</span>
+          </button>
+          <button id="btn-history" class="px-btn">
+            <span data-i18n="history">Lịch Sử</span>
+          </button>
+          <button id="btn-inventory" class="px-btn">
+            <img id="btn-icon-bag" class="px-icon-sm" alt="" />
+            <span data-i18n="inventory">Balo</span>
+          </button>
+          <button id="btn-farm" class="px-btn px-btn-accent">
+            <img id="btn-icon-chest" class="px-icon-sm" alt="" />
+            <span data-i18n="earnPrimo">Kiếm Nguyên Thạch</span>
+          </button>
+        </div>
+
+        <div class="wish-actions">
+          <button id="btn-wish-1" class="wish-btn">
+            <div class="wish-btn-top" data-i18n="wish1">Cầu Nguyện x1</div>
+            <div class="wish-btn-cost">
+              <img id="wish1-fate-icon" class="px-icon-sm" alt="" />
+              <span id="wish1-cost-text">× 1</span>
+            </div>
+          </button>
+          <button id="btn-wish-10" class="wish-btn wish-btn-10">
+            <div class="wish-btn-top" data-i18n="wish10">Cầu Nguyện x10</div>
+            <div class="wish-btn-cost">
+              <img id="wish10-fate-icon" class="px-icon-sm" alt="" />
+              <span id="wish10-cost-text">× 10</span>
+            </div>
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <!-- MONDSTADT 2D WORLD VIEW -->
+    <div id="world-view" class="view-section hidden">
+      <div class="world-topbar">
+        <div>
+          <span id="world-map-badge" class="type-badge" data-i18n="townTitle">THÀNH MONDSTADT (2D MAP)</span>
+          <span id="world-controls-hint" class="world-hint" data-i18n="townHint">WASD: Đi • Space/J: Đánh thường • E: Kỹ năng E • Q: Nộ Q • F: Tương tác • 1-4: Đổi nhân vật</span>
+        </div>
+        <div id="world-notice" class="world-notice"></div>
+      </div>
+
+      <div class="world-stage">
+        <canvas id="world-canvas" class="world-canvas"></canvas>
+
+        <!-- TOP-LEFT: Circular Minimap + Quick Map Icons + Quest Tracker -->
+        <div class="hud-top-left">
+          <div class="minimap-row">
+            <div class="minimap-wrap">
+              <canvas id="world-minimap" width="92" height="92" class="world-minimap"></canvas>
+              <button id="btn-hud-paimon" class="minimap-paimon-btn" title="Cầu Nguyện / Menu">✦</button>
+            </div>
+            <div class="minimap-side-btns">
+              <button id="btn-hud-teleport" class="hud-round-btn" title="Dịch chuyển nhanh: Quảng Trường ↔ Khu Phiêu Lưu">🧭</button>
+              <button id="btn-hud-char-quick" class="hud-round-btn" title="Thông Tin Nhân Vật (C)">👤</button>
+            </div>
+          </div>
+          <div id="hud-quest-box" class="hud-quest-box">
+            <span class="quest-mark">!</span>
+            <span id="hud-quest-text">Thành Mondstadt: Tượng Thần • Katheryne • Khu Nam</span>
+          </div>
+        </div>
+
+        <!-- TOP-RIGHT: Gacha, Quests/Map, Bag, Character Icons + Ping -->
+        <div class="hud-top-right">
+          <div class="hud-icon-bar">
+            <button id="btn-hud-wish" class="hud-round-btn hud-btn-wish" title="Cầu Nguyện (Gacha)">✦</button>
+            <button id="btn-hud-guide" class="hud-round-btn" title="Mục tiêu / Nhiệm vụ">📖</button>
+            <button id="btn-hud-bag" class="hud-round-btn" title="Balo (B)">🎒</button>
+            <button id="btn-hud-char" class="hud-round-btn" title="Nhân Vật (C)">⚔</button>
+          </div>
+          <div class="hud-ping">● 18 ms</div>
+        </div>
+
+        <!-- RIGHT SIDEBAR: 4-Slot Party Team with HP Bars -->
+        <div id="hud-party-slots" class="hud-party-slots"></div>
+
+        <!-- Boss HP & Physical Shield Bar HUD -->
+        <div id="boss-hud" class="boss-hud hidden">
+          <div id="boss-name" class="boss-name">✦ THỦ VỆ DI TÍCH (BOSS) ✦</div>
+          <div class="boss-track">
+            <div id="boss-hp-fill" class="boss-fill"></div>
+            <span id="boss-hp-text" class="boss-hp-text">1,500,000 / 1,500,000</span>
+          </div>
+          <div id="boss-shield-track" class="boss-track boss-shield-track hidden">
+            <div id="boss-shield-fill" class="boss-shield-fill"></div>
+            <span id="boss-shield-text" class="boss-hp-text">Giáp Vật Lý: 300,000 / 300,000</span>
+          </div>
+        </div>
+
+        <!-- BOTTOM-CENTER: Character Lv, HP Bar, Stamina & Weapon Pill -->
+        <div class="hud-bottom-center">
+          <div class="hud-bottom-meta">
+            <span class="hud-lv">Lv.90</span>
+            <span id="hud-char-name" class="gold" style="font-weight:700">Hu Tao</span>
+            <div id="hud-weapon-pill" class="weapon-pill-mini">
+              <img id="hud-weapon-icon" class="px-icon-sm" alt="" />
+              <span id="hud-weapon-name">Trượng Hộ Ma</span>
+            </div>
+            <div class="stamina-mini-wrap">
+              <span style="color:#ffd452;font-size:11px">⚡</span>
+              <div class="stamina-track"><div id="hud-stamina-fill" class="stamina-fill"></div></div>
+              <span id="hud-stamina-text" class="stamina-text">240/240</span>
+            </div>
+          </div>
+          <div class="hp-bar-center-wrap">
+            <div class="hp-track-center"><div id="hud-hp-fill" class="hp-fill"></div></div>
+            <span id="hud-hp-text" class="hp-text-center">32,000 / 32,000</span>
+          </div>
+        </div>
+
+        <!-- BOTTOM-LEFT & BOTTOM-RIGHT: D-Pad + Genshin E/Q Skill Cluster -->
+        <div class="world-touch-controls">
+          <div class="hud-bottom-left">
+            <div class="dpad">
+              <div></div>
+              <button class="dpad-btn" data-dir="up">▲</button>
+              <div></div>
+              <button class="dpad-btn" data-dir="left">◀</button>
+              <button class="dpad-btn" data-dir="down">▼</button>
+              <button class="dpad-btn" data-dir="right">▶</button>
+            </div>
+            <div class="hud-uid">UID: 840022295</div>
+          </div>
+          <div class="action-pad genshin-skill-cluster">
+            <button id="btn-world-interact" class="px-btn px-btn-sm px-btn-gold interact-pill" disabled>
+              <span id="world-interact-label" data-i18n="interact">F: Tương Tác</span>
+            </button>
+            <div class="skill-sub-col">
+              <button id="btn-world-charged" class="px-btn px-btn-sm skill-btn skill-ca">
+                <span id="skill-ca-label" data-i18n="chargedBtn">⚡ Trọng Kích (K)</span>
+              </button>
+              <button id="btn-world-attack" class="px-btn px-btn-sm skill-btn">
+                <span data-i18n="attackBtn">⚔ Đánh (J)</span>
+              </button>
+            </div>
+            <button id="btn-world-skill-q" class="genshin-circle-btn skill-q">
+              <span id="skill-q-label" class="circle-lbl">Q: Nộ</span>
+              <span class="circle-key">Q</span>
+            </button>
+            <button id="btn-world-skill-e" class="genshin-circle-btn skill-e">
+              <span id="skill-e-label" class="circle-lbl">E: Kỹ Năng</span>
+              <span class="circle-key">E</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rolled Characters Switcher Bar -->
+      <section class="party-panel">
+        <div class="party-header">
+          <span class="gold" style="font-weight:700" data-i18n="rolledRoster">NHÂN VẬT ĐÃ ROLL (Chọn để điều khiển)</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button id="btn-party-setup" class="px-btn px-btn-sm">👥 Thiết Lập Đội (L)</button>
+            <button id="btn-world-balo" class="px-btn px-btn-sm">
+              <img id="btn-world-bag-icon" class="px-icon-sm" alt="" />
+              <span data-i18n="baloBtn">Balo (B)</span>
+            </button>
+            <button id="btn-char-detail" class="px-btn px-btn-sm px-btn-gold" data-i18n="charDetailBtn">★ Thông Tin Nhân Vật (C)</button>
+            <button id="btn-back-to-wish" class="px-btn px-btn-sm" data-i18n="backToWish">✦ Quay Lại Cầu Nguyện</button>
+          </div>
+        </div>
+        <div id="world-party-list" class="party-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Wish Cutscene & Reveal Overlay -->
+  <div id="wish-overlay" class="wish-overlay hidden">
+    <canvas id="wish-anim-canvas" class="wish-anim-canvas"></canvas>
+    <button id="btn-skip-wish" class="px-btn skip-btn" data-i18n="skip">Bỏ qua >></button>
+
+    <!-- Single Item Reveal View -->
+    <div id="reveal-stage" class="reveal-stage hidden">
+      <div id="reveal-glow" class="reveal-glow"></div>
+      <div id="reveal-radiance-banner" class="radiance-banner hidden">✦ CAPTURING RADIANCE ✦</div>
+      <div class="reveal-card">
+        <div id="reveal-badge-row" class="reveal-badge-row"></div>
+        <canvas id="reveal-sprite-canvas" class="reveal-sprite-canvas"></canvas>
+        <div id="reveal-stars" class="reveal-stars"></div>
+        <h2 id="reveal-name" class="reveal-name">Hu Tao</h2>
+        <div id="reveal-sub" class="reveal-sub"></div>
+        <p id="reveal-quote" class="reveal-quote"></p>
+        <div id="reveal-bonus" class="reveal-bonus"></div>
+      </div>
+      <div class="reveal-hint" data-i18n="clickNext">Nhấn vào màn hình hoặc Space để tiếp tục (1/10)</div>
+    </div>
+
+    <!-- 10-Pull Pixel Summary Grid -->
+    <div id="summary-stage" class="summary-stage hidden">
+      <h2 class="summary-title" data-i18n="summaryTitle">KẾT QUẢ CẦU NGUYỆN</h2>
+      <div id="summary-grid" class="summary-grid"></div>
+      <button id="btn-close-summary" class="px-btn px-btn-gold" data-i18n="confirm">Xác Nhận</button>
+    </div>
+  </div>
+
+  <!-- Party Setup (L) Modal -->
+  <div id="party-setup-backdrop" class="party-setup-backdrop hidden">
+    <div class="party-setup-window">
+      <div class="party-setup-header">
+        <div class="party-setup-title">👥 <span id="party-setup-title-text">Thiết Lập Đội</span></div>
+        <div id="party-setup-resonance" class="party-resonance-pill">✦ Đội Hình 4 Nhân Vật</div>
+        <button id="btn-close-party-setup" class="px-btn px-btn-sm">✕</button>
+      </div>
+      <div id="party-stage-grid" class="party-stage-grid"></div>
+      <div class="party-setup-footer">
+        <div class="party-roster-label" id="party-roster-label">Chọn nhân vật thay thế cho Ô đang chọn (Ẩn các nhân vật khác):</div>
+        <div id="party-roster-grid" class="party-roster-grid"></div>
+        <div class="party-setup-actions">
+          <button id="btn-party-quick" class="px-btn px-btn-sm">⚡ Lập Đội Nhanh (4 Nhân Vật)</button>
+          <button id="btn-party-remove" class="px-btn px-btn-sm">Gỡ khỏi ô</button>
+          <button id="btn-party-deploy" class="px-btn px-btn-sm px-btn-gold">✦ Đã Xuất Chiến</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Modal Container -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 id="modal-title" class="modal-title">Modal</h3>
+        <button id="modal-close" class="px-btn px-btn-sm">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="src/js/data.js"></script>
+  <script src="src/js/sprites.js"></script>
+  <script src="src/js/audio.js"></script>
+  <script src="src/js/gacha.js"></script>
+  <script src="src/js/wishAnim.js"></script>
+  <script src="src/js/worldMap.js"></script>
+  <script src="src/js/app.js"></script>
+</body>
+</html>
