@@ -1523,48 +1523,48 @@ const CUSTOM_CHAR_SPRITES = {
   },
   char_hutao: {
     palette: {
-      O: '#1c172b', // Eastward outline
-      M: '#2e1e26', // hat dark brown
-      B: '#4a2c2a', // hat brim highlight
-      R: '#e03e36', // crimson plum blossom & trim
-      G: '#ffd452', // gold trim & star eye glint
-      H: '#54322b', // chestnut brown hair
-      L: '#7a4b40', // hair highlight
-      D: '#361f1b', // hair shadow
-      S: '#ffe4d6', // skin
+      O: '#181014', // deep dark outline
+      M: '#2e1d22', // hat dark brown
+      B: '#472c32', // hat highlight
+      R: '#e03a32', // crimson plum blossom & red trim
+      U: '#3a4d82', // blue ribbon under flower
+      G: '#edd493', // central talisman & gold embroidery
+      H: '#593832', // chestnut brown hair
+      L: '#7d4c42', // warm reddish-brown hair tip
+      D: '#38211d', // deep hair shadow
+      S: '#ffe8dc', // pale skin
       P: '#f29e9a', // blush
-      E: '#ff4242', // crimson eye
-      C: '#2b181f', // dark funeral coat
-      T: '#9e2622', // coat inner red
-      W: '#f7f5f0', // white socks & talisman
+      E: '#d92626', // deep crimson iris
+      W: '#ffffff', // eye shine & white socks
+      C: '#24171c', // funeral coat
     },
     rows: [
-      '.......OOOOOOOO.......',
-      '.....OOMMMMMMMMO......',
-      '....OMMBBBBBBBMMO.....',
-      '...OOBBMMMMMMRRGO.....',
-      '..OOMMMMMMMMMRRRWO....',
-      '..OOOHHHHHHHHWWOOO....',
-      '...OHLHHHHLLHHHHO.....',
-      '..OHHHOSSSOSSOHHHO....',
-      '..OHHOSESSESEOHHDO....',
-      '..ODHOSGPSSPGOHHDO....',
-      '..OHHO.OSSSSO.OHHO....',
-      '.OHHO..ORGGRO..OHHO...',
-      '.OHDO.OCCTGCCO.ODHO...',
-      '.OHDO.OCCTTCCO.ODHO...',
-      '.ODHOOSCCCCCCSOODHO...',
-      '.ODHO.OCCCCCCOOODHO...',
-      '..OO..OCTTTTCO..OO....',
-      '......OCWCCWCO........',
-      '......OCC..CCO........',
-      '......OSS..SSO........',
-      '......OWW..WWO........',
-      '......OWW..WWO........',
-      '......OCC..CCO........',
-      '......OOO..OOO........',
-      '......................',
-      '......................'
+      '..........OO............',
+      '.......OOOGGOOO.........',
+      '.....OOMMOGGOOMMO.......',
+      '....OMMBBOGGOORRRMO.....',
+      '...OMMMMMOGGOURRGROO....',
+      '...OMMMMMMMMMUUUBMMO....',
+      '..OOOHHHHHHHHUUUHOOO....',
+      '..OHHHHOHHHHHHHOHHHO....',
+      '..OHHHOSSSSSSSSOHHHO....',
+      '.OHHHOSERWSSWERWOHHDO...',
+      '.OHDHOSERESSEREEOHHDO...',
+      '.OHDHOSSPSSPSSPSOOHDO...',
+      '.OHDO..OSSSSSSO..ODHO...',
+      '.OHDO.OCRRRRRRCO.ODHO...',
+      '.ODHOOCGGGGGGGGCOODHO...',
+      '.ODHOSCCGCGGCGCSSODHO...',
+      '..OLOOSCCCCCCCCSOOLO....',
+      '..OO..OCCGGGGCCO..OO....',
+      '......OCWWCCWWCO........',
+      '.......OSS..SSO.........',
+      '.......ORR..RRO.........',
+      '.......OWW..WWO.........',
+      '.......OCC..CCO.........',
+      '.......OOO..OOO.........',
+      '........................',
+      '........................'
     ]
   },
   char_raiden: {
@@ -2406,7 +2406,7 @@ const CHAR_DIR_CACHE = {};
 const CHAR_STYLE_META = {
   char_gojo:   { hair: '#f4f6ff', hairSh: '#b2b8d4', coat: '#262b4f', blindfold: '#1a1b24', hatTop: 0.34, faceTop: 0.34, faceBot: 0.54 },
   char_furina: { hair: '#f2f6ff', hairSh: '#d6dff2', coat: '#1c2659', hatTop: 0.30, faceTop: 0.42, faceBot: 0.58 },
-  char_hutao:  { hair: '#54322b', hairSh: '#361f1b', coat: '#2b181f', hatTop: 0.25, faceTop: 0.28, faceBot: 0.45 },
+  char_hutao:  { hair: '#593832', hairSh: '#38211d', coat: '#24171c', hatTop: 0.25, faceTop: 0.32, faceBot: 0.50 },
   char_raiden: { hair: '#3c2463', hairSh: '#271645', coat: '#7249a8', hatTop: 0.14, faceTop: 0.28, faceBot: 0.48 },
   char_nahida: { hair: '#f7fcf2', hairSh: '#dcead4', coat: '#237538', hatTop: 0.16, faceTop: 0.25, faceBot: 0.44 },
   char_aether: { hair: '#f5dc96', hairSh: '#d4b36a', coat: '#f4f7ff', hatTop: 0.18, faceTop: 0.28, faceBot: 0.46 },
