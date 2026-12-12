@@ -248,6 +248,12 @@ class StarterWorldMap {
       nahidaAimX: 0,
       nahidaAimY: 0,
       nahidaAimTargets: new Set(),
+      gojoEStage: 0,           // 0 = Red, 1 = Blue, 2 = Hollow Purple
+      gojoEWindowTimer: 0,     // Combo window before stage resets
+      gojoInfinityCharges: 3,  // Passive Infinity blocks 3 hits
+      gojoInfinityCd: 0,       // 13s (780 frames) recharge when all 3 used
+      infiniteVoidTimer: 0,    // 5s (300 frames) Domain Expansion
+      infiniteVoidDomain: null,// Fixed { x, y, r } circle in world space
       mouseWorldX: null,
       mouseWorldY: null,
       hutaoDashHideTimer: 0,   // Hide Hu Tao sprite during Charged Attack butterfly dash
@@ -1082,7 +1088,11 @@ class StarterWorldMap {
   castSkillE() {
     const ch = this.getActiveChar();
     const lang = this.engine.state.lang;
-    this.player.eCooldown = 0; // 0s cooldown
+    if (this.player.eCooldown > 0) {
+      this.addFloatingText(this.player.x, this.player.y - 24, `E: ${(this.player.eCooldown / 60).toFixed(1)}s`, '#9aa6c4');
+      return;
+    }
+    this.player.eCooldown = 0; // 0s cooldown for other chars
 
     if (ch.id === 'hutao') {
       // Hu Tao: Guide to Afterlife (consumes 30% current HP, Pyro infusion for 9s)
@@ -1219,32 +1229,71 @@ class StarterWorldMap {
       pixelAudio.playTone(587.33, 0.12, 'sine', 0.06, 0);
       pixelAudio.playTone(880, 0.18, 'triangle', 0.06, 0.06);
     } else if (ch.id === 'gojo') {
-      // Gojo Satoru E: Infinity Shield (8s) + Hollow Purple projectile piercing all enemies!
-      this.player.eTimer = 480;
-      this.player.infinityTimer = 480;
-      this.player.shakeTimer = 10;
+      // Gojo Satoru E: 3-stage combo (Red -> Blue -> Red+Blue Merge into Hollow Purple)
+      // Stage 1->2->3 delay: 0.5s (30f); Full E cooldown after Stage 3: 3s (180f)
       const dir = this.player.facingLeft ? -1 : 1;
       const st = this.engine.getCharacterStats(ch);
       const isCrit = Math.random() * 100 < st.critRate;
-      let dmg = Math.round(48000 + st.em * 35);
-      if (isCrit) dmg = Math.round(dmg * (1 + st.critDmg / 100));
+      const stage = this.player.gojoEStage || 0;
+      const spawnX = this.player.x + dir * 14;
+      const spawnY = this.player.y - 10;
 
-      this.effects.push({
-        type: 'hollow_purple',
-        x: this.player.x + dir * 14,
-        y: this.player.y - 10,
-        vx: dir * 2.5,
-        vy: 0,
-        dmg,
-        isCrit,
-        hitSet: new Set(),
-        life: 75,
-        maxLife: 75
-      });
-      this.effects.push({ type: 'ring', x: this.player.x, y: this.player.y - 8, r: 4, maxR: 46, color: '#b466ff', life: 20, maxLife: 20 });
-      this.spawnElementalBurst(this.player.x + dir * 10, this.player.y - 10, 'electro', 26);
-      this.addFloatingText(this.player.x, this.player.y - 28, lang === 'vi' ? 'HƯ THỨC: TỬ!' : 'HOLLOW PURPLE!', '#d49eff');
-      [392, 587.33, 880].forEach((f, i) => pixelAudio.playTone(f, 0.16, 'sawtooth', 0.06, i * 0.04));
+      if (stage === 0) {
+        // Lần 1: Đạn Đỏ (Thuật Thức Đảo Nghịch: Hách)
+        let dmg = Math.round(26000 + st.em * 24);
+        if (isCrit) dmg = Math.round(dmg * (1 + st.critDmg / 100));
+        this.player.eCooldown = 30; // 0.5s
+        this.player.gojoEStage = 1;
+        this.player.gojoEWindowTimer = 360;
+        this.player.shakeTimer = 5;
+        this.effects.push({
+          type: 'gojo_red',
+          x: spawnX, y: spawnY, vx: dir * 3.4, vy: 0,
+          dmg, isCrit, hitSet: new Set(), life: 55, maxLife: 55
+        });
+        this.effects.push({ type: 'ring', x: spawnX, y: spawnY, r: 3, maxR: 26, color: '#ff3b5c', life: 14, maxLife: 14 });
+        this.spawnElementalBurst(spawnX, spawnY, 'pyro', 12);
+        this.addFloatingText(this.player.x, this.player.y - 26, lang === 'vi' ? 'Hách (Đỏ)!' : 'Cursed Red!', '#ff5c77');
+        pixelAudio.playTone(520, 0.12, 'sawtooth', 0.06, 0);
+      } else if (stage === 1) {
+        // Lần 2: Đạn Xanh (Thuật Thức Thuận Chuyển: Thương)
+        let dmg = Math.round(29000 + st.em * 26);
+        if (isCrit) dmg = Math.round(dmg * (1 + st.critDmg / 100));
+        this.player.eCooldown = 30; // 0.5s
+        this.player.gojoEStage = 2;
+        this.player.gojoEWindowTimer = 360;
+        this.player.shakeTimer = 5;
+        this.effects.push({
+          type: 'gojo_blue',
+          x: spawnX, y: spawnY, vx: dir * 3.1, vy: 0,
+          dmg, isCrit, hitSet: new Set(), life: 60, maxLife: 60
+        });
+        this.effects.push({ type: 'ring', x: spawnX, y: spawnY, r: 3, maxR: 28, color: '#38c8ff', life: 14, maxLife: 14 });
+        this.spawnElementalBurst(spawnX, spawnY, 'hydro', 14);
+        this.addFloatingText(this.player.x, this.player.y - 26, lang === 'vi' ? 'Thương (Xanh)!' : 'Cursed Blue!', '#5cd6ff');
+        pixelAudio.playTone(680, 0.12, 'triangle', 0.06, 0);
+      } else {
+        // Lần 3: Xanh + Đỏ hợp vào nhau -> Hư Thức: Tử (Hollow Purple) với sấm sét nổi bật!
+        let dmg = Math.round(58000 + st.em * 40);
+        if (isCrit) dmg = Math.round(dmg * (1 + st.critDmg / 100));
+        this.player.eCooldown = 180; // 3s
+        this.player.gojoEStage = 0;
+        this.player.gojoEWindowTimer = 0;
+        this.player.shakeTimer = 14;
+        this.effects.push({
+          type: 'gojo_merge',
+          x: spawnX + dir * 4,
+          y: spawnY,
+          dir,
+          dmg,
+          isCrit,
+          life: 16,
+          maxLife: 16
+        });
+        this.effects.push({ type: 'ring', x: spawnX, y: spawnY, r: 4, maxR: 50, color: '#d48cff', life: 22, maxLife: 22 });
+        this.addFloatingText(this.player.x, this.player.y - 30, lang === 'vi' ? 'HƯ THỨC: TỬ!' : 'HOLLOW PURPLE!', '#e1a8ff');
+        [330, 494, 740, 988].forEach((f, i) => pixelAudio.playTone(f, 0.18, 'sawtooth', 0.06, i * 0.04));
+      }
     } else {
       // Other rolled characters: elemental skill + 6s infusion
       this.player.eTimer = 360;
@@ -1271,7 +1320,11 @@ class StarterWorldMap {
   castBurstQ() {
     const ch = this.getActiveChar();
     const lang = this.engine.state.lang;
-    this.player.qCooldown = 0; // 0s cooldown
+    if (this.player.qCooldown > 0) {
+      this.addFloatingText(this.player.x, this.player.y - 26, `Q: ${(this.player.qCooldown / 60).toFixed(1)}s`, '#9aa6c4');
+      return;
+    }
+    this.player.qCooldown = 0; // 0s cooldown for other chars
 
     if (ch.id === 'hutao') {
       // Hu Tao: Spirit Soother (Boo Tao Ghost AoE + Heal per enemy hit!)
@@ -1455,22 +1508,25 @@ class StarterWorldMap {
         pixelAudio.playTone(f, 0.16, 'triangle', 0.06, i * 0.05);
       });
     } else if (ch.id === 'gojo') {
-      // Gojo Satoru Q: Domain Expansion - Infinite Void (5s cosmic darkness, freezes all enemies, massive AoE!)
-      this.player.infiniteVoidTimer = 300;
-      this.player.infinityTimer = Math.max(this.player.infinityTimer || 0, 300);
+      // Gojo Satoru Q: Bành Trướng Lãnh Địa (Fixed 5s outer-space domain, traps & freezes enemies 3s, 15s CD)
+      const domR = 118;
+      this.player.qCooldown = 900; // 15s
+      this.player.infiniteVoidTimer = 300; // 5s fixed duration
+      this.player.infiniteVoidDomain = { x: this.player.x, y: this.player.y - 6, r: domR };
       this.player.shakeTimer = 14;
-      this.effects.push({ type: 'ring', x: this.player.x, y: this.player.y - 8, r: 8, maxR: 150, color: '#8ce8ff', life: 30, maxLife: 30 });
-      this.effects.push({ type: 'ring', x: this.player.x, y: this.player.y - 8, r: 4, maxR: 110, color: '#ffffff', life: 24, maxLife: 24 });
+      this.effects.push({ type: 'ring', x: this.player.x, y: this.player.y - 6, r: 10, maxR: domR, color: '#8ce8ff', life: 28, maxLife: 28 });
+      this.effects.push({ type: 'ring', x: this.player.x, y: this.player.y - 6, r: 4, maxR: domR * 0.72, color: '#ffffff', life: 22, maxLife: 22 });
       this.spawnElementalBurst(this.player.x, this.player.y - 8, 'electro', 36);
-      this.addFloatingText(this.player.x, this.player.y - 32, lang === 'vi' ? 'LÃNH ĐỊA: VÔ LƯỢNG KHÔNG XỨ!' : 'DOMAIN: INFINITE VOID!', '#b8f0ff');
+      this.addFloatingText(this.player.x, this.player.y - 32, lang === 'vi' ? 'BÀNH TRƯỚNG LÃNH ĐỊA!' : 'DOMAIN EXPANSION: INFINITE VOID!', '#b8f0ff');
       [261.63, 392, 523.25, 783.99, 1046.5].forEach((f, i) => {
         pixelAudio.playTone(f, 0.22, 'sine', 0.07, i * 0.05);
       });
       const st = this.engine.getCharacterStats(ch);
       for (const en of this.enemies) {
         if (en.respawnTimer !== 0) continue;
-        if (Math.hypot(en.x - this.player.x, en.y - this.player.y) <= 155) {
-          en.freezeTimer = 240; // Frozen for 4 seconds inside Infinite Void!
+        if (Math.hypot(en.x - this.player.x, en.y - (this.player.y - 6)) <= domR + 12) {
+          en._trappedInVoid = true;
+          en.freezeTimer = Math.max(en.freezeTimer || 0, 180); // Frozen for 3s inside Infinite Void!
           const isCrit = Math.random() * 100 < st.critRate;
           let dmg = Math.round(65000 + st.em * 40);
           if (isCrit) dmg = Math.round(dmg * (1 + st.critDmg / 100));
@@ -1560,7 +1616,8 @@ class StarterWorldMap {
     const inShrine = this.player.nahidaShrineTimer > 0 && this.player.nahidaShrine &&
       Math.hypot(this.player.x - this.player.nahidaShrine.x, this.player.y - this.player.nahidaShrine.y) <= this.player.nahidaShrine.r;
     const shrineBonus = (inShrine && elementType !== 'phys') ? 1.2 : 1.0;
-    let finalDmg = Math.round(amount * (1 + st.constDmgBonus) * eyeBurstBonus * shrineBonus);
+    const gojoDomainBonus = (ch.id === 'gojo' && (this.player.infiniteVoidTimer || 0) > 0) ? 1.50 : 1.0;
+    let finalDmg = Math.round(amount * (1 + st.constDmgBonus) * eyeBurstBonus * shrineBonus * gojoDomainBonus);
     let reactionLabel = null;
 
     if (elementType === 'pyro' && en.elementAura === 'hydro') {
@@ -1745,9 +1802,18 @@ class StarterWorldMap {
   }
 
   damagePlayer(amount) {
-    if ((this.player.infinityTimer || 0) > 0 && this.getActiveChar().id === 'gojo') {
-      this.addFloatingText(this.player.x, this.player.y - 22, '∞ Vô Hạ Hạn!', '#78d8ff');
+    const ch = this.getActiveChar();
+    if (ch.id === 'gojo' && (this.player.gojoInfinityCharges || 0) > 0) {
+      this.player.gojoInfinityCharges--;
+      this.effects.push({ type: 'ring', x: this.player.x, y: this.player.y - 8, r: 6, maxR: 22, color: '#78d8ff', life: 12, maxLife: 12 });
+      this.addFloatingText(this.player.x, this.player.y - 24, `∞ Vô Hạ Hạn! (${this.player.gojoInfinityCharges}/3)`, '#78d8ff');
+      if (this.player.gojoInfinityCharges <= 0) {
+        this.player.gojoInfinityCd = 780; // 13s recharge
+      }
       return;
+    }
+    if (ch.id === 'gojo' && (this.player.infiniteVoidTimer || 0) > 0) {
+      amount = Math.max(1, Math.round(amount * 0.70)); // -30% damage taken inside Infinite Void
     }
     this.player.hp = Math.max(0, this.player.hp - amount);
     this.player.shakeTimer = 6;
@@ -2069,7 +2135,8 @@ class StarterWorldMap {
       dy /= mag;
       const wantsRun = !!(this.keys['ShiftLeft'] || this.keys['ShiftRight']) && this.player.stamina > 2;
       this.player.isRunning = wantsRun;
-      const moveSpd = wantsRun ? this.player.speed * 1.52 : this.player.speed;
+      const gojoSpdMult = (this.getActiveChar().id === 'gojo' && (this.player.infiniteVoidTimer || 0) > 0) ? 1.10 : 1.0;
+      const moveSpd = (wantsRun ? this.player.speed * 1.52 : this.player.speed) * gojoSpdMult;
       if (wantsRun) {
         this.player.stamina = Math.max(0, this.player.stamina - 0.25);
         this.player.staminaRegenDelay = 24;
@@ -2145,8 +2212,26 @@ class StarterWorldMap {
       this.player.nahidaShrineTimer--;
       if (this.player.nahidaShrineTimer === 0) this.player.nahidaShrine = null;
     }
-    if ((this.player.infinityTimer || 0) > 0) this.player.infinityTimer--;
-    if ((this.player.infiniteVoidTimer || 0) > 0) this.player.infiniteVoidTimer--;
+    if ((this.player.gojoEWindowTimer || 0) > 0) {
+      this.player.gojoEWindowTimer--;
+      if (this.player.gojoEWindowTimer === 0) this.player.gojoEStage = 0;
+    }
+    if ((this.player.gojoInfinityCd || 0) > 0) {
+      this.player.gojoInfinityCd--;
+      if (this.player.gojoInfinityCd === 0) {
+        this.player.gojoInfinityCharges = 3;
+        if (this.getActiveChar().id === 'gojo') {
+          this.addFloatingText(this.player.x, this.player.y - 26, '∞ Vô Hạ Hạn Sẵn Sàng (3/3)!', '#8ce8ff');
+        }
+      }
+    }
+    if ((this.player.infiniteVoidTimer || 0) > 0) {
+      this.player.infiniteVoidTimer--;
+      if (this.player.infiniteVoidTimer === 0) {
+        this.player.infiniteVoidDomain = null;
+        for (const en of this.enemies) en._trappedInVoid = false;
+      }
+    }
     if ((this.player.hitTimer || 0) > 0) this.player.hitTimer--;
     if ((this.player.skillAnimTimer || 0) > 0) this.player.skillAnimTimer--;
     if (this.player.nahidaHoldE) {
@@ -2385,6 +2470,19 @@ class StarterWorldMap {
           }
         }
       }
+      // Keep enemies trapped inside Gojo's Infinite Void Domain (cannot escape!)
+      if (this.player.infiniteVoidTimer > 0 && this.player.infiniteVoidDomain) {
+        const dom = this.player.infiniteVoidDomain;
+        const dVoid = Math.hypot(en.x - dom.x, en.y - dom.y);
+        if (en._trappedInVoid || dVoid <= dom.r) {
+          en._trappedInVoid = true;
+          if (dVoid > dom.r - 6) {
+            const ang = Math.atan2(en.y - dom.y, en.x - dom.x);
+            en.x = dom.x + Math.cos(ang) * (dom.r - 6);
+            en.y = dom.y + Math.sin(ang) * (dom.r - 6);
+          }
+        }
+      }
     }
 
     // Slashes
@@ -2438,18 +2536,71 @@ class StarterWorldMap {
             }
           }
         }
+      } else if (ef.type === 'gojo_red' || ef.type === 'gojo_blue') {
+        ef.x += ef.vx;
+        ef.y += ef.vy;
+        const isRed = ef.type === 'gojo_red';
+        if (this.tick % 2 === 0) {
+          this.spawnElementalBurst(ef.x, ef.y, isRed ? 'pyro' : 'hydro', 3);
+        }
+        for (const en of this.enemies) {
+          if (en.respawnTimer !== 0) continue;
+          const dist = Math.hypot(en.x - ef.x, (en.y - 6) - ef.y);
+          if (!isRed && dist <= 46 && !en.isBoss) {
+            // Blue pulls nearby enemies inward
+            en.x += ((ef.x - en.x) / Math.max(1, dist)) * 1.4;
+            en.y += ((ef.y - (en.y - 6)) / Math.max(1, dist)) * 1.4;
+          }
+          if (!ef.hitSet.has(en) && dist <= 22) {
+            ef.hitSet.add(en);
+            this.damageEnemy(en, ef.dmg, isRed ? 'pyro' : 'hydro', ef.isCrit, false);
+            this.effects.push({ type: 'ring', x: en.x, y: en.y - 6, r: 3, maxR: 24, color: isRed ? '#ff4a6e' : '#40ccff', life: 12, maxLife: 12 });
+          }
+        }
+      } else if (ef.type === 'gojo_merge') {
+        // Red & Blue converge and fuse, then launch Hollow Purple with lightning!
+        if (this.tick % 2 === 0) {
+          this.spawnElementalBurst(ef.x, ef.y, 'electro', 4);
+        }
+        if (ef.life <= 1) {
+          this.player.shakeTimer = 14;
+          this.effects.push({
+            type: 'hollow_purple',
+            x: ef.x,
+            y: ef.y,
+            vx: ef.dir * 2.8,
+            vy: 0,
+            dmg: ef.dmg,
+            isCrit: ef.isCrit,
+            hitSet: new Set(),
+            life: 78,
+            maxLife: 78
+          });
+          this.effects.push({ type: 'ring', x: ef.x, y: ef.y, r: 6, maxR: 54, color: '#d48cff', life: 22, maxLife: 22 });
+          this.spawnElementalBurst(ef.x, ef.y, 'electro', 30);
+          pixelAudio.playTone(196, 0.24, 'sawtooth', 0.08, 0);
+        }
       } else if (ef.type === 'hollow_purple') {
         ef.x += ef.vx;
         ef.y += ef.vy;
         if (this.tick % 2 === 0) {
-          this.spawnElementalBurst(ef.x, ef.y, 'electro', 4);
+          this.spawnElementalBurst(ef.x, ef.y, 'electro', 6);
+          this.particles.push({
+            x: ef.x + (Math.random() * 24 - 12),
+            y: ef.y + (Math.random() * 24 - 12),
+            vx: (Math.random() - 0.5) * 1.4,
+            vy: (Math.random() - 0.5) * 1.4,
+            color: Math.random() < 0.5 ? '#ff55bb' : '#58d8ff',
+            size: 2,
+            life: 14
+          });
         }
         for (const en of this.enemies) {
           if (en.respawnTimer !== 0) continue;
-          if (!ef.hitSet.has(en) && Math.hypot(en.x - ef.x, (en.y - 6) - ef.y) <= 28) {
+          if (!ef.hitSet.has(en) && Math.hypot(en.x - ef.x, (en.y - 6) - ef.y) <= 30) {
             ef.hitSet.add(en);
             this.damageEnemy(en, ef.dmg, 'electro', ef.isCrit, false);
-            this.effects.push({ type: 'ring', x: en.x, y: en.y - 6, r: 4, maxR: 28, color: '#d49eff', life: 12, maxLife: 12 });
+            this.effects.push({ type: 'ring', x: en.x, y: en.y - 6, r: 4, maxR: 32, color: '#d49eff', life: 14, maxLife: 14 });
           }
         }
       } else if (ef.type === 'anemo_tornado') {
@@ -2983,21 +3134,54 @@ class StarterWorldMap {
       ctx.restore();
     }
 
-    // Infinite Void Domain Expansion cosmic overlay
-    if ((this.player.infiniteVoidTimer || 0) > 0) {
+    // Infinite Void Domain Expansion: Fixed outer-space circle trapping enemies!
+    if ((this.player.infiniteVoidTimer || 0) > 0 && this.player.infiniteVoidDomain) {
+      const dom = this.player.infiniteVoidDomain;
+      const voidR = dom.r;
       ctx.save();
-      ctx.fillStyle = 'rgba(6, 10, 28, 0.56)';
+      ctx.fillStyle = 'rgba(4, 6, 20, 0.52)';
       ctx.fillRect(camX, camY, this.vw, this.vh);
-      const voidR = 148;
+
+      // Deep space cosmos inside the fixed domain circle
+      const spGrad = ctx.createRadialGradient(dom.x, dom.y, 10, dom.x, dom.y, voidR);
+      spGrad.addColorStop(0, 'rgba(22, 12, 58, 0.88)');
+      spGrad.addColorStop(0.55, 'rgba(7, 10, 32, 0.86)');
+      spGrad.addColorStop(0.92, 'rgba(30, 18, 72, 0.78)');
+      spGrad.addColorStop(1, 'rgba(130, 232, 255, 0.35)');
+      ctx.fillStyle = spGrad;
+      ctx.beginPath();
+      ctx.arc(dom.x, dom.y, voidR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Twinkling outer-space stars & nebula motes inside the domain
+      for (let s = 0; s < 34; s++) {
+        const ang = s * 2.39996 + (s % 2 === 0 ? 0.004 : -0.003) * this.tick;
+        const rad = ((s * 37) % (voidR - 14)) + 8;
+        const sx = dom.x + Math.cos(ang) * rad;
+        const sy = dom.y + Math.sin(ang) * rad;
+        const tw = 0.35 + 0.65 * Math.abs(Math.sin(this.tick * 0.08 + s));
+        ctx.fillStyle = s % 5 === 0 ? `rgba(190, 130, 255, ${tw})` : s % 3 === 0 ? `rgba(130, 235, 255, ${tw})` : `rgba(255, 255, 255, ${tw})`;
+        const sz = s % 4 === 0 ? 2 : 1.2;
+        ctx.fillRect(sx, sy, sz, sz);
+      }
+
+      // Event horizon glowing rings
       ctx.strokeStyle = '#9eeeff';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(this.player.x, this.player.y - 6, voidR, 0, Math.PI * 2);
+      ctx.arc(dom.x, dom.y, voidR, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.strokeStyle = 'rgba(180, 110, 255, 0.7)';
-      ctx.lineWidth = 1.5;
+
+      ctx.strokeStyle = 'rgba(180, 110, 255, 0.78)';
+      ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.arc(this.player.x, this.player.y - 6, voidR - 8, this.tick * 0.04, this.tick * 0.04 + Math.PI * 1.4);
+      ctx.arc(dom.x, dom.y, voidR - 7, this.tick * 0.04, this.tick * 0.04 + Math.PI * 1.45);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(dom.x, dom.y, voidR - 13, -this.tick * 0.03, -this.tick * 0.03 + Math.PI * 1.1);
       ctx.stroke();
       ctx.restore();
     }
@@ -3444,21 +3628,109 @@ class StarterWorldMap {
         ctx.lineWidth = 1.5;
         ctx.stroke();
         ctx.restore();
-      } else if (ef.type === 'hollow_purple') {
+      } else if (ef.type === 'gojo_red') {
         ctx.save();
-        ctx.shadowColor = '#c47dff';
-        ctx.shadowBlur = 16;
-        ctx.fillStyle = 'rgba(162, 68, 255, 0.45)';
+        ctx.shadowColor = '#ff3858';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = 'rgba(255, 56, 88, 0.45)';
         ctx.beginPath();
-        ctx.arc(ef.x, ef.y, 16 + Math.sin(this.tick * 0.5) * 2, 0, Math.PI * 2);
+        ctx.arc(ef.x, ef.y, 11 + Math.sin(this.tick * 0.4) * 1.5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#c86bff';
+        ctx.fillStyle = '#ff4a6e';
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffe6eb';
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (ef.type === 'gojo_blue') {
+        ctx.save();
+        ctx.shadowColor = '#38c8ff';
+        ctx.shadowBlur = 14;
+        ctx.strokeStyle = 'rgba(80, 215, 255, 0.7)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, 13, this.tick * 0.25, this.tick * 0.25 + Math.PI * 1.5);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(40, 185, 255, 0.48)';
         ctx.beginPath();
         ctx.arc(ef.x, ef.y, 10, 0, Math.PI * 2);
         ctx.fill();
+        ctx.fillStyle = '#4ad4ff';
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e8fbff';
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (ef.type === 'gojo_merge') {
+        const pct = Math.max(0, ef.life / ef.maxLife);
+        const sep = pct * 14;
+        const rot = (1 - pct) * Math.PI * 2.2;
+        const rx = ef.x + Math.cos(rot) * sep;
+        const ry = ef.y + Math.sin(rot) * sep * 0.65;
+        const bx = ef.x - Math.cos(rot) * sep;
+        const by = ef.y - Math.sin(rot) * sep * 0.65;
+        ctx.save();
+        ctx.shadowColor = '#d48cff';
+        ctx.shadowBlur = 14;
+        // Converging Red & Blue orbs
+        ctx.fillStyle = '#ff4066';
+        ctx.beginPath();
+        ctx.arc(rx, ry, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#38c8ff';
+        ctx.beginPath();
+        ctx.arc(bx, by, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        // Central fusion flash
+        ctx.fillStyle = `rgba(220, 160, 255, ${1 - pct * 0.6})`;
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, (1 - pct) * 10 + 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (ef.type === 'hollow_purple') {
+        ctx.save();
+        ctx.shadowColor = '#c47dff';
+        ctx.shadowBlur = 20;
+        // Outer purple energy halo + pulsing ring
+        ctx.fillStyle = 'rgba(162, 68, 255, 0.48)';
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, 18 + Math.sin(this.tick * 0.5) * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(130, 224, 255, 0.8)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, 20, this.tick * 0.3, this.tick * 0.3 + Math.PI * 1.3);
+        ctx.stroke();
+        // Crackling lightning arcs around Hollow Purple
+        for (let b = 0; b < 4; b++) {
+          const ang = this.tick * 0.45 + b * (Math.PI / 2);
+          const x1 = ef.x + Math.cos(ang) * 8;
+          const y1 = ef.y + Math.sin(ang) * 8;
+          const xm = ef.x + Math.cos(ang + 0.3) * 16;
+          const ym = ef.y + Math.sin(ang + 0.3) * 16;
+          const x2 = ef.x + Math.cos(ang - 0.15) * 24;
+          const y2 = ef.y + Math.sin(ang - 0.15) * 24;
+          ctx.strokeStyle = b % 2 === 0 ? '#f3dcff' : '#80e5ff';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(xm, ym);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#c86bff';
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, 11, 0, Math.PI * 2);
+        ctx.fill();
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(ef.x, ef.y, 5, 0, Math.PI * 2);
+        ctx.arc(ef.x, ef.y, 5.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       } else if (ef.type === 'anemo_tornado') {
@@ -3953,14 +4225,15 @@ class StarterWorldMap {
       return;
     }
 
-    // Gojo Satoru fights bare-handed with Cursed Energy; draw Infinity aura when active
+    // Gojo Satoru fights bare-handed with Cursed Energy; draw thin circular Infinity passive barrier
     if (actor.charItem.id === 'gojo') {
-      if ((this.player.infinityTimer || 0) > 0) {
+      const charges = actor.kind === 'player' ? (this.player.gojoInfinityCharges ?? 3) : 3;
+      if (charges > 0) {
         ctx.save();
-        ctx.strokeStyle = 'rgba(120, 216, 255, 0.75)';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(128, 224, 255, 0.82)';
+        ctx.lineWidth = 1.15;
         ctx.beginPath();
-        ctx.arc(actor.x, dy + dh * 0.55, 13 + Math.sin(this.tick * 0.2) * 1.2, 0, Math.PI * 2);
+        ctx.arc(actor.x, dy + dh * 0.52, 13.5 + Math.sin(this.tick * 0.16) * 0.7, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }

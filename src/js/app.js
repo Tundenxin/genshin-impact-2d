@@ -844,17 +844,30 @@ class App {
     } else if (ch.id === 'aether' || ch.id === 'lumine') {
       eLbl.textContent = lang === 'vi' ? 'E: Kiếm Gió 🌪' : 'E: Vortex 🌪';
     } else if (ch.id === 'gojo') {
-      eLbl.textContent = lang === 'vi' ? 'E: Hư Thức Tử 🟣' : 'E: Purple 🟣';
+      if (p.eCooldown > 0) {
+        eLbl.textContent = `E: ${(p.eCooldown / 60).toFixed(1)}s`;
+      } else {
+        const stg = p.gojoEStage || 0;
+        eLbl.textContent = stg === 0
+          ? (lang === 'vi' ? 'E: Hách 🔴' : 'E: Red 🔴')
+          : stg === 1
+            ? (lang === 'vi' ? 'E: Thương 🔵' : 'E: Blue 🔵')
+            : (lang === 'vi' ? 'E: Hư Thức Tử 🟣' : 'E: Purple 🟣');
+      }
     } else {
       eLbl.textContent = lang === 'vi' ? 'E: Kỹ Năng' : 'E: Skill';
     }
-    eBtn.disabled = false;
+    eBtn.disabled = (p.eCooldown || 0) > 0;
 
     const qBtn = document.getElementById('btn-world-skill-q');
     const qLbl = document.getElementById('skill-q-label');
-    const qActive = p.fanfareTimer > 0 || (ch.id === 'raiden' && p.musouTimer > 0) || p.nahidaShrineTimer > 0;
+    const qActive = p.fanfareTimer > 0 || (ch.id === 'raiden' && p.musouTimer > 0) || p.nahidaShrineTimer > 0 || (ch.id === 'gojo' && (p.infiniteVoidTimer || 0) > 0);
     qBtn.classList.toggle('active-infusion', qActive);
-    if (p.nahidaShrineTimer > 0 && ch.id === 'nahida') {
+    if (ch.id === 'gojo' && (p.infiniteVoidTimer || 0) > 0) {
+      qLbl.textContent = `Q: Vô Lượng ${(p.infiniteVoidTimer / 60).toFixed(1)}s ∞`;
+    } else if (p.qCooldown > 0) {
+      qLbl.textContent = `Q: ${(p.qCooldown / 60).toFixed(1)}s`;
+    } else if (p.nahidaShrineTimer > 0 && ch.id === 'nahida') {
       qLbl.textContent = `Q: ${lang === 'vi' ? 'Đền Maya' : 'Shrine'} ${(p.nahidaShrineTimer / 60).toFixed(1)}s 🌿`;
     } else if (p.fanfareTimer > 0 && (ch.id === 'furina' || !(ch.id === 'raiden' && p.musouTimer > 0))) {
       qLbl.textContent = `Q: Hoan Ca ${(p.fanfareTimer / 60).toFixed(1)}s (${p.fanfareStacks || 0}★)`;
@@ -876,7 +889,7 @@ class App {
     } else {
       qLbl.textContent = lang === 'vi' ? 'Q: Nộ' : 'Q: Burst';
     }
-    qBtn.disabled = false;
+    qBtn.disabled = (p.qCooldown || 0) > 0;
 
     const boss = this.worldMap.getActiveBoss();
     const bossHud = document.getElementById('boss-hud');
