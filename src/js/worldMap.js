@@ -4086,6 +4086,76 @@ class StarterWorldMap {
 
   drawWorldLandmarks(ctx) {
     if (this.currentMapId === 'mondstadt') {
+      // Cozy 3D Round Fountain in Central Plaza (cols 17..18, rows 12..13 -> center 18*16, 13*16)
+      const fnX = 18 * 16;
+      const fnY = 13 * 16;
+      ctx.save();
+      ctx.fillStyle = 'rgba(20, 28, 36, 0.25)';
+      ctx.beginPath();
+      ctx.ellipse(fnX, fnY + 13, 19, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Stone outer rim
+      ctx.fillStyle = '#6c758a';
+      ctx.beginPath();
+      ctx.ellipse(fnX, fnY + 2, 17, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#d4c9b4';
+      ctx.beginPath();
+      ctx.ellipse(fnX, fnY, 16, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Sparkling turquoise fountain water
+      ctx.fillStyle = '#2d96e8';
+      ctx.beginPath();
+      ctx.ellipse(fnX, fnY, 13, 9.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#a8f2ff';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(fnX, fnY, 8 + Math.sin(this.tick * 0.12) * 1.5, 5.5 + Math.sin(this.tick * 0.12) * 1, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      // Central tiered spire & water spray
+      ctx.fillStyle = '#9aa3b8';
+      ctx.fillRect(fnX - 3, fnY - 8, 6, 9);
+      ctx.fillStyle = '#ede3d1';
+      ctx.fillRect(fnX - 5, fnY - 5, 10, 3);
+      ctx.fillStyle = '#d8f7ff';
+      const spray = Math.floor(Math.sin(this.tick * 0.25) * 1.5);
+      ctx.fillRect(fnX - 1, fnY - 12 + spray, 2, 5);
+      ctx.fillRect(fnX - 3, fnY - 10 + spray, 1, 2);
+      ctx.fillRect(fnX + 2, fnY - 10 + spray, 1, 2);
+      ctx.restore();
+
+      // Cozy RPG Props around Mondstadt Plaza (Benches, Noticeboard, Barrels & Crates)
+      // 1) Wooden Noticeboard near Katheryne
+      const nbX = 23 * 16, nbY = 14.5 * 16;
+      ctx.fillStyle = '#5c381e';
+      ctx.fillRect(nbX - 8, nbY - 8, 2, 10);
+      ctx.fillRect(nbX + 6, nbY - 8, 2, 10);
+      ctx.fillStyle = '#8c5832';
+      ctx.fillRect(nbX - 9, nbY - 12, 18, 9);
+      ctx.fillStyle = '#f5ebd6';
+      ctx.fillRect(nbX - 7, nbY - 10, 5, 5);
+      ctx.fillRect(nbX + 1, nbY - 10, 6, 5);
+      // 2) Wooden Crates & Barrels near Knights HQ
+      const crX = 11.5 * 16, crY = 15.8 * 16;
+      ctx.fillStyle = '#6b4222';
+      ctx.fillRect(crX - 6, crY - 4, 7, 7);
+      ctx.fillStyle = '#b57b45';
+      ctx.fillRect(crX - 5, crY - 3, 5, 5);
+      ctx.fillStyle = '#855029';
+      ctx.fillRect(crX + 2, crY - 3, 6, 7);
+      ctx.fillStyle = '#404759';
+      ctx.fillRect(crX + 2, crY - 1, 6, 1);
+      ctx.fillRect(crX + 2, crY + 2, 6, 1);
+      // 3) Cozy Wooden Benches overlooking Cider Lake
+      for (const bx of [13.5 * 16, 22.5 * 16]) {
+        const by = 17.5 * 16;
+        ctx.fillStyle = '#5c381e';
+        ctx.fillRect(bx - 7, by - 3, 14, 5);
+        ctx.fillStyle = '#c4864d';
+        ctx.fillRect(bx - 6, by - 4, 12, 3);
+      }
+
       // 1. Favonius Cathedral Gothic Rose Window & Twin Bell Spires (cols 13..22, rows 1..4)
       const catX = 18 * 16;
       const catY = 2.5 * 16;
@@ -4527,30 +4597,70 @@ class StarterWorldMap {
     }
 
     if (ch === 'T') {
-      // Cozy 4-tone Shaded Trees (Lush Round, Pine, & occasional Cherry Blossom!)
-      ctx.fillStyle = 'rgba(18, 28, 22, 0.28)';
+      // Cozy 2.5D Round-Canopy Trees with 4-tone Pixel Shading (Lush Green, Apple & Cherry Blossom)
+      ctx.fillStyle = 'rgba(18, 28, 22, 0.30)';
       ctx.beginPath();
-      ctx.ellipse(px + 8, py + 14, 6.5, 2.6, 0, 0, Math.PI * 2);
+      ctx.ellipse(px + 8, py + 14, 7.5, 3, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#6e4326';
+      // Trunk with bark highlight
+      ctx.fillStyle = '#4a2b16';
       ctx.fillRect(px + 6, py + 9, 4, 6);
-      ctx.fillStyle = '#945d37';
-      ctx.fillRect(px + 7, py + 9, 1, 5);
+      ctx.fillStyle = '#8c5832';
+      ctx.fillRect(px + 7, py + 9, 2, 5);
 
-      const isSakura = hash >= 84;
-      const cDark = isSakura ? '#b84b76' : '#1f542a';
-      const cMid  = isSakura ? '#f279a6' : '#34853e';
-      const cHi   = isSakura ? '#ffb8d2' : '#5eb856';
-      const cTop  = isSakura ? '#ffe3ee' : '#8de077';
+      const isSakura = hash >= 82;
+      const hasApples = !isSakura && hash >= 62;
+      const cOut  = isSakura ? '#692241' : '#14381b';
+      const cDark = isSakura ? '#c44b7a' : '#21592c';
+      const cMid  = isSakura ? '#f57da8' : '#388f42';
+      const cHi   = isSakura ? '#ffbad4' : '#65c45c';
+      const cTop  = isSakura ? '#ffe6f0' : '#96eb81';
 
+      // Dark organic silhouette outline
+      ctx.fillStyle = cOut;
+      ctx.beginPath();
+      ctx.arc(px + 8, py + 5, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(px + 4.5, py + 7.5, 5, 0, Math.PI * 2);
+      ctx.arc(px + 11.5, py + 7.5, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Deep shadow base
       ctx.fillStyle = cDark;
-      ctx.fillRect(px + 2, py + 3, 12, 9);
+      ctx.beginPath();
+      ctx.arc(px + 8, py + 5.5, 6.5, 0, Math.PI * 2);
+      ctx.arc(px + 4.8, py + 7.5, 4.2, 0, Math.PI * 2);
+      ctx.arc(px + 11.2, py + 7.5, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Mid-tone foliage clusters
       ctx.fillStyle = cMid;
-      ctx.fillRect(px + 2, py + 2, 11, 8);
+      ctx.beginPath();
+      ctx.arc(px + 7.6, py + 4.5, 5.6, 0, Math.PI * 2);
+      ctx.arc(px + 4.8, py + 6.8, 3.6, 0, Math.PI * 2);
+      ctx.arc(px + 11, py + 6.8, 3.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sunlit top-left clusters
       ctx.fillStyle = cHi;
-      ctx.fillRect(px + 3, py + 1, 8, 6);
+      ctx.beginPath();
+      ctx.arc(px + 6.5, py + 3.2, 4.0, 0, Math.PI * 2);
+      ctx.arc(px + 4.5, py + 5.5, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.fillStyle = cTop;
-      ctx.fillRect(px + 4, py + 2, 4, 3);
+      ctx.fillRect(px + 5, py + 1, 3, 2);
+      ctx.fillRect(px + 3, py + 3, 2, 2);
+
+      if (hasApples) {
+        ctx.fillStyle = '#ff4d4d';
+        ctx.fillRect(px + 4, py + 6, 2, 2);
+        ctx.fillRect(px + 10, py + 4, 2, 2);
+        ctx.fillRect(px + 8, py + 8, 2, 2);
+        ctx.fillStyle = '#fff0f0';
+        ctx.fillRect(px + 4, py + 6, 1, 1);
+      }
       return;
     }
 
