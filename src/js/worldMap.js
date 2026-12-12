@@ -1372,6 +1372,8 @@ class StarterWorldMap {
       const st = this.engine.getCharacterStats(ch);
       const isCrit = Math.random() * 100 < st.critRate;
       const stage = this.player.gojoEStage || 0;
+      const hasSixEyes = this.engine.getEquippedWeapon(ch)?.id === 'six_eyes';
+      const sc = hasSixEyes ? 1.0 : 0.62;
       const spawnX = this.player.x + dir * 14;
       const spawnY = this.player.y - 10;
 
@@ -1386,10 +1388,10 @@ class StarterWorldMap {
         this.effects.push({
           type: 'gojo_red',
           x: spawnX, y: spawnY, vx: dir * 3.4, vy: 0,
-          dmg, isCrit, hitSet: new Set(), life: 55, maxLife: 55
+          scale: sc, dmg, isCrit, hitSet: new Set(), life: 55, maxLife: 55
         });
-        this.effects.push({ type: 'ring', x: spawnX, y: spawnY, r: 3, maxR: 26, color: '#ff3b5c', life: 14, maxLife: 14 });
-        this.spawnElementalBurst(spawnX, spawnY, 'pyro', 12);
+        this.effects.push({ type: 'ring', x: spawnX, y: spawnY, r: 3, maxR: Math.round(26 * sc), color: '#ff3b5c', life: 14, maxLife: 14 });
+        this.spawnElementalBurst(spawnX, spawnY, 'pyro', hasSixEyes ? 12 : 7);
         this.addFloatingText(this.player.x, this.player.y - 26, lang === 'vi' ? 'Hách (Đỏ)!' : 'Cursed Red!', '#ff5c77');
         pixelAudio.playTone(520, 0.12, 'sawtooth', 0.06, 0);
       } else if (stage === 1) {
@@ -1403,10 +1405,10 @@ class StarterWorldMap {
         this.effects.push({
           type: 'gojo_blue',
           x: spawnX, y: spawnY, vx: dir * 3.1, vy: 0,
-          dmg, isCrit, hitSet: new Set(), life: 60, maxLife: 60
+          scale: sc, dmg, isCrit, hitSet: new Set(), life: 60, maxLife: 60
         });
-        this.effects.push({ type: 'ring', x: spawnX, y: spawnY, r: 3, maxR: 28, color: '#38c8ff', life: 14, maxLife: 14 });
-        this.spawnElementalBurst(spawnX, spawnY, 'hydro', 14);
+        this.effects.push({ type: 'ring', x: spawnX, y: spawnY, r: 3, maxR: Math.round(28 * sc), color: '#38c8ff', life: 14, maxLife: 14 });
+        this.spawnElementalBurst(spawnX, spawnY, 'hydro', hasSixEyes ? 14 : 8);
         this.addFloatingText(this.player.x, this.player.y - 26, lang === 'vi' ? 'Thương (Xanh)!' : 'Cursed Blue!', '#5cd6ff');
         pixelAudio.playTone(680, 0.12, 'triangle', 0.06, 0);
       } else {
@@ -1416,18 +1418,19 @@ class StarterWorldMap {
         this.player.eCooldown = 0;
         this.player.gojoEStage = 0;
         this.player.gojoEWindowTimer = 0;
-        this.player.shakeTimer = 14;
+        this.player.shakeTimer = hasSixEyes ? 14 : 8;
         this.effects.push({
           type: 'gojo_merge',
           x: spawnX + dir * 4,
           y: spawnY,
           dir,
+          scale: sc,
           dmg,
           isCrit,
           life: 16,
           maxLife: 16
         });
-        this.effects.push({ type: 'ring', x: spawnX, y: spawnY, r: 4, maxR: 50, color: '#d48cff', life: 22, maxLife: 22 });
+        this.effects.push({ type: 'ring', x: spawnX, y: spawnY, r: 4, maxR: Math.round(50 * sc), color: '#d48cff', life: 22, maxLife: 22 });
         this.addFloatingText(this.player.x, this.player.y - 30, lang === 'vi' ? 'HƯ THỨC: TỬ!' : 'HOLLOW PURPLE!', '#e1a8ff');
         [330, 494, 740, 988].forEach((f, i) => pixelAudio.playTone(f, 0.18, 'sawtooth', 0.06, i * 0.04));
       }
@@ -1641,7 +1644,12 @@ class StarterWorldMap {
         pixelAudio.playTone(f, 0.16, 'triangle', 0.06, i * 0.05);
       });
     } else if (ch.id === 'gojo') {
-      // Gojo Satoru Q: Bành Trướng Lãnh Địa (Fixed 5s outer-space domain, traps & freezes enemies 3s, halves E CDs)
+      // Gojo Satoru Q: Requires Six Eyes equipped ("phải mở mắt mới có thể dùng bành chướng lãnh địa")
+      if (this.engine.getEquippedWeapon(ch)?.id !== 'six_eyes') {
+        this.addFloatingText(this.player.x, this.player.y - 28, lang === 'vi' ? 'Cần mở Lục Nhãn để dùng Lãnh Địa!' : 'Equip Six Eyes to open Domain!', '#78d8ff');
+        return;
+      }
+      // Bành Trướng Lãnh Địa (Fixed 5s outer-space domain, traps & freezes enemies 3s, halves E CDs)
       const domR = 118;
       this.player.qCooldown = 0;
       if (this.player.eCooldown > 0) this.player.eCooldown = Math.floor(this.player.eCooldown * 0.5);
@@ -1942,8 +1950,7 @@ class StarterWorldMap {
 
   damagePlayer(amount) {
     const ch = this.getActiveChar();
-    const hasSixEyes = ch.id === 'gojo' && this.engine.getEquippedWeapon(ch)?.id === 'six_eyes';
-    if (hasSixEyes && (this.player.gojoInfinityCharges || 0) > 0) {
+    if (ch.id === 'gojo' && (this.player.gojoInfinityCharges || 0) > 0) {
       this.player.gojoInfinityCharges--;
       this.effects.push({ type: 'ring', x: this.player.x, y: this.player.y - 8, r: 6, maxR: 22, color: '#78d8ff', life: 12, maxLife: 12 });
       this.addFloatingText(this.player.x, this.player.y - 24, `∞ Vô Hạ Hạn! (${this.player.gojoInfinityCharges}/3)`, '#78d8ff');
@@ -2705,68 +2712,72 @@ class StarterWorldMap {
       } else if (ef.type === 'gojo_red' || ef.type === 'gojo_blue') {
         ef.x += ef.vx;
         ef.y += ef.vy;
+        const sc = ef.scale ?? 1.0;
         const isRed = ef.type === 'gojo_red';
         if (this.tick % 2 === 0) {
-          this.spawnElementalBurst(ef.x, ef.y, isRed ? 'pyro' : 'hydro', 3);
+          this.spawnElementalBurst(ef.x, ef.y, isRed ? 'pyro' : 'hydro', sc < 1 ? 2 : 3);
         }
         for (const en of this.enemies) {
           if (en.respawnTimer !== 0) continue;
           const dist = Math.hypot(en.x - ef.x, (en.y - 6) - ef.y);
-          if (!isRed && dist <= 46 && !en.isBoss) {
+          if (!isRed && dist <= 46 * sc && !en.isBoss) {
             // Blue pulls nearby enemies inward
             en.x += ((ef.x - en.x) / Math.max(1, dist)) * 1.4;
             en.y += ((ef.y - (en.y - 6)) / Math.max(1, dist)) * 1.4;
           }
-          if (!ef.hitSet.has(en) && dist <= 22) {
+          if (!ef.hitSet.has(en) && dist <= 22 * sc) {
             ef.hitSet.add(en);
             this.damageEnemy(en, ef.dmg, isRed ? 'pyro' : 'hydro', ef.isCrit, false);
-            this.effects.push({ type: 'ring', x: en.x, y: en.y - 6, r: 3, maxR: 24, color: isRed ? '#ff4a6e' : '#40ccff', life: 12, maxLife: 12 });
+            this.effects.push({ type: 'ring', x: en.x, y: en.y - 6, r: 3, maxR: Math.round(24 * sc), color: isRed ? '#ff4a6e' : '#40ccff', life: 12, maxLife: 12 });
           }
         }
       } else if (ef.type === 'gojo_merge') {
         // Red & Blue converge and fuse, then launch Hollow Purple with lightning!
+        const sc = ef.scale ?? 1.0;
         if (this.tick % 2 === 0) {
-          this.spawnElementalBurst(ef.x, ef.y, 'electro', 4);
+          this.spawnElementalBurst(ef.x, ef.y, 'electro', sc < 1 ? 2 : 4);
         }
         if (ef.life <= 1) {
-          this.player.shakeTimer = 14;
+          this.player.shakeTimer = sc < 1 ? 8 : 14;
           this.effects.push({
             type: 'hollow_purple',
             x: ef.x,
             y: ef.y,
             vx: ef.dir * 2.8,
             vy: 0,
+            scale: sc,
             dmg: ef.dmg,
             isCrit: ef.isCrit,
             hitSet: new Set(),
             life: 78,
             maxLife: 78
           });
-          this.effects.push({ type: 'ring', x: ef.x, y: ef.y, r: 6, maxR: 54, color: '#d48cff', life: 22, maxLife: 22 });
-          this.spawnElementalBurst(ef.x, ef.y, 'electro', 30);
+          this.effects.push({ type: 'ring', x: ef.x, y: ef.y, r: 6, maxR: Math.round(54 * sc), color: '#d48cff', life: 22, maxLife: 22 });
+          this.spawnElementalBurst(ef.x, ef.y, 'electro', sc < 1 ? 16 : 30);
           pixelAudio.playTone(196, 0.24, 'sawtooth', 0.08, 0);
         }
       } else if (ef.type === 'hollow_purple') {
         ef.x += ef.vx;
         ef.y += ef.vy;
+        const sc = ef.scale ?? 1.0;
         if (this.tick % 2 === 0) {
-          this.spawnElementalBurst(ef.x, ef.y, 'electro', 6);
+          this.spawnElementalBurst(ef.x, ef.y, 'electro', sc < 1 ? 3 : 6);
           this.particles.push({
-            x: ef.x + (Math.random() * 24 - 12),
-            y: ef.y + (Math.random() * 24 - 12),
+            x: ef.x + (Math.random() * 24 - 12) * sc,
+            y: ef.y + (Math.random() * 24 - 12) * sc,
             vx: (Math.random() - 0.5) * 1.4,
             vy: (Math.random() - 0.5) * 1.4,
             color: Math.random() < 0.5 ? '#ff55bb' : '#58d8ff',
-            size: 2,
+            size: sc < 1 ? 1.4 : 2,
             life: 14
           });
         }
         for (const en of this.enemies) {
           if (en.respawnTimer !== 0) continue;
-          if (!ef.hitSet.has(en) && Math.hypot(en.x - ef.x, (en.y - 6) - ef.y) <= 30) {
+          if (!ef.hitSet.has(en) && Math.hypot(en.x - ef.x, (en.y - 6) - ef.y) <= 30 * sc) {
             ef.hitSet.add(en);
             this.damageEnemy(en, ef.dmg, 'electro', ef.isCrit, false);
-            this.effects.push({ type: 'ring', x: en.x, y: en.y - 6, r: 4, maxR: 32, color: '#d49eff', life: 14, maxLife: 14 });
+            this.effects.push({ type: 'ring', x: en.x, y: en.y - 6, r: 4, maxR: Math.round(32 * sc), color: '#d49eff', life: 14, maxLife: 14 });
           }
         }
       } else if (ef.type === 'anemo_tornado') {
@@ -3836,47 +3847,50 @@ class StarterWorldMap {
         ctx.stroke();
         ctx.restore();
       } else if (ef.type === 'gojo_red') {
+        const sc = ef.scale ?? 1.0;
         ctx.save();
         ctx.shadowColor = '#ff3858';
-        ctx.shadowBlur = 14;
+        ctx.shadowBlur = 14 * sc;
         ctx.fillStyle = 'rgba(255, 56, 88, 0.45)';
         ctx.beginPath();
-        ctx.arc(ef.x, ef.y, 11 + Math.sin(this.tick * 0.4) * 1.5, 0, Math.PI * 2);
+        ctx.arc(ef.x, ef.y, (11 + Math.sin(this.tick * 0.4) * 1.5) * sc, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#ff4a6e';
         ctx.beginPath();
-        ctx.arc(ef.x, ef.y, 6.5, 0, Math.PI * 2);
+        ctx.arc(ef.x, ef.y, 6.5 * sc, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#ffe6eb';
         ctx.beginPath();
-        ctx.arc(ef.x, ef.y, 3, 0, Math.PI * 2);
+        ctx.arc(ef.x, ef.y, 3 * sc, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       } else if (ef.type === 'gojo_blue') {
+        const sc = ef.scale ?? 1.0;
         ctx.save();
         ctx.shadowColor = '#38c8ff';
-        ctx.shadowBlur = 14;
+        ctx.shadowBlur = 14 * sc;
         ctx.strokeStyle = 'rgba(80, 215, 255, 0.7)';
         ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.arc(ef.x, ef.y, 13, this.tick * 0.25, this.tick * 0.25 + Math.PI * 1.5);
+        ctx.arc(ef.x, ef.y, 13 * sc, this.tick * 0.25, this.tick * 0.25 + Math.PI * 1.5);
         ctx.stroke();
         ctx.fillStyle = 'rgba(40, 185, 255, 0.48)';
         ctx.beginPath();
-        ctx.arc(ef.x, ef.y, 10, 0, Math.PI * 2);
+        ctx.arc(ef.x, ef.y, 10 * sc, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#4ad4ff';
         ctx.beginPath();
-        ctx.arc(ef.x, ef.y, 6, 0, Math.PI * 2);
+        ctx.arc(ef.x, ef.y, 6 * sc, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#e8fbff';
         ctx.beginPath();
-        ctx.arc(ef.x, ef.y, 2.8, 0, Math.PI * 2);
+        ctx.arc(ef.x, ef.y, 2.8 * sc, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       } else if (ef.type === 'gojo_merge') {
+        const sc = ef.scale ?? 1.0;
         const pct = Math.max(0, ef.life / ef.maxLife);
-        const sep = pct * 14;
+        const sep = pct * 14 * sc;
         const rot = (1 - pct) * Math.PI * 2.2;
         const rx = ef.x + Math.cos(rot) * sep;
         const ry = ef.y + Math.sin(rot) * sep * 0.65;
@@ -3884,47 +3898,48 @@ class StarterWorldMap {
         const by = ef.y - Math.sin(rot) * sep * 0.65;
         ctx.save();
         ctx.shadowColor = '#d48cff';
-        ctx.shadowBlur = 14;
+        ctx.shadowBlur = 14 * sc;
         // Converging Red & Blue orbs
         ctx.fillStyle = '#ff4066';
         ctx.beginPath();
-        ctx.arc(rx, ry, 6.5, 0, Math.PI * 2);
+        ctx.arc(rx, ry, 6.5 * sc, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#38c8ff';
         ctx.beginPath();
-        ctx.arc(bx, by, 6.5, 0, Math.PI * 2);
+        ctx.arc(bx, by, 6.5 * sc, 0, Math.PI * 2);
         ctx.fill();
         // Central fusion flash
         ctx.fillStyle = `rgba(220, 160, 255, ${1 - pct * 0.6})`;
         ctx.beginPath();
-        ctx.arc(ef.x, ef.y, (1 - pct) * 10 + 3, 0, Math.PI * 2);
+        ctx.arc(ef.x, ef.y, ((1 - pct) * 10 + 3) * sc, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       } else if (ef.type === 'hollow_purple') {
+        const sc = ef.scale ?? 1.0;
         ctx.save();
         ctx.shadowColor = '#c47dff';
-        ctx.shadowBlur = 20;
+        ctx.shadowBlur = 20 * sc;
         // Outer purple energy halo + pulsing ring
         ctx.fillStyle = 'rgba(162, 68, 255, 0.48)';
         ctx.beginPath();
-        ctx.arc(ef.x, ef.y, 18 + Math.sin(this.tick * 0.5) * 2.5, 0, Math.PI * 2);
+        ctx.arc(ef.x, ef.y, (18 + Math.sin(this.tick * 0.5) * 2.5) * sc, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = 'rgba(130, 224, 255, 0.8)';
         ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.arc(ef.x, ef.y, 20, this.tick * 0.3, this.tick * 0.3 + Math.PI * 1.3);
+        ctx.arc(ef.x, ef.y, 20 * sc, this.tick * 0.3, this.tick * 0.3 + Math.PI * 1.3);
         ctx.stroke();
         // Crackling lightning arcs around Hollow Purple
         for (let b = 0; b < 4; b++) {
           const ang = this.tick * 0.45 + b * (Math.PI / 2);
-          const x1 = ef.x + Math.cos(ang) * 8;
-          const y1 = ef.y + Math.sin(ang) * 8;
-          const xm = ef.x + Math.cos(ang + 0.3) * 16;
-          const ym = ef.y + Math.sin(ang + 0.3) * 16;
-          const x2 = ef.x + Math.cos(ang - 0.15) * 24;
-          const y2 = ef.y + Math.sin(ang - 0.15) * 24;
+          const x1 = ef.x + Math.cos(ang) * 8 * sc;
+          const y1 = ef.y + Math.sin(ang) * 8 * sc;
+          const xm = ef.x + Math.cos(ang + 0.3) * 16 * sc;
+          const ym = ef.y + Math.sin(ang + 0.3) * 16 * sc;
+          const x2 = ef.x + Math.cos(ang - 0.15) * 24 * sc;
+          const y2 = ef.y + Math.sin(ang - 0.15) * 24 * sc;
           ctx.strokeStyle = b % 2 === 0 ? '#f3dcff' : '#80e5ff';
-          ctx.lineWidth = 1.4;
+          ctx.lineWidth = 1.4 * Math.max(0.7, sc);
           ctx.beginPath();
           ctx.moveTo(x1, y1);
           ctx.lineTo(xm, ym);
@@ -3933,11 +3948,11 @@ class StarterWorldMap {
         }
         ctx.fillStyle = '#c86bff';
         ctx.beginPath();
-        ctx.arc(ef.x, ef.y, 11, 0, Math.PI * 2);
+        ctx.arc(ef.x, ef.y, 11 * sc, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(ef.x, ef.y, 5.5, 0, Math.PI * 2);
+        ctx.arc(ef.x, ef.y, 5.5 * sc, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       } else if (ef.type === 'anemo_tornado') {
@@ -4432,11 +4447,10 @@ class StarterWorldMap {
       return;
     }
 
-    // Gojo Satoru fights bare-handed with Cursed Energy; draw 2-hand/1-hand punches + thin circular Infinity passive barrier (requires Six Eyes)
+    // Gojo Satoru fights bare-handed with Cursed Energy; draw 2-hand/1-hand punches + thin circular Infinity passive barrier
     if (actor.charItem.id === 'gojo') {
-      const hasSixEyes = actor.kind === 'player' && this.engine.getEquippedWeapon(actor.charItem)?.id === 'six_eyes';
-      const charges = actor.kind === 'player' ? (this.player.gojoInfinityCharges ?? 3) : 0;
-      if (hasSixEyes && charges > 0) {
+      const charges = actor.kind === 'player' ? (this.player.gojoInfinityCharges ?? 3) : 3;
+      if (charges > 0) {
         ctx.save();
         ctx.strokeStyle = 'rgba(128, 224, 255, 0.82)';
         ctx.lineWidth = 1.15;

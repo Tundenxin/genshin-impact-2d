@@ -885,11 +885,14 @@ class App {
     } else if (ch.id === 'aether' || ch.id === 'lumine') {
       qLbl.textContent = lang === 'vi' ? 'Q: Gió Lốc 🌪' : 'Q: Gust Surge 🌪';
     } else if (ch.id === 'gojo') {
-      qLbl.textContent = lang === 'vi' ? 'Q: Vô Lượng ∞' : 'Q: Infinite Void ∞';
+      const hasSixEyes = this.engine.getEquippedWeapon(ch)?.id === 'six_eyes';
+      qLbl.textContent = hasSixEyes
+        ? (lang === 'vi' ? 'Q: Vô Lượng ∞' : 'Q: Infinite Void ∞')
+        : (lang === 'vi' ? 'Q: Cần Lục Nhãn 🔒' : 'Q: Need Six Eyes 🔒');
     } else {
       qLbl.textContent = lang === 'vi' ? 'Q: Nộ' : 'Q: Burst';
     }
-    qBtn.disabled = (p.qCooldown || 0) > 0;
+    qBtn.disabled = (p.qCooldown || 0) > 0 || (ch.id === 'gojo' && this.engine.getEquippedWeapon(ch)?.id !== 'six_eyes');
 
     const boss = this.worldMap.getActiveBoss();
     const bossHud = document.getElementById('boss-hud');
