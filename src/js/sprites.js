@@ -1594,20 +1594,20 @@ const CUSTOM_CHAR_SPRITES = {
       '...OHHHHHHHHHDDDDHHO....',
       '..OHHHHOHHHHHHHHHHHO....',
       '..OHHHOSSSSSSSSOOHHO....',
-      '..OHHOSESSSSSESOHHDO....',
-      '..ODHOSESSSSSESOHHDO....',
-      '..ODHOOPSSSSSSPOHHDO....',
-      '...OHO..OSSSSO..HDO.....',
-      '...OH..OWWKKWWO.HDO.....',
-      '...O..OMWKKKKWMO.O......',
-      '.....OMKKKKKKKKMO.......',
-      '.....OMORRRRRROMO.......',
-      '....OMMORRGRRROMMO......',
-      '....OSOOOKKKKOOOSO......',
-      '.....O..OKKKKO..OO......',
-      '........OKSSKO..........',
-      '........OBSSBO..........',
-      '.......OBBOOBBO.........',
+      '..OHHOSOOSSSSOOSOHHDO...',
+      '..ODHOSWESSSEWSSOHHDO...',
+      '..ODHOSEESSSEEESOHHDO...',
+      '...OHOOSPSSSSPSPOHDO....',
+      '...OH..OSSSSSSO.OHDO....',
+      '...O..OWWKKWWO..OHDO....',
+      '.....OMWKKKKWMO.OHHO....',
+      '.....OMORRRRRROMOHHO....',
+      '....OMMORRGRRROMOHDO....',
+      '....OSOOOKKKKOOOSOGHO...',
+      '.....O..OKKKKO..OOHHO...',
+      '........OKSSKO....OGHO..',
+      '........OBSSBO....OHDO..',
+      '.......OBBOOBBO....OO...',
       '.......OBBOOBBO.........',
       '.......OBBOOBBO.........',
       '.......OBBOOBBO.........',
@@ -2484,6 +2484,21 @@ function buildDirectionalCharFrame(spriteKey, dir, state, frameIdx) {
     }
     ctx.fillStyle = shadeHex(meta.coat, -22);
     ctx.fillRect(Math.floor(w * 0.48), Math.floor(h * 0.56) + bob, Math.max(1, Math.floor(w * 0.04)), Math.floor(h * 0.18));
+    if (spriteKey === 'char_raiden') {
+      // Iconic thick back braid cascading diagonally down with gold hair tie
+      const bx0 = Math.floor(w * 0.44);
+      const by0 = Math.floor(h * 0.44) + bob;
+      for (let seg = 0; seg < 6; seg++) {
+        const sx = bx0 + Math.floor(seg * (w * 0.032));
+        const sy = by0 + Math.floor(seg * (h * 0.065));
+        ctx.fillStyle = '#191229';
+        ctx.fillRect(sx - 1, sy - 1, 6, 6);
+        ctx.fillStyle = seg % 2 === 0 ? '#3c2463' : '#593b8a';
+        ctx.fillRect(sx, sy, 4, 4);
+      }
+      ctx.fillStyle = '#f2cc72';
+      ctx.fillRect(bx0 + Math.floor(w * 0.16), by0 + Math.floor(h * 0.34), 4, 2);
+    }
     return out;
   }
 
