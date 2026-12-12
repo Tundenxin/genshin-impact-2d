@@ -357,7 +357,7 @@ class App {
   }
 
   isCharacterCompleted(id) {
-    return id === 'aether' || id === 'lumine' || id === 'hutao' || id === 'raiden' || id === 'furina' || id === 'nahida';
+    return id === 'aether' || id === 'lumine' || id === 'hutao' || id === 'raiden' || id === 'furina' || id === 'nahida' || id === 'gojo';
   }
 
   openTravelerSelectModal() {
@@ -843,6 +843,8 @@ class App {
       eLbl.textContent = lang === 'vi' ? 'E: Lắng Nghe 🌿' : 'E: Schemes 🌿';
     } else if (ch.id === 'aether' || ch.id === 'lumine') {
       eLbl.textContent = lang === 'vi' ? 'E: Kiếm Gió 🌪' : 'E: Vortex 🌪';
+    } else if (ch.id === 'gojo') {
+      eLbl.textContent = lang === 'vi' ? 'E: Hư Thức Tử 🟣' : 'E: Purple 🟣';
     } else {
       eLbl.textContent = lang === 'vi' ? 'E: Kỹ Năng' : 'E: Skill';
     }
@@ -869,6 +871,8 @@ class App {
       qLbl.textContent = lang === 'vi' ? 'Q: Ảo Ảnh 🌿' : 'Q: Illusory 🌿';
     } else if (ch.id === 'aether' || ch.id === 'lumine') {
       qLbl.textContent = lang === 'vi' ? 'Q: Gió Lốc 🌪' : 'Q: Gust Surge 🌪';
+    } else if (ch.id === 'gojo') {
+      qLbl.textContent = lang === 'vi' ? 'Q: Vô Lượng ∞' : 'Q: Infinite Void ∞';
     } else {
       qLbl.textContent = lang === 'vi' ? 'Q: Nộ' : 'Q: Burst';
     }
@@ -2537,6 +2541,11 @@ class App {
         { k: 'Đánh Thường / Trọng Kích (K)', n: 'Akara (Pháp Khí Thảo)', d: 'Bắn phím ánh sáng Thảo (10,000 ST Thảo cơ bản + Bạo Kích). Trọng kích nổ vòng ấn Thảo diện rộng.' },
         { k: 'Kỹ Năng Nguyên Tố (E)', n: 'Lắng Nghe Thế Gian', d: 'Quét khung ngắm Akasha gắn Hạt Giống Skandha (25s) và liên kết tối đa 8 kẻ địch. Khi đánh vào địch có ấn, kích hoạt Diệt Nghiệp Tam Nghiệp gây ST Thảo theo Tinh Thông lên toàn bộ địch liên kết.' },
         { k: 'Kỹ Năng Nộ (Q)', n: 'Ảo Ảnh Tâm Can (Đền Thờ Maya)', d: 'Mở mái vòm Đền Thờ Maya (15s, +5s nếu có Thủy) tăng +20% ST Nguyên Tố trong vùng; có Hỏa tăng +35% ST Diệt Nghiệp Tam Nghiệp; có Lôi giảm hồi chiêu Tam Nghiệp còn 1.5s.' }
+      ] : ch.id === 'gojo' ? [
+        { k: 'Đánh Thường (Space/J)', n: 'Thuật Thức Thuận: Thương (Blue)', d: 'Bắn tia chú lực xanh lam tầm xa (13,500+ ST cơ bản + Bạo Kích).' },
+        { k: 'Trọng Kích (K)', n: 'Thuật Thức Nghịch: Hách (Red)', d: 'Kích nổ quả cầu đỏ rực đẩy lùi mọi kẻ địch thường xung quanh và gây sát thương diện rộng.' },
+        { k: 'Kỹ Năng Nguyên Tố (E)', n: 'Vô Hạ Hạn & Hư Thức: Tử', d: 'Bật khiên Vô Hạ Hạn miễn nhiễm sát thương trong 8s và phóng quả cầu tím Hư Thức: Tử xuyên qua toàn bộ kẻ địch.' },
+        { k: 'Kỹ Năng Nộ (Q)', n: 'Bành Trướng Lãnh Địa: Vô Lượng Không Xứ', d: 'Mở Lãnh Địa vũ trụ đóng băng hoàn toàn mọi kẻ địch trong 4s và gây sát thương cực đại.' }
       ] : (ch.id === 'aether' || ch.id === 'lumine') ? [
         { k: 'Đánh Thường (Space/J)', n: 'Dị Bang Thiết Kiếm', d: 'Kiếm thuật lưu lạc nhanh nhẹn (10,000 ST cơ bản + Bạo Kích). Trọng kích tung nhát chém đôi.' },
         { k: 'Kỹ Năng Nguyên Tố (E)', n: 'Kiếm Gió (Palm Vortex)', d: 'Tạo xoáy Phong hút nhẹ kẻ địch trước mặt và kích nổ ST Phong diện rộng theo Tinh Thông, đồng thời truyền ấn Phong 6s.' },

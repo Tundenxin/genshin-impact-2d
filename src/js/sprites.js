@@ -1423,6 +1423,48 @@ const CUSTOM_CHAR_SPRITES = {
       '.....OTTO..OTTO.....',
       '.....OOOO..OOOO.....'
     ]
+  },
+  char_gojo: {
+    palette: {
+      O: '#151624', // outline
+      W: '#ffffff', // bright white spiky hair
+      H: '#edf3ff', // silver-white hair
+      D: '#bfd0eb', // hair shade
+      S: '#ffe4d6', // skin
+      P: '#e6b8a2', // smile / neck shade
+      G: '#182b5c', // round dark-blue sunglasses
+      L: '#63b8ff', // lens shine
+      U: '#262b40', // Jujutsu uniform dark navy
+      N: '#1a1e2e', // uniform shadow
+      B: '#f2c94c', // gold button
+      A: '#1d1e26', // black shoes
+    },
+    rows: [
+      '......OO....OO......',
+      '....OOWO.OO.OWOO....',
+      '...OWWHWOOWOOWHWO...',
+      '...OWHHWWHHHWWHWO...',
+      '..OWWWHHHHHHHWHWWO..',
+      '..OODHHHHHHHHHHDOO..',
+      '....OHHOSSSSOHHO....',
+      '....OHOGGOOGGOHO....',
+      '....O.OGLOGGLO.O....',
+      '......OSSSSSSO......',
+      '......OSSPPSSO......',
+      '.......OSSSSO.......',
+      '.....OOOUUUUOOO.....',
+      '....OUUUUUNUUBUO....',
+      '...OUU.OUUUUNU.UUO..',
+      '...OUO.OUUUUUO.OUO..',
+      '...OSO.OUUUUNO.OSO..',
+      '....O..OOUUUOO..O...',
+      '.......OUUUUUO......',
+      '......OUUO.OUUO.....',
+      '......ONUO.OUNO.....',
+      '......ONUO.OUNO.....',
+      '......OAAO.OAAO.....',
+      '......OOOO.OOOO.....'
+    ]
   }
 };
 

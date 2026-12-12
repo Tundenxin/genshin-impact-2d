@@ -62,6 +62,11 @@ const ITEMS = {
     rarity: 5, type: 'character', element: 'pyro', weaponType: 'polearm', sprite: 'char_arlecchino',
     quoteVi: 'Dưới ánh trăng đỏ, tro tàn sẽ lên tiếng.', quoteEn: 'Every debt must be repaid.'
   },
+  gojo: {
+    id: 'gojo', name: 'Gojo Satoru', titleVi: 'Chú Thuật Sư Mạnh Nhất', titleEn: 'The Honored One',
+    rarity: 5, type: 'character', element: 'electro', weaponType: 'catalyst', sprite: 'char_gojo',
+    quoteVi: 'Trên trời dưới đất, chỉ mình ta là tôn quý.', quoteEn: 'Throughout Heaven and Earth, I alone am the honored one.'
+  },
 
   // === 5-STAR STANDARD CHARACTERS ===
   diluc: {
@@ -328,6 +333,20 @@ const BANNERS = [
     featured5: ['raiden'],
     featured4: ['kujou_sara', 'chevreuse', 'bennett'],
     accent: '#c47dff',
+    bgTheme: 'electro'
+  },
+  {
+    id: 'banner_gojo',
+    pityGroup: 'char',
+    type: 'character',
+    fateType: 'intertwined',
+    titleVi: 'Vô Hạ Hạn Tôn Quý',
+    titleEn: 'Limitless Honored One',
+    subtitleVi: 'Cầu Nguyện Hợp Tác Đặc Biệt',
+    subtitleEn: 'Special Collab Wish',
+    featured5: ['gojo'],
+    featured4: ['fischl', 'sucrose', 'kuki'],
+    accent: '#78b8ff',
     bgTheme: 'electro'
   },
   {

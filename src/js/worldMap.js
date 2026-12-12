@@ -404,7 +404,7 @@ class StarterWorldMap {
   }
 
   isCompletedChar(id) {
-    return id === 'aether' || id === 'lumine' || id === 'hutao' || id === 'raiden' || id === 'furina' || id === 'nahida';
+    return id === 'aether' || id === 'lumine' || id === 'hutao' || id === 'raiden' || id === 'furina' || id === 'nahida' || id === 'gojo';
   }
 
   getPartyRoster() {
@@ -756,16 +756,17 @@ class StarterWorldMap {
         y: this.player.y - 8,
         vx: (dx / len) * 4.4,
         vy: (dy / len) * 4.4,
-        color: ch.id === 'nahida' ? '#96e64a' : elColor,
+        color: ch.id === 'nahida' ? '#96e64a' : ch.id === 'gojo' ? '#4cc2ff' : elColor,
         element: ch.element || 'dendro',
         isNahida: ch.id === 'nahida',
+        isGojoBlue: ch.id === 'gojo',
         isFinisher: this.player.attackCombo === 3,
         dmg,
         isCrit,
         life: 32,
         maxLife: 32
       });
-      pixelAudio.playTone(ch.id === 'nahida' ? 660 + this.player.attackCombo * 70 : 520, 0.08, 'sine', 0.05, 0);
+      pixelAudio.playTone(ch.id === 'nahida' ? 660 + this.player.attackCombo * 70 : ch.id === 'gojo' ? 540 + this.player.attackCombo * 80 : 520, 0.08, 'sine', 0.05, 0);
       return;
     }
 
@@ -910,6 +911,18 @@ class StarterWorldMap {
 
       if (ch.id === 'nahida') {
         this.effects.push({ type: 'nahida_ca_box', x: cx, y: cy, life: 20, maxLife: 20 });
+      } else if (ch.id === 'gojo') {
+        this.effects.push({ type: 'ring', x: cx, y: cy, r: 4, maxR: 54, color: '#ff3b4a', life: 18, maxLife: 18 });
+        this.effects.push({ type: 'ring', x: cx, y: cy, r: 2, maxR: 32, color: '#ffffff', life: 14, maxLife: 14 });
+        this.addFloatingText(this.player.x, this.player.y - 26, lang === 'vi' ? 'Thuật Thức: Hách!' : 'Reversal: Red!', '#ff5c6a');
+        for (const en of this.enemies) {
+          if (en.respawnTimer !== 0 || en.isBoss) continue;
+          const dist = Math.hypot(en.x - cx, en.y - cy);
+          if (dist <= 52 && dist > 1) {
+            en.x += ((en.x - cx) / dist) * 22;
+            en.y += ((en.y - cy) / dist) * 22;
+          }
+        }
       }
       this.effects.push({ type: 'ring', x: cx, y: cy, r: 4, maxR: 44, color: elColor, life: 16, maxLife: 16 });
       this.spawnElementalBurst(cx, cy, el, 22);
@@ -1201,6 +1214,33 @@ class StarterWorldMap {
       this.addFloatingText(this.player.x, this.player.y - 26, lang === 'vi' ? 'Kiếm Gió (1.5s)!' : 'Palm Vortex (1.5s)!', '#5cf2b8');
       pixelAudio.playTone(587.33, 0.12, 'sine', 0.06, 0);
       pixelAudio.playTone(880, 0.18, 'triangle', 0.06, 0.06);
+    } else if (ch.id === 'gojo') {
+      // Gojo Satoru E: Infinity Shield (8s) + Hollow Purple projectile piercing all enemies!
+      this.player.eTimer = 480;
+      this.player.infinityTimer = 480;
+      this.player.shakeTimer = 10;
+      const dir = this.player.facingLeft ? -1 : 1;
+      const st = this.engine.getCharacterStats(ch);
+      const isCrit = Math.random() * 100 < st.critRate;
+      let dmg = Math.round(48000 + st.em * 35);
+      if (isCrit) dmg = Math.round(dmg * (1 + st.critDmg / 100));
+
+      this.effects.push({
+        type: 'hollow_purple',
+        x: this.player.x + dir * 14,
+        y: this.player.y - 10,
+        vx: dir * 2.5,
+        vy: 0,
+        dmg,
+        isCrit,
+        hitSet: new Set(),
+        life: 75,
+        maxLife: 75
+      });
+      this.effects.push({ type: 'ring', x: this.player.x, y: this.player.y - 8, r: 4, maxR: 46, color: '#b466ff', life: 20, maxLife: 20 });
+      this.spawnElementalBurst(this.player.x + dir * 10, this.player.y - 10, 'electro', 26);
+      this.addFloatingText(this.player.x, this.player.y - 28, lang === 'vi' ? 'HƯ THỨC: TỬ!' : 'HOLLOW PURPLE!', '#d49eff');
+      [392, 587.33, 880].forEach((f, i) => pixelAudio.playTone(f, 0.16, 'sawtooth', 0.06, i * 0.04));
     } else {
       // Other rolled characters: elemental skill + 6s infusion
       this.player.eTimer = 360;
@@ -1409,6 +1449,29 @@ class StarterWorldMap {
       [440, 587.33, 783.99, 1046.5].forEach((f, i) => {
         pixelAudio.playTone(f, 0.16, 'triangle', 0.06, i * 0.05);
       });
+    } else if (ch.id === 'gojo') {
+      // Gojo Satoru Q: Domain Expansion - Infinite Void (5s cosmic darkness, freezes all enemies, massive AoE!)
+      this.player.infiniteVoidTimer = 300;
+      this.player.infinityTimer = Math.max(this.player.infinityTimer || 0, 300);
+      this.player.shakeTimer = 14;
+      this.effects.push({ type: 'ring', x: this.player.x, y: this.player.y - 8, r: 8, maxR: 150, color: '#8ce8ff', life: 30, maxLife: 30 });
+      this.effects.push({ type: 'ring', x: this.player.x, y: this.player.y - 8, r: 4, maxR: 110, color: '#ffffff', life: 24, maxLife: 24 });
+      this.spawnElementalBurst(this.player.x, this.player.y - 8, 'electro', 36);
+      this.addFloatingText(this.player.x, this.player.y - 32, lang === 'vi' ? 'LÃNH ĐỊA: VÔ LƯỢNG KHÔNG XỨ!' : 'DOMAIN: INFINITE VOID!', '#b8f0ff');
+      [261.63, 392, 523.25, 783.99, 1046.5].forEach((f, i) => {
+        pixelAudio.playTone(f, 0.22, 'sine', 0.07, i * 0.05);
+      });
+      const st = this.engine.getCharacterStats(ch);
+      for (const en of this.enemies) {
+        if (en.respawnTimer !== 0) continue;
+        if (Math.hypot(en.x - this.player.x, en.y - this.player.y) <= 155) {
+          en.freezeTimer = 240; // Frozen for 4 seconds inside Infinite Void!
+          const isCrit = Math.random() * 100 < st.critRate;
+          let dmg = Math.round(65000 + st.em * 40);
+          if (isCrit) dmg = Math.round(dmg * (1 + st.critDmg / 100));
+          this.damageEnemy(en, dmg, 'electro', isCrit, false, { isBurstDmg: true });
+        }
+      }
     } else {
       // Other rolled characters: Elemental Burst AoE
       this.player.shakeTimer = 10;
@@ -1677,6 +1740,10 @@ class StarterWorldMap {
   }
 
   damagePlayer(amount) {
+    if ((this.player.infinityTimer || 0) > 0 && this.getActiveChar().id === 'gojo') {
+      this.addFloatingText(this.player.x, this.player.y - 22, '∞ Vô Hạ Hạn!', '#78d8ff');
+      return;
+    }
     this.player.hp = Math.max(0, this.player.hp - amount);
     this.player.shakeTimer = 6;
     this.addFloatingText(this.player.x, this.player.y - 20, `-${amount.toLocaleString()}`, '#ff5252');
@@ -2058,6 +2125,8 @@ class StarterWorldMap {
       this.player.nahidaShrineTimer--;
       if (this.player.nahidaShrineTimer === 0) this.player.nahidaShrine = null;
     }
+    if ((this.player.infinityTimer || 0) > 0) this.player.infinityTimer--;
+    if ((this.player.infiniteVoidTimer || 0) > 0) this.player.infiniteVoidTimer--;
     if (this.player.nahidaHoldE) {
       this.player.nahidaHoldFrames++;
       const dir = this.player.facingLeft ? -1 : 1;
@@ -2203,6 +2272,10 @@ class StarterWorldMap {
           this.damageEnemy(en, 8400, 'pyro', false, false);
         }
       }
+      if ((en.freezeTimer || 0) > 0) {
+        en.freezeTimer--;
+        continue;
+      }
 
       // Adventure Zone Mob Roaming, Domain Elite AI & Boss AI!
       if (en.kind === 'mob' || (en.kind === 'slime' && (en.id.startsWith('adv_') || en.id.startsWith('d1_')))) {
@@ -2341,6 +2414,20 @@ class StarterWorldMap {
               ef.life = 0;
               break;
             }
+          }
+        }
+      } else if (ef.type === 'hollow_purple') {
+        ef.x += ef.vx;
+        ef.y += ef.vy;
+        if (this.tick % 2 === 0) {
+          this.spawnElementalBurst(ef.x, ef.y, 'electro', 4);
+        }
+        for (const en of this.enemies) {
+          if (en.respawnTimer !== 0) continue;
+          if (!ef.hitSet.has(en) && Math.hypot(en.x - ef.x, (en.y - 6) - ef.y) <= 28) {
+            ef.hitSet.add(en);
+            this.damageEnemy(en, ef.dmg, 'electro', ef.isCrit, false);
+            this.effects.push({ type: 'ring', x: en.x, y: en.y - 6, r: 4, maxR: 28, color: '#d49eff', life: 12, maxLife: 12 });
           }
         }
       } else if (ef.type === 'anemo_tornado') {
@@ -2873,6 +2960,25 @@ class StarterWorldMap {
       ctx.restore();
     }
 
+    // Infinite Void Domain Expansion cosmic overlay
+    if ((this.player.infiniteVoidTimer || 0) > 0) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(6, 10, 28, 0.56)';
+      ctx.fillRect(camX, camY, this.vw, this.vh);
+      const voidR = 148;
+      ctx.strokeStyle = '#9eeeff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(this.player.x, this.player.y - 6, voidR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(180, 110, 255, 0.7)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(this.player.x, this.player.y - 6, voidR - 8, this.tick * 0.04, this.tick * 0.04 + Math.PI * 1.4);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // Twilight Sky Overlay during Raiden Q (Musou Isshin) — dims terrain so characters & glowing attacks pop!
     if (this.player.musouTimer > 0 || this.player.musouCutFlash > 0) {
       const flashBoost = this.player.musouCutFlash > 0 ? (this.player.musouCutFlash / 18) * 0.16 : 0;
@@ -3285,6 +3391,23 @@ class StarterWorldMap {
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 1.5;
         ctx.stroke();
+        ctx.restore();
+      } else if (ef.type === 'hollow_purple') {
+        ctx.save();
+        ctx.shadowColor = '#c47dff';
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = 'rgba(162, 68, 255, 0.45)';
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, 16 + Math.sin(this.tick * 0.5) * 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#c86bff';
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, 5, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       } else if (ef.type === 'anemo_tornado') {
         const spin = this.tick * 0.42;
@@ -3775,6 +3898,20 @@ class StarterWorldMap {
         ctx.stroke();
       }
       ctx.restore();
+      return;
+    }
+
+    // Gojo Satoru fights bare-handed with Cursed Energy; draw Infinity aura when active
+    if (actor.charItem.id === 'gojo') {
+      if ((this.player.infinityTimer || 0) > 0) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(120, 216, 255, 0.75)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(actor.x, dy + dh * 0.55, 13 + Math.sin(this.tick * 0.2) * 1.2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
       return;
     }
 
