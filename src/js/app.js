@@ -92,6 +92,8 @@ class App {
       this.engine.switchAccountSave(this.auth.currentUser.key);
     }
     this.authMode = 'login';
+    this.pendingStartAfterAuth = false;
+    this.selectedTravelerId = 'aether';
     this.coop = new CoopManager({
       onStatusChange: () => this.updateCoopUI(),
       onRemoteState: (msg) => this.worldMap?.updateRemotePlayer(msg),
@@ -186,11 +188,15 @@ class App {
       if (errEl) errEl.classList.add('hidden');
       if (passEl) passEl.value = '';
       this.engine.switchAccountSave(res.user.key);
-      this.worldMap?.syncPartyWithInventory();
+      this.worldMap?.syncRolledCharacters?.();
       this.updateUI();
       this.updateAuthUI();
       this.closeAuthModal();
       this.showWorldNotice(`Xin chào ${res.user.username}! (UID: ${res.user.uid})`);
+      if (this.pendingStartAfterAuth) {
+        this.pendingStartAfterAuth = false;
+        this.enterGameFlow();
+      }
     };
     document.getElementById('btn-auth-submit')?.addEventListener('click', submitAuth);
     document.getElementById('auth-password')?.addEventListener('keydown', (e) => {
@@ -199,11 +205,81 @@ class App {
     document.getElementById('btn-auth-logout')?.addEventListener('click', () => {
       this.auth.logout();
       this.engine.switchAccountSave('guest');
-      this.worldMap?.syncPartyWithInventory();
+      this.worldMap?.syncRolledCharacters?.();
       this.updateUI();
       this.updateAuthUI();
       this.closeAuthModal();
-      this.showWorldNotice('Đã đăng xuất! Đang dùng tài khoản Khách.');
+      document.getElementById('title-cover-screen')?.classList.remove('hidden');
+      this.showWorldNotice('Đã đăng xuất! Vui lòng đăng nhập để tiếp tục.');
+    });
+
+    document.getElementById('btn-save-traveler-name')?.addEventListener('click', () => {
+      const inp = document.getElementById('auth-traveler-name-input');
+      const nextName = (inp ? inp.value : '').trim();
+      if (!nextName || nextName.length > 12) {
+        this.showWorldNotice('Tên Nhà Lữ Hành phải từ 1 đến 12 ký tự!');
+        return;
+      }
+      this.engine.state.travelerName = nextName;
+      this.engine.save();
+      this.renderWorldPartyList();
+      this.updateCombatHud();
+      this.showWorldNotice(`Đã đổi tên Nhà Lữ Hành thành: ${nextName}`);
+    });
+
+    document.getElementById('btn-start-game')?.addEventListener('click', () => {
+      pixelAudio.click();
+      if (!this.auth.currentUser) {
+        this.pendingStartAfterAuth = true;
+        this.openAuthModal();
+        return;
+      }
+      this.enterGameFlow();
+    });
+
+    document.getElementById('btn-title-switch-auth')?.addEventListener('click', () => {
+      this.pendingStartAfterAuth = false;
+      this.openAuthModal();
+    });
+
+    const selectPick = (id) => {
+      this.selectedTravelerId = id;
+      document.getElementById('pick-aether')?.classList.toggle('active', id === 'aether');
+      document.getElementById('pick-lumine')?.classList.toggle('active', id === 'lumine');
+    };
+    document.getElementById('pick-aether')?.addEventListener('click', () => selectPick('aether'));
+    document.getElementById('pick-lumine')?.addEventListener('click', () => selectPick('lumine'));
+
+    const confirmTraveler = () => {
+      const inp = document.getElementById('traveler-name-input');
+      const errEl = document.getElementById('traveler-name-error');
+      const cleanName = (inp ? inp.value : '').trim();
+      if (!cleanName || cleanName.length > 12) {
+        if (errEl) errEl.textContent = 'Tên Nhà Lữ Hành phải từ 1 đến 12 ký tự!';
+        return;
+      }
+      if (errEl) errEl.textContent = '';
+      const chosen = this.selectedTravelerId === 'lumine' ? 'lumine' : 'aether';
+      this.engine.state.travelerChoice = chosen;
+      this.engine.state.travelerName = cleanName;
+      this.engine.save();
+
+      const rest = (this.worldMap?.partyIds || ['hutao', 'raiden', 'furina', 'nahida'])
+        .filter(id => id !== chosen && id !== 'aether' && id !== 'lumine');
+      this.worldMap?.setPartyIds([chosen, ...rest].slice(0, 4));
+      if (this.worldMap) {
+        this.worldMap.activeCharId = chosen;
+        this.worldMap.loadMap('mondstadt', 18 * 16, 15.5 * 16);
+      }
+      document.getElementById('traveler-select-backdrop')?.classList.add('hidden');
+      document.getElementById('title-cover-screen')?.classList.add('hidden');
+      this.setMode('world');
+      this.updateAuthUI();
+      this.showWorldNotice(`Chào mừng ${cleanName} đến Thành Mondstadt! Nhấn F3 để mở Cầu Nguyện.`);
+    };
+    document.getElementById('btn-confirm-traveler')?.addEventListener('click', confirmTraveler);
+    document.getElementById('traveler-name-input')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') confirmTraveler();
     });
 
     document.getElementById('btn-hud-coop')?.addEventListener('click', () => this.openCoopModal());
@@ -252,6 +328,37 @@ class App {
     });
   }
 
+  enterGameFlow() {
+    if (!this.engine.state.travelerChoice) {
+      this.openTravelerSelectModal();
+      return;
+    }
+    document.getElementById('title-cover-screen')?.classList.add('hidden');
+    document.getElementById('traveler-select-backdrop')?.classList.add('hidden');
+    if (this.worldMap) {
+      const chosen = this.engine.state.travelerChoice;
+      if (!this.worldMap.partyIds.includes(chosen)) {
+        const rest = this.worldMap.partyIds.filter(id => id !== 'aether' && id !== 'lumine');
+        this.worldMap.setPartyIds([chosen, ...rest].slice(0, 4));
+      }
+      this.worldMap.activeCharId = chosen;
+      this.worldMap.loadMap('mondstadt', 18 * 16, 15.5 * 16);
+    }
+    this.setMode('world');
+  }
+
+  openTravelerSelectModal() {
+    const aImg = document.getElementById('pick-aether-img');
+    const lImg = document.getElementById('pick-lumine-img');
+    if (aImg) aImg.src = getSpriteDataUrl('char_aether', 5);
+    if (lImg) lImg.src = getSpriteDataUrl('char_lumine', 5);
+    const inp = document.getElementById('traveler-name-input');
+    if (inp) inp.value = this.engine.state.travelerName || '';
+    const errEl = document.getElementById('traveler-name-error');
+    if (errEl) errEl.textContent = '';
+    document.getElementById('traveler-select-backdrop')?.classList.remove('hidden');
+  }
+
   openAuthModal() {
     pixelAudio.click();
     this.updateAuthUI();
@@ -270,6 +377,7 @@ class App {
     if (uidEl) uidEl.textContent = `UID: ${this.auth.getUid()}`;
     const loggedInView = document.getElementById('auth-logged-in-view');
     const formView = document.getElementById('auth-form-view');
+    const titleBadge = document.getElementById('title-account-badge');
     if (user) {
       loggedInView?.classList.remove('hidden');
       formView?.classList.add('hidden');
@@ -277,9 +385,13 @@ class App {
       const uidProfileEl = document.getElementById('auth-uid-display');
       if (nameEl) nameEl.textContent = user.username;
       if (uidProfileEl) uidProfileEl.textContent = user.uid;
+      const tNameInp = document.getElementById('auth-traveler-name-input');
+      if (tNameInp) tNameInp.value = this.engine.state.travelerName || '';
+      if (titleBadge) titleBadge.textContent = `✦ Đã đăng nhập: ${user.username} (UID: ${user.uid})`;
     } else {
       loggedInView?.classList.add('hidden');
       formView?.classList.remove('hidden');
+      if (titleBadge) titleBadge.textContent = 'Chưa đăng nhập — Ấn Bắt Đầu để đăng nhập';
     }
   }
 
@@ -442,6 +554,15 @@ class App {
     });
 
     window.addEventListener('keydown', (e) => {
+      if (e.code === 'F3') {
+        e.preventDefault();
+        const cover = document.getElementById('title-cover-screen');
+        const travelerSel = document.getElementById('traveler-select-backdrop');
+        if ((cover && !cover.classList.contains('hidden')) || (travelerSel && !travelerSel.classList.contains('hidden'))) return;
+        pixelAudio.click();
+        this.setMode(this.mode === 'wish' ? 'world' : 'wish');
+        return;
+      }
       if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
       if (this.mode === 'world' && document.getElementById('modal-backdrop').classList.contains('hidden')) {
         if (e.code === 'KeyC') {

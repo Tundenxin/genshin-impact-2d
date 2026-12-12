@@ -2917,7 +2917,9 @@ class StarterWorldMap {
         y: this.player.y,
         sprite: activeChar.sprite,
         charItem: activeChar,
-        name: this.engine.state.lang === 'vi' && activeChar.nameVi ? activeChar.nameVi : activeChar.name,
+        name: (activeChar.id === 'aether' || activeChar.id === 'lumine') && this.engine.state.travelerName
+          ? this.engine.state.travelerName
+          : (this.engine.state.lang === 'vi' && activeChar.nameVi ? activeChar.nameVi : activeChar.name),
         facingLeft: this.player.facingLeft,
         bob: this.player.moving ? (Math.floor(this.player.walkTimer / 5) % 2 === 0 ? -2 : 0) : Math.round(Math.sin(this.tick * 0.07) * 0.5)
       }

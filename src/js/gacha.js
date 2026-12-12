@@ -37,7 +37,9 @@ function createDefaultSave() {
       radianceCount: 0,
       fiveStarPities: []
     },
-    dailyClaims: 0
+    dailyClaims: 0,
+    travelerChoice: null,
+    travelerName: ''
   };
 }
 
