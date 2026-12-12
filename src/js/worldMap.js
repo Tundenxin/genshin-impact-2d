@@ -3986,35 +3986,37 @@ class StarterWorldMap {
       return;
     }
 
-    const shoulderX = actor.x + dir * (dw * 0.30);
-    const shoulderY = dy + dh * 0.68;
+    const isMusouSword = actor.charItem.id === 'raiden' && this.player.musouTimer > 0;
+    const effType = isMusouSword ? 'sword' : wpn.weaponType;
+    const shoulderX = actor.x + dir * (dw * 0.28);
+    const shoulderY = dy + dh * 0.64;
     const walkBob = this.player.moving ? Math.sin(this.tick * 0.28) : Math.sin(this.tick * 0.08) * 0.3;
 
-    let angle = wpn.weaponType === 'bow' ? -0.22 : wpn.weaponType === 'polearm' ? 0.22 : 0.32;
-    let handX = actor.x + dir * (dw * 0.34);
-    let handY = dy + dh * 0.67 + walkBob * 0.8;
+    let angle = effType === 'bow' ? -0.22 : effType === 'polearm' ? 0.22 : isMusouSword ? 0.68 : 0.36;
+    let handX = actor.x + dir * (dw * (this.player.facingDir === 'up' ? 0.36 : 0.32));
+    let handY = dy + dh * 0.66 + walkBob * 0.8;
 
     if (this.player.moving && this.player.attackTimer <= 0) {
-      handX += dir * walkBob * 0.6;
+      handX += dir * walkBob * 0.5;
       angle += walkBob * 0.08;
     }
 
     if (this.player.attackTimer > 0) {
       const p = 1 - this.player.attackTimer / this.player.attackDuration;
-      if (wpn.weaponType === 'bow') {
+      if (effType === 'bow') {
         handX = shoulderX + dir * 4;
         handY = shoulderY - 1;
         angle = -0.4 + Math.sin(p * Math.PI) * 0.14;
-      } else if ((this.player.attackCombo === 1 || this.player.attackCombo === 2) && wpn.weaponType === 'polearm') {
+      } else if ((this.player.attackCombo === 1 || this.player.attackCombo === 2) && effType === 'polearm') {
         const reach = Math.sin(p * Math.PI) * (this.player.attackCombo === 2 ? 8.5 : 7);
         handX = shoulderX + dir * (2 + reach);
         handY = shoulderY;
         angle = this.player.attackCombo === 2 ? 1.15 : 0.86;
       } else {
-        const sweep = -1.05 + p * 2.35;
-        handX = shoulderX + dir * (1.5 + Math.cos(sweep) * 3.8);
-        handY = shoulderY + Math.sin(sweep) * 3.8;
-        angle = sweep + 0.3;
+        const sweep = -1.1 + p * 2.45;
+        handX = shoulderX + dir * (2 + Math.cos(sweep) * 4.2);
+        handY = shoulderY + Math.sin(sweep) * 4.2;
+        angle = sweep + (isMusouSword ? 0.55 : 0.3);
       }
     }
 
