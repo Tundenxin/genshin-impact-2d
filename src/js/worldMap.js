@@ -403,9 +403,21 @@ class StarterWorldMap {
     return { camX: Math.round(camX), camY: Math.round(camY) };
   }
 
+  isCompletedChar(id) {
+    return id === 'aether' || id === 'lumine' || id === 'hutao' || id === 'raiden' || id === 'furina' || id === 'nahida';
+  }
+
   getPartyRoster() {
-    // Active selectable characters including Travelers (Aether & Lumine)
-    return ['hutao', 'raiden', 'furina', 'nahida', 'aether', 'lumine'].map(id => ITEMS[id]).filter(Boolean);
+    const inv = this.engine.state.inventory || {};
+    const travelerId = this.engine.state.travelerChoice || 'aether';
+    const list = [];
+    if (ITEMS[travelerId]) list.push(ITEMS[travelerId]);
+    Object.values(ITEMS).forEach(it => {
+      if (it.type === 'character' && it.id !== travelerId && (inv[it.id] || 0) > 0) {
+        list.push(it);
+      }
+    });
+    return list;
   }
 
   getRolledCharacters() {
@@ -416,12 +428,18 @@ class StarterWorldMap {
   }
 
   syncRolledCharacters() {
-    const roster = this.getPartyRoster();
-    if (!this.partyIds || this.partyIds.length === 0 || (this.partyIds.length === 1 && this.partyIds[0] === 'traveler')) {
-      this.partyIds = roster.slice(0, 4).map(c => c.id);
+    const inv = this.engine.state.inventory || {};
+    const travelerId = this.engine.state.travelerChoice || 'aether';
+    const valid = (this.partyIds || []).filter(id =>
+      this.isCompletedChar(id) && (id === travelerId || (inv[id] || 0) > 0)
+    );
+    if (valid.length === 0) {
+      this.partyIds = [travelerId];
+    } else {
+      this.partyIds = valid.slice(0, 4);
     }
-    if (!this.activeCharId || this.activeCharId === 'traveler' || !this.partyIds.includes(this.activeCharId)) {
-      this.activeCharId = this.partyIds[0] || 'hutao';
+    if (!this.activeCharId || !this.partyIds.includes(this.activeCharId)) {
+      this.activeCharId = this.partyIds[0] || travelerId;
     }
   }
 

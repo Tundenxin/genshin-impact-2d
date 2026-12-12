@@ -264,11 +264,10 @@ class App {
       this.engine.state.travelerName = cleanName;
       this.engine.save();
 
-      const rest = (this.worldMap?.partyIds || ['hutao', 'raiden', 'furina', 'nahida'])
-        .filter(id => id !== chosen && id !== 'aether' && id !== 'lumine');
-      this.worldMap?.setPartyIds([chosen, ...rest].slice(0, 4));
+      this.worldMap?.setPartyIds([chosen]);
       if (this.worldMap) {
         this.worldMap.activeCharId = chosen;
+        this.worldMap.syncRolledCharacters();
         this.worldMap.loadMap('mondstadt', 18 * 16, 15.5 * 16);
       }
       document.getElementById('traveler-select-backdrop')?.classList.add('hidden');
@@ -336,15 +335,14 @@ class App {
     document.getElementById('title-cover-screen')?.classList.add('hidden');
     document.getElementById('traveler-select-backdrop')?.classList.add('hidden');
     if (this.worldMap) {
-      const chosen = this.engine.state.travelerChoice;
-      if (!this.worldMap.partyIds.includes(chosen)) {
-        const rest = this.worldMap.partyIds.filter(id => id !== 'aether' && id !== 'lumine');
-        this.worldMap.setPartyIds([chosen, ...rest].slice(0, 4));
-      }
-      this.worldMap.activeCharId = chosen;
+      this.worldMap.syncRolledCharacters();
       this.worldMap.loadMap('mondstadt', 18 * 16, 15.5 * 16);
     }
     this.setMode('world');
+  }
+
+  isCharacterCompleted(id) {
+    return id === 'aether' || id === 'lumine' || id === 'hutao' || id === 'raiden' || id === 'furina' || id === 'nahida';
   }
 
   openTravelerSelectModal() {
@@ -1072,18 +1070,23 @@ class App {
     rosterGrid.innerHTML = '';
     const roster = this.worldMap.getPartyRoster();
     roster.forEach(ch => {
+      const completed = this.isCharacterCompleted(ch.id);
       const inIdx = ids.indexOf(ch.id);
       const elInfo = ELEMENTS[ch.element] || ELEMENTS.anemo;
       const card = document.createElement('button');
-      card.className = `party-roster-card ${inIdx >= 0 ? 'in-party' : ''}`;
+      card.className = `party-roster-card ${inIdx >= 0 ? 'in-party' : ''} ${completed ? '' : 'locked-wip'}`;
       card.innerHTML = `
         <img src="${getSpriteDataUrl(ch.sprite, 2, ch)}" alt="" />
         <div>
           <div style="font-size:12px;font-weight:700;color:${elInfo.color}">${this.getItemName(ch)}</div>
-          <div style="font-size:11px;color:#c9dbf5">${inIdx >= 0 ? `Ô ${inIdx + 1}` : 'Lv.90'}</div>
+          <div style="font-size:11px;color:${completed ? '#c9dbf5' : '#ff8585'}">${completed ? (inIdx >= 0 ? `Ô ${inIdx + 1}` : 'Lv.90') : '⊘ Chưa hoàn thiện'}</div>
         </div>
       `;
       card.onclick = () => {
+        if (!completed) {
+          this.showWorldNotice(`${this.getItemName(ch)} chưa hoàn thiện — chưa thể ra trận!`);
+          return;
+        }
         const next = [...this.worldMap.partyIds];
         const slot = this.setupSelectedSlot;
         const existingIdx = next.indexOf(ch.id);
@@ -1324,6 +1327,9 @@ class App {
     if (rec.pityUsed) {
       badgeRow.innerHTML += `<span class="px-tag tag-const">Pity ${rec.pityUsed}</span>`;
     }
+    if (item.type === 'character' && !this.isCharacterCompleted(item.id)) {
+      badgeRow.innerHTML += `<span class="wip-ban-badge" title="Chưa hoàn thiện">⊘ ${lang === 'vi' ? 'CHƯA HOÀN THIỆN' : 'INCOMPLETE'}</span>`;
+    }
 
     // Stars & Name
     const starsEl = document.getElementById('reveal-stars');
@@ -1429,7 +1435,12 @@ class App {
         : item.type === 'character' ? `<span class="px-tag tag-const">C${rec.constellation}</span>`
         : '';
 
+      const wipBan = item.type === 'character' && !this.isCharacterCompleted(item.id)
+        ? `<div class="sum-wip-ban" title="${this.engine.state.lang === 'vi' ? 'Chưa hoàn thiện' : 'Incomplete'}">⊘</div>`
+        : '';
+
       card.innerHTML = `
+        ${wipBan}
         <img src="${imgUrl}" alt="${this.getItemName(item)}" />
         <div class="sum-stars ${starCol}">${'★'.repeat(rec.rarity)}</div>
         <div class="sum-name">${this.getItemName(item)}</div>
