@@ -694,6 +694,7 @@ class StarterWorldMap {
   normalAttack() {
     if (this.player.attackTimer > 4) return;
     const ch = this.getActiveChar();
+    if ((this.player.anemoPalmTimer || 0) > 0 && (ch.id === 'aether' || ch.id === 'lumine')) return;
     const isMusou = ch.id === 'raiden' && this.player.musouTimer > 0;
     const isInfused = this.player.eTimer > 0 || isMusou || ch.weaponType === 'catalyst';
     const elColor = isInfused ? (ELEMENTS[ch.element]?.color || '#ff5733') : '#e8f4ff';
@@ -820,6 +821,7 @@ class StarterWorldMap {
   chargedAttack() {
     if (this.player.attackTimer > 3) return;
     const ch = this.getActiveChar();
+    if ((this.player.anemoPalmTimer || 0) > 0 && (ch.id === 'aether' || ch.id === 'lumine')) return;
     const lang = this.engine.state.lang;
     const staminaCost = ch.weaponType === 'bow' ? 20 : 25;
     if (this.player.stamina < staminaCost) {
@@ -1162,9 +1164,9 @@ class StarterWorldMap {
         }
       }
     } else if (ch.id === 'aether' || ch.id === 'lumine') {
-      // Traveler (Anemo): Palm Vortex Hold (3s weapon hidden, stationary, swirling Anemo sphere in hand, final blast!)
-      this.player.eTimer = 180;
-      this.player.anemoPalmTimer = 180; // 3s
+      // Traveler (Anemo): Palm Vortex Hold (1.5s weapon hidden, stationary, no normal/charged attack, swirling Anemo sphere in hand, final blast!)
+      this.player.eTimer = 90;
+      this.player.anemoPalmTimer = 90; // 1.5s
       this.player.anemoPalmTick = 0;
       this.player.targetX = null;
       this.player.targetY = null;
@@ -1174,7 +1176,7 @@ class StarterWorldMap {
       const vy = this.player.y - 10;
       this.effects.push({ type: 'ring', x: vx, y: vy, r: 4, maxR: 38, color: '#5cf2b8', life: 16, maxLife: 16 });
       this.spawnElementalBurst(vx, vy, 'anemo', 18);
-      this.addFloatingText(this.player.x, this.player.y - 26, lang === 'vi' ? 'Kiếm Gió (3s)!' : 'Palm Vortex (3s)!', '#5cf2b8');
+      this.addFloatingText(this.player.x, this.player.y - 26, lang === 'vi' ? 'Kiếm Gió (1.5s)!' : 'Palm Vortex (1.5s)!', '#5cf2b8');
       pixelAudio.playTone(587.33, 0.12, 'sine', 0.06, 0);
       pixelAudio.playTone(880, 0.18, 'triangle', 0.06, 0.06);
     } else {
