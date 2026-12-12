@@ -3118,13 +3118,37 @@ class StarterWorldMap {
         ctx.globalAlpha = 0.6;
       }
 
+      const isWalking = (a.kind === 'player' && this.player.moving) || (a.kind === 'remote' && a.remote?.moving);
       ctx.save();
       if (a.facingLeft) {
         ctx.translate(dx + dw, dy);
         ctx.scale(-1, 1);
-        ctx.drawImage(spr, 0, 0, dw, dh);
       } else {
-        ctx.drawImage(spr, dx, dy, dw, dh);
+        ctx.translate(dx, dy);
+      }
+
+      if (isWalking) {
+        const sw = spr.width;
+        const sh = spr.height;
+        const splitSrcY = Math.floor(sh * 0.74);
+        const splitDstY = Math.floor(dh * 0.74);
+        const legSrcH = sh - splitSrcY;
+        const legDstH = dh - splitDstY;
+        const halfSrcW = Math.floor(sw / 2);
+        const halfDstW = dw / 2;
+        const stride = Math.sin(this.tick * 0.36);
+        const lx = stride * 1.6;
+        const ly = -Math.max(0, stride) * 1.5;
+        const rx = -stride * 1.6;
+        const ry = -Math.max(0, -stride) * 1.5;
+
+        // Upper body with subtle run lean
+        ctx.drawImage(spr, 0, 0, sw, splitSrcY, 0, 0, dw, splitDstY);
+        // Animated left & right legs stepping alternately
+        ctx.drawImage(spr, 0, splitSrcY, halfSrcW, legSrcH, lx, splitDstY + ly, halfDstW, legDstH);
+        ctx.drawImage(spr, halfSrcW, splitSrcY, sw - halfSrcW, legSrcH, halfDstW + rx, splitDstY + ry, dw - halfDstW, legDstH);
+      } else {
+        ctx.drawImage(spr, 0, 0, dw, dh);
       }
       ctx.restore();
       ctx.globalAlpha = 1;
