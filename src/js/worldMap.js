@@ -3462,7 +3462,11 @@ class StarterWorldMap {
         const animTick = (cState === 'walk' || cState === 'run') && a.kind === 'player'
           ? this.player.walkTimer
           : this.tick;
-        const sprKey = (a.sprite === 'char_gojo' && a.kind === 'player' && this.player.attackTimer > 0) ? 'char_gojo_attack' : a.sprite;
+        const hasSixEyes = a.sprite === 'char_gojo' && a.kind === 'player' && this.engine.getEquippedWeapon(a.charItem)?.id === 'six_eyes';
+        const isGojoAtk = a.sprite === 'char_gojo' && a.kind === 'player' && this.player.attackTimer > 0;
+        const sprKey = hasSixEyes
+          ? (isGojoAtk ? 'char_gojo_unmasked_attack' : 'char_gojo_unmasked')
+          : (isGojoAtk ? 'char_gojo_attack' : a.sprite);
         spr = getDirectionalCharFrame(sprKey, a.facingDir || 'down', cState, animTick);
       }
       const isGojoSpr = a.sprite === 'char_gojo';
