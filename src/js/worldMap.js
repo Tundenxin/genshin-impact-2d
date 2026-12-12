@@ -3438,7 +3438,8 @@ class StarterWorldMap {
         const animTick = (cState === 'walk' || cState === 'run') && a.kind === 'player'
           ? this.player.walkTimer
           : this.tick;
-        spr = getDirectionalCharFrame(a.sprite, a.facingDir || 'down', cState, animTick);
+        const sprKey = (a.sprite === 'char_gojo' && a.kind === 'player' && this.player.attackTimer > 0) ? 'char_gojo_attack' : a.sprite;
+        spr = getDirectionalCharFrame(sprKey, a.facingDir || 'down', cState, animTick);
       }
       const isGojoSpr = a.sprite === 'char_gojo';
       const isRaidenSpr = a.sprite === 'char_raiden';

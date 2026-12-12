@@ -1521,6 +1521,52 @@ const CUSTOM_CHAR_SPRITES = {
       '......OOOO.OOO......'
     ]
   },
+  char_gojo_attack: {
+    palette: {
+      O: '#0f1018', // crisp black outline
+      W: '#f4f6ff', // snow white spiky hair
+      H: '#d8dcf0', // silver hair midtone
+      D: '#b2b8d4', // hair shadow
+      B: '#2d2f3b', // blindfold fabric highlight
+      K: '#1a1b24', // blindfold dark fold & shoes
+      S: '#ffe0cc', // face & hands skin
+      P: '#d99f8c', // ear shade & mouth
+      N: '#262b4f', // Jujutsu uniform dark navy
+      M: '#1b1f3b', // uniform shadow & collar fold
+    },
+    rows: [
+      '.........OO.........',
+      '........OWWO........',
+      '....OO.OWWWWO.OO....',
+      '...OWWOOWWWWOWWWO...',
+      '...OWWWWWWWWWWWWO...',
+      '.OOOWWWWWWWWWWWWOO..',
+      'OWWWWWWHWWWHWWWHWWO.',
+      '.OWWHWHWHHWHWHWHWO..',
+      '.OHHHDDHHHHHDDHHDO..',
+      '..OOKKKKKKKKKKKOO...',
+      '..OKBBBBBBBBBBBKO...',
+      '..OSOKKKKKKKKOSOO...',
+      '..OSOOSSSSSSSOOSO...',
+      '...OOSSSSSSSSSSOO...',
+      '...OOSSSSPPSSSSOO...',
+      '....OOSSSSSSSSOO....',
+      '....OOMMMMMMMMOO....',
+      '...OMNNNNMMNNNNMO...',
+      '...OMNNNNMMNNNNMO...',
+      '....ONNNNMMNNNNO....',
+      '....ONNNNMMNNNNO....',
+      '....ONNNNMMNNNNO....',
+      '....ONNNNNNNNNNO....',
+      '....ONNNNNNNNNNO....',
+      '.....OOMMMMMMOO.....',
+      '.......ONNNNO.......',
+      '......ONNOONNO......',
+      '......ONNOONNO......',
+      '......OKKOOKKO......',
+      '......OOOO.OOO......'
+    ]
+  },
   char_hutao: {
     palette: {
       O: '#181014', // deep dark outline
@@ -2408,7 +2454,8 @@ function drawSpriteToCanvas(targetCanvas, spriteKey, item = null, pixelScale = 4
 // === UNIFIED 3-DIRECTION (DOWN / SIDE / UP) 6-FRAME CHARACTER ANIMATOR ===
 const CHAR_DIR_CACHE = {};
 const CHAR_STYLE_META = {
-  char_gojo:   { hair: '#f4f6ff', hairSh: '#b2b8d4', coat: '#262b4f', blindfold: '#1a1b24', hatTop: 0.34, faceTop: 0.34, faceBot: 0.54 },
+  char_gojo:        { hair: '#f4f6ff', hairSh: '#b2b8d4', coat: '#262b4f', blindfold: '#1a1b24', hatTop: 0.34, faceTop: 0.34, faceBot: 0.54 },
+  char_gojo_attack: { hair: '#f4f6ff', hairSh: '#b2b8d4', coat: '#262b4f', blindfold: '#1a1b24', hatTop: 0.34, faceTop: 0.34, faceBot: 0.54 },
   char_furina: { hair: '#f2f6ff', hairSh: '#d6dff2', coat: '#1c2659', hatTop: 0.30, faceTop: 0.42, faceBot: 0.58 },
   char_hutao:  { hair: '#593832', hairSh: '#38211d', coat: '#24171c', hatTop: 0.25, faceTop: 0.32, faceBot: 0.50 },
   char_raiden: { hair: '#3c2463', hairSh: '#271645', coat: '#7249a8', hatTop: 0.14, faceTop: 0.25, faceBot: 0.45 },
