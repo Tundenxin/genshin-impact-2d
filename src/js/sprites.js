@@ -1585,33 +1585,38 @@ const CUSTOM_CHAR_SPRITES = {
       R: '#8f1f42', // crimson obi sash
     },
     rows: [
-      '......OOO...............',
-      '.....OGGGOOOOO..........',
-      '....OGGOHHHLLLHO........',
-      '...OGFFOHHHHHHHHHHO.....',
-      '..OFFWOHHHHHHHHHHHHO....',
-      '..OFFOHHHHHHHHHHHHHHO...',
-      '..OHGHHHHHHHHDDDDHHHO...',
-      '.OHHHHOHHHHHHHHHHHHHO...',
-      '.OHHHOSSSSSSSSSSOHHHO...',
-      '.OHHOSOOSSSSSSOOSOHHO...',
-      '.ODHOSWESSSEWSSSOHHDO...',
-      '.ODHOSEESSSEEESSOHHDO...',
-      '..OHOOSPSSSSPSPOHHDO....',
-      '..OH..OSSSSSSO.OHHHO....',
-      '..O..OWWKKWWO..OHLHO....',
-      '....OMWKKKKWMO.OHHDO....',
-      '....OMORRRRRROMOHLHO....',
-      '...OMSORRGRRROMSOHDO....',
-      '....OO.OKKKKO..OOHHO....',
-      '.......OKWWKO...OHDO....',
-      '......OBKWWKBO..OGHO....',
-      '......OBBOOBBO..OHDO....',
-      '......OBBOOBBO...OO.....',
-      '......OBBOOBBO..........',
-      '......OBBOOBBO..........',
-      '.......OO..OO...........',
-      '........................'
+      '.....OOO..................',
+      '....OGGGOOOOOO............',
+      '...OGGGOHHLLLHHHO.........',
+      '...OGFFOHHHHHHHHHHO.......',
+      '..OFFWFOHHHHHHHHHHHO......',
+      '..OFFGOHHHHHHHHHHHHHO.....',
+      '..OHHHHHHHHHDDDDHHHHO.....',
+      '.OHHHHHOHHHHHHHHHHHHHO....',
+      '.OHHHHOSSSSSSSSSSOHHHO....',
+      '.OHHHOSOOSSSSSSOOSOHHO....',
+      '.ODHOSWESSSEWSSSOHHHDO....',
+      '.ODHOSEESSSEEESSOHHHDO....',
+      '..OHOOSPSSSSPSPOHHHHDO....',
+      '..OH..OSSSSSSSSO.OHHHO....',
+      '..O.OGGOOWMMWWO..OHLHO....',
+      '...OGMKMWWKKWWMMOOHHDO....',
+      '...OMWKKKKKKWWKMOOHLHO....',
+      '..OSMORRRRRRRROMOOHHDO....',
+      '..OGWORRRGRRRROMSOOGHO....',
+      '...OOOWMWKKKWMWO.OHHDO....',
+      '....OMWKKKKKKWWMO.OHDO....',
+      '....OMWOOSSSOOWMO.OGHO....',
+      '....OO.OSSKSSO.OO..OHDO...',
+      '.......OBBOOBBO.....OO....',
+      '.......OBBOOBBO...........',
+      '.......OBBOOBBO...........',
+      '.......OBBOOBBO...........',
+      '.......OBFOOBBO...........',
+      '.......OBBOOBBO...........',
+      '.......OKKOOKKO...........',
+      '........OO..OO............',
+      '..........................'
     ]
   },
   char_nahida: {
@@ -2485,7 +2490,21 @@ function buildDirectionalCharFrame(spriteKey, dir, state, frameIdx) {
     ctx.fillStyle = shadeHex(meta.coat, -22);
     ctx.fillRect(Math.floor(w * 0.48), Math.floor(h * 0.56) + bob, Math.max(1, Math.floor(w * 0.04)), Math.floor(h * 0.18));
     if (spriteKey === 'char_raiden') {
-      // Iconic thick back braid cascading diagonally down with gold hair tie
+      // Gold kanzashi fan & violet flower visible from behind on upper-left hair
+      ctx.fillStyle = '#f2cc72';
+      ctx.fillRect(Math.floor(w * 0.16), Math.floor(h * 0.08) + bob, 4, 4);
+      ctx.fillStyle = '#c9a6ff';
+      ctx.fillRect(Math.floor(w * 0.14), Math.floor(h * 0.14) + bob, 4, 4);
+      // Crimson obi back bow above the braid
+      const bowX = Math.floor(w * 0.34);
+      const bowY = Math.floor(h * 0.56) + bob;
+      ctx.fillStyle = '#191229';
+      ctx.fillRect(bowX - 1, bowY - 1, Math.floor(w * 0.32) + 2, 6);
+      ctx.fillStyle = '#8b1e48';
+      ctx.fillRect(bowX, bowY, Math.floor(w * 0.32), 4);
+      ctx.fillStyle = '#f2cc72';
+      ctx.fillRect(Math.floor(w * 0.47), bowY, 3, 4);
+      // Iconic thick 3-tone back braid cascading diagonally down with gold hair tie
       const bx0 = Math.floor(w * 0.44);
       const by0 = Math.floor(h * 0.44) + bob;
       for (let seg = 0; seg < 6; seg++) {
@@ -2493,7 +2512,7 @@ function buildDirectionalCharFrame(spriteKey, dir, state, frameIdx) {
         const sy = by0 + Math.floor(seg * (h * 0.065));
         ctx.fillStyle = '#191229';
         ctx.fillRect(sx - 1, sy - 1, 6, 6);
-        ctx.fillStyle = seg % 2 === 0 ? '#3c2463' : '#593b8a';
+        ctx.fillStyle = seg % 2 === 0 ? '#3c2463' : (seg % 3 === 0 ? '#7957b8' : '#593b8a');
         ctx.fillRect(sx, sy, 4, 4);
       }
       ctx.fillStyle = '#f2cc72';
