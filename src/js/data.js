@@ -189,6 +189,12 @@ const ITEMS = {
     quoteVi: 'Bài Ca Ngàn Đêm: ATK 542 • TTNT 265 • +30% ST Nguyên Tố & +40 TTNT đồng đội.',
     quoteEn: 'A Thousand Nights\' Dawnsong: ATK 542 • EM 265 • +30% Elemental DMG & +40 Team EM.'
   },
+  six_eyes: {
+    id: 'six_eyes', name: 'Six Eyes', nameVi: 'Đôi Mắt Lục Nhãn',
+    rarity: 5, type: 'weapon', weaponType: 'catalyst', sprite: 'wpn_six_eyes',
+    quoteVi: 'Lục Nhãn Vô Hạ Hạn: ATK 608 • ST Bạo 66.2% • Trang bị cho Gojo tăng tối đa Hắc Thiểm lên 5 lần.',
+    quoteEn: 'Six Eyes Limitless: ATK 608 • CRIT DMG 66.2% • Increases Gojo max Black Flash charges to 5.'
+  },
   wolfs_gravestone: {
     id: 'wolfs_gravestone', name: "Wolf's Gravestone", nameVi: 'Đường Cùng Của Sói',
     rarity: 5, type: 'weapon', weaponType: 'claymore', sprite: 'wpn_wgs',
@@ -372,10 +378,24 @@ const BANNERS = [
     titleEn: 'Epitome Invocation',
     subtitleVi: 'Cầu Nguyện Vũ Khí UP',
     subtitleEn: 'Weapon Event Wish',
-    featured5: ['homa', 'engulfing', 'splendor', 'floating_dreams'],
+    featured5: ['homa', 'engulfing', 'splendor', 'floating_dreams', 'six_eyes'],
     featured4: ['dragons_bane', 'favonius_sword', 'widsith', 'stringless', 'rainslasher'],
     accent: '#ffc64a',
     bgTheme: 'geo'
+  },
+  {
+    id: 'banner_gojo_weapon',
+    pityGroup: 'weapon',
+    type: 'weapon',
+    fateType: 'intertwined',
+    titleVi: 'Đôi Mắt Lục Nhãn',
+    titleEn: 'Six Eyes Awakening',
+    subtitleVi: 'Banner Vũ Khí Gojo Satoru',
+    subtitleEn: 'Gojo Signature Weapon Wish',
+    featured5: ['six_eyes'],
+    featured4: ['widsith', 'favonius_sword', 'sacrificial_sword'],
+    accent: '#78d8ff',
+    bgTheme: 'electro'
   },
   {
     id: 'banner_standard',
@@ -470,6 +490,7 @@ const WEAPON_SUBSTATS = {
   splendor:         { atk: 542, hp: 4200, critDmg: 88.2, critRate: 0,    em: 0 },
   engulfing:        { atk: 608, hp: 0,    critDmg: 20.0, critRate: 12.0, em: 60 },
   floating_dreams:  { atk: 542, hp: 0,    critDmg: 0,    critRate: 0,    em: 265 },
+  six_eyes:         { atk: 608, hp: 0,    critDmg: 66.2, critRate: 11.0, em: 80 },
   wolfs_gravestone: { atk: 608, hp: 0,    critDmg: 24.0, critRate: 10.0, em: 0 },
   skyward_harp:     { atk: 674, hp: 0,    critDmg: 20.0, critRate: 22.1, em: 0 },
   amos_bow:         { atk: 608, hp: 0,    critDmg: 28.0, critRate: 12.0, em: 0 },

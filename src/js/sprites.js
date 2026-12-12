@@ -847,6 +847,35 @@ const UI_SPRITES = {
       '........................'
     ]
   },
+  wpn_six_eyes: {
+    palette: { 'O': '#0f162b', 'B': '#3498ff', 'C': '#7ce8ff', 'W': '#ffffff', 'D': '#1b3d7a', 'P': '#b88cff' },
+    grid: [
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '......OOOO....OOOO......',
+      '....OOBBBBO..OBBBBOO....',
+      '...OBCCCCCCBOCCCCCCBO...',
+      '..OBCCWWWWCCWWCCWWWWBO..',
+      '..OBCCWDDWCCWWCCWDDWBO..',
+      '..OBCCWDPWCCWWCCWPDWBO..',
+      '..OBCCWWWWCCWWCCWWWWBO..',
+      '...OBCCCCCCBOCCCCCCBO...',
+      '....OOBBBBO..OBBBBOO....',
+      '......OOOO....OOOO......',
+      '........................',
+      '........................',
+      '.....O..O......O..O.....',
+      '......CC........CC......',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................'
+    ]
+  },
   petrified_tree: {
     palette: {
       'C': 'rgba(130, 224, 255, 0.72)',
@@ -1248,6 +1277,7 @@ const WEAPON_PALETTES = {
   wpn_splendor:     { 'O':'#12243b','L':'#7de8ff','W':'#ffffff','G':'#ffe885','H':'#2b609e' },
   wpn_engulfing:    { 'O':'#230e36','G':'#c066ff','W':'#f4d9ff','H':'#4a2869' },
   wpn_floating_dreams: { 'O':'#163022','G':'#e6b845','L':'#96e64a','W':'#ffffff' },
+  wpn_six_eyes:     { 'O':'#0f162b','G':'#7ce8ff','L':'#ffffff','W':'#b88cff','H':'#3498ff' },
   wpn_wgs:          { 'O':'#261414','L':'#9e2d2d','W':'#e05a5a','G':'#5c3d3d','H':'#3b2424' },
   wpn_harp:         { 'O':'#102b33','G':'#4de3c6','L':'#c2fff4','H':'#82f0ff','W':'#ffffff' },
   wpn_amos:         { 'O':'#12263d','G':'#52a4e8','L':'#b8ecff','H':'#d4b46a','W':'#ffffff' },

@@ -255,8 +255,9 @@ class StarterWorldMap {
       infiniteVoidTimer: 0,    // 5s (300 frames) Domain Expansion
       infiniteVoidDomain: null,// Fixed { x, y, r } circle in world space
       gojoPunchStyle: 'two_hand',
-      gojoBlackFlashQueue: 0,
-      gojoBlackFlashTimer: 0,
+      gojoBlackFlashCharges: null,
+      gojoBlackFlashCd: 0,
+      gojoLastWpnId: null,
       blackFlashDimTimer: 0,
       mouseWorldX: null,
       mouseWorldY: null,
@@ -997,11 +998,32 @@ class StarterWorldMap {
       return;
     }
 
-    // Gojo Satoru Charged Attack: Dash forward & 1-hand Black Flash punch (3 hits!)
+    // Gojo Satoru Charged Attack: Dash forward & 1-hand Black Flash punch (1 hit per cast, max 3 charges or 5 with Six Eyes!)
     if (ch.id === 'gojo') {
-      this.player.gojoBlackFlashQueue = 2;
-      this.player.gojoBlackFlashTimer = 9;
-      this.triggerGojoBlackFlash(0);
+      const wpn = this.engine.getEquippedWeapon(ch);
+      const wpnId = wpn?.id || null;
+      const maxBf = wpnId === 'six_eyes' ? 5 : 3;
+      if (this.player.gojoBlackFlashCharges === null || this.player.gojoBlackFlashCharges === undefined) {
+        this.player.gojoBlackFlashCharges = maxBf;
+      } else if (this.player.gojoLastWpnId !== wpnId) {
+        if (wpnId === 'six_eyes' && this.player.gojoBlackFlashCd === 0) {
+          this.player.gojoBlackFlashCharges = Math.min(5, this.player.gojoBlackFlashCharges + 2);
+        } else if (wpnId !== 'six_eyes') {
+          this.player.gojoBlackFlashCharges = Math.min(3, this.player.gojoBlackFlashCharges);
+        }
+      }
+      this.player.gojoLastWpnId = wpnId;
+
+      if (this.player.gojoBlackFlashCharges <= 0) {
+        this.player.stamina = Math.min(this.player.maxStamina, this.player.stamina + caCost);
+        this.addFloatingText(this.player.x, this.player.y - 26, lang === 'vi' ? `Hết Hắc Thiểm! (${(this.player.gojoBlackFlashCd / 60).toFixed(1)}s)` : `No Black Flash! (${(this.player.gojoBlackFlashCd / 60).toFixed(1)}s)`, '#9aa6c4');
+        return;
+      }
+      this.player.gojoBlackFlashCharges--;
+      this.triggerGojoBlackFlash(this.player.gojoBlackFlashCharges, maxBf);
+      if (this.player.gojoBlackFlashCharges <= 0) {
+        this.player.gojoBlackFlashCd = 600; // 10s recharge
+      }
       return;
     }
 
@@ -1140,7 +1162,7 @@ class StarterWorldMap {
     }
   }
 
-  triggerGojoBlackFlash(hitIdx = 0) {
+  triggerGojoBlackFlash(remCharges = 0, maxBf = 3) {
     const ch = this.getActiveChar();
     const lang = this.engine.state.lang;
     const st = this.engine.getCharacterStats(ch);
@@ -1191,9 +1213,9 @@ class StarterWorldMap {
         size: 1.5, life: 12
       });
     }
-    this.addFloatingText(this.player.x, this.player.y - 28 - hitIdx * 6, lang === 'vi' ? '⚡ HẮC THIỂM!' : '⚡ BLACK FLASH!', '#ff3858');
-    pixelAudio.playTone(170 + hitIdx * 40, 0.14, 'sawtooth', 0.08, 0);
-    pixelAudio.playTone(540 + hitIdx * 80, 0.1, 'square', 0.05, 0.02);
+    this.addFloatingText(this.player.x, this.player.y - 28, lang === 'vi' ? `⚡ HẮC THIỂM! (${remCharges}/${maxBf})` : `⚡ BLACK FLASH! (${remCharges}/${maxBf})`, '#ff3858');
+    pixelAudio.playTone(190, 0.14, 'sawtooth', 0.08, 0);
+    pixelAudio.playTone(580, 0.1, 'square', 0.05, 0.02);
 
     for (const en of this.enemies) {
       if (en.respawnTimer !== 0) continue;
@@ -2327,13 +2349,15 @@ class StarterWorldMap {
     }
     if (this.player.qCooldown > 0) this.player.qCooldown--;
     if (this.player.blackFlashDimTimer > 0) this.player.blackFlashDimTimer--;
-    if ((this.player.gojoBlackFlashQueue || 0) > 0) {
-      this.player.gojoBlackFlashTimer--;
-      if (this.player.gojoBlackFlashTimer <= 0) {
-        const hitIdx = 3 - this.player.gojoBlackFlashQueue;
-        this.player.gojoBlackFlashQueue--;
-        this.player.gojoBlackFlashTimer = 9;
-        this.triggerGojoBlackFlash(hitIdx);
+    if ((this.player.gojoBlackFlashCd || 0) > 0) {
+      this.player.gojoBlackFlashCd--;
+      if (this.player.gojoBlackFlashCd === 0) {
+        const ch = this.getActiveChar();
+        const wpn = this.engine.getEquippedWeapon(ch);
+        this.player.gojoBlackFlashCharges = (ch.id === 'gojo' && wpn?.id === 'six_eyes') ? 5 : 3;
+        if (ch.id === 'gojo') {
+          this.addFloatingText(this.player.x, this.player.y - 26, `⚡ Hắc Thiểm Sẵn Sàng (${this.player.gojoBlackFlashCharges}/${this.player.gojoBlackFlashCharges})!`, '#ff5c77');
+        }
       }
     }
     if (this.player.shakeTimer > 0) this.player.shakeTimer--;
