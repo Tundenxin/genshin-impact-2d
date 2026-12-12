@@ -32,6 +32,16 @@ const ITEMS = {
     rarity: 5, type: 'character', element: 'dendro', weaponType: 'catalyst', sprite: 'char_nahida',
     quoteVi: 'Ta đã mơ thấy một giấc mơ thật đẹp về tri thức.', quoteEn: 'I had a dream about knowledge.'
   },
+  aether: {
+    id: 'aether', name: 'Aether', titleVi: 'Nhà Lữ Hành (Nam)', titleEn: 'Outlander (Aether)',
+    rarity: 5, type: 'character', element: 'anemo', weaponType: 'sword', sprite: 'char_aether',
+    quoteVi: 'Ngôi sao xa xôi ấy cuối cùng cũng sẽ soi sáng đường về của anh em ta.', quoteEn: 'The stars will light our path home one day.'
+  },
+  lumine: {
+    id: 'lumine', name: 'Lumine', titleVi: 'Nhà Lữ Hành (Nữ)', titleEn: 'Outlander (Lumine)',
+    rarity: 5, type: 'character', element: 'anemo', weaponType: 'sword', sprite: 'char_lumine',
+    quoteVi: 'Những bông hoa Inteyvat kia luôn nở rộ ở điểm khởi đầu của hành trình.', quoteEn: 'Those Inteyvat flowers still bloom where our journey began.'
+  },
   zhongli: {
     id: 'zhongli', name: 'Zhongli', titleVi: 'Nham Vương Đế Quân', titleEn: 'Vago Mundo',
     rarity: 5, type: 'character', element: 'geo', weaponType: 'polearm', sprite: 'char_zhongli',

@@ -703,6 +703,8 @@ class App {
       eLbl.textContent = lang === 'vi' ? 'E: Ánh Chớp ⚡' : 'E: Baleful Omen ⚡';
     } else if (ch.id === 'nahida') {
       eLbl.textContent = lang === 'vi' ? 'E: Lắng Nghe 🌿' : 'E: Schemes 🌿';
+    } else if (ch.id === 'aether' || ch.id === 'lumine') {
+      eLbl.textContent = lang === 'vi' ? 'E: Kiếm Gió 🌪' : 'E: Vortex 🌪';
     } else {
       eLbl.textContent = lang === 'vi' ? 'E: Kỹ Năng' : 'E: Skill';
     }
@@ -727,6 +729,8 @@ class App {
       qLbl.textContent = lang === 'vi' ? `Q: Chân Thuyết (${res}/60)` : `Q: Shinsetsu (${res}/60)`;
     } else if (ch.id === 'nahida') {
       qLbl.textContent = lang === 'vi' ? 'Q: Ảo Ảnh 🌿' : 'Q: Illusory 🌿';
+    } else if (ch.id === 'aether' || ch.id === 'lumine') {
+      qLbl.textContent = lang === 'vi' ? 'Q: Gió Lốc 🌪' : 'Q: Gust Surge 🌪';
     } else {
       qLbl.textContent = lang === 'vi' ? 'Q: Nộ' : 'Q: Burst';
     }
@@ -2381,6 +2385,10 @@ class App {
         { k: 'Đánh Thường / Trọng Kích (K)', n: 'Akara (Pháp Khí Thảo)', d: 'Bắn phím ánh sáng Thảo (10,000 ST Thảo cơ bản + Bạo Kích). Trọng kích nổ vòng ấn Thảo diện rộng.' },
         { k: 'Kỹ Năng Nguyên Tố (E)', n: 'Lắng Nghe Thế Gian', d: 'Quét khung ngắm Akasha gắn Hạt Giống Skandha (25s) và liên kết tối đa 8 kẻ địch. Khi đánh vào địch có ấn, kích hoạt Diệt Nghiệp Tam Nghiệp gây ST Thảo theo Tinh Thông lên toàn bộ địch liên kết.' },
         { k: 'Kỹ Năng Nộ (Q)', n: 'Ảo Ảnh Tâm Can (Đền Thờ Maya)', d: 'Mở mái vòm Đền Thờ Maya (15s, +5s nếu có Thủy) tăng +20% ST Nguyên Tố trong vùng; có Hỏa tăng +35% ST Diệt Nghiệp Tam Nghiệp; có Lôi giảm hồi chiêu Tam Nghiệp còn 1.5s.' }
+      ] : (ch.id === 'aether' || ch.id === 'lumine') ? [
+        { k: 'Đánh Thường (Space/J)', n: 'Dị Bang Thiết Kiếm', d: 'Kiếm thuật lưu lạc nhanh nhẹn (10,000 ST cơ bản + Bạo Kích). Trọng kích tung nhát chém đôi.' },
+        { k: 'Kỹ Năng Nguyên Tố (E)', n: 'Kiếm Gió (Palm Vortex)', d: 'Tạo xoáy Phong hút nhẹ kẻ địch trước mặt và kích nổ ST Phong diện rộng theo Tinh Thông, đồng thời truyền ấn Phong 6s.' },
+        { k: 'Kỹ Năng Nộ (Q)', n: 'Gió Lốc Hồi Sinh (Gust Surge)', d: 'Triệu hồi cơn lốc Phong lớn tiến về phía trước trong 2.7s, cuốn theo kẻ địch và gây ST Phong liên tục.' }
       ] : [
         { k: 'Đánh Thường (Space/J)', n: 'Tấn Công Thường', d: 'Thực hiện đòn đánh vũ khí (10,000 ST cơ bản + Bạo Kích).' },
         { k: 'Kỹ Năng Nguyên Tố (E)', n: `Kỹ Năng ${elInfo.nameVi}`, d: `Gây ST nguyên tố ${elInfo.nameVi} xung quanh và truyền nguyên tố cho vũ khí.` },

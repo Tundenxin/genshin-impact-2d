@@ -404,8 +404,8 @@ class StarterWorldMap {
   }
 
   getPartyRoster() {
-    // Only show the 4 active roster characters (others hidden)
-    return ['hutao', 'raiden', 'furina', 'nahida'].map(id => ITEMS[id]).filter(Boolean);
+    // Active selectable characters including Travelers (Aether & Lumine)
+    return ['hutao', 'raiden', 'furina', 'nahida', 'aether', 'lumine'].map(id => ITEMS[id]).filter(Boolean);
   }
 
   getRolledCharacters() {
@@ -1161,6 +1161,35 @@ class StarterWorldMap {
           this.damageEnemy(en, dmg, 'dendro', isCrit, false, { skipCoordinated: true });
         }
       }
+    } else if (ch.id === 'aether' || ch.id === 'lumine') {
+      // Traveler (Anemo): Palm Vortex (pull + swirling Anemo blast + 6s Anemo infusion)
+      this.player.eTimer = 360;
+      this.player.shakeTimer = 6;
+      const dir = this.player.facingLeft ? -1 : 1;
+      const vx = this.player.x + dir * 24;
+      const vy = this.player.y - 6;
+      this.effects.push({ type: 'ring', x: vx, y: vy, r: 4, maxR: 48, color: '#5cf2b8', life: 20, maxLife: 20 });
+      this.effects.push({ type: 'ring', x: vx, y: vy, r: 10, maxR: 28, color: '#c8ffea', life: 16, maxLife: 16 });
+      this.spawnElementalBurst(vx, vy, 'anemo', 28);
+      this.addFloatingText(this.player.x, this.player.y - 26, lang === 'vi' ? 'Kiếm Gió!' : 'Palm Vortex!', '#5cf2b8');
+      pixelAudio.playTone(587.33, 0.1, 'sine', 0.06, 0);
+      pixelAudio.playTone(880, 0.15, 'triangle', 0.06, 0.05);
+
+      const st = this.engine.getCharacterStats(ch);
+      for (const en of this.enemies) {
+        if (en.respawnTimer !== 0) continue;
+        const dist = Math.hypot(en.x - vx, en.y - vy);
+        if (dist <= 64) {
+          if (!en.isBoss && dist > 6) {
+            en.x += ((vx - en.x) / dist) * Math.min(18, dist * 0.45);
+            en.y += ((vy - en.y) / dist) * Math.min(18, dist * 0.45);
+          }
+          const isCrit = Math.random() * 100 < st.critRate;
+          let dmg = 19000 + st.em * 14;
+          if (isCrit) dmg = Math.round(dmg * (1 + st.critDmg / 100));
+          this.damageEnemy(en, dmg, 'anemo', isCrit, false);
+        }
+      }
     } else {
       // Other rolled characters: elemental skill + 6s infusion
       this.player.eTimer = 360;
@@ -1343,6 +1372,32 @@ class StarterWorldMap {
           this.damageEnemy(en, 32000, 'dendro', true, false, { isBurstDmg: true, skipCoordinated: true });
         }
       }
+    } else if (ch.id === 'aether' || ch.id === 'lumine') {
+      // Traveler (Anemo): Gust Surge (moving Anemo Tornado that pulls & shreds enemies!)
+      this.player.shakeTimer = 10;
+      const dir = this.player.facingLeft ? -1 : 1;
+      const startX = this.player.x + dir * 16;
+      const startY = this.player.y - 6;
+      const st = this.engine.getCharacterStats(ch);
+      this.effects.push({
+        type: 'anemo_tornado',
+        x: startX,
+        y: startY,
+        vx: dir * 0.95,
+        vy: 0,
+        tickCd: 0,
+        critRate: st.critRate,
+        critDmg: st.critDmg,
+        em: st.em,
+        life: 165,
+        maxLife: 165
+      });
+      this.effects.push({ type: 'ring', x: startX, y: startY, r: 6, maxR: 52, color: '#5cf2b8', life: 22, maxLife: 22 });
+      this.spawnElementalBurst(startX, startY, 'anemo', 32);
+      this.addFloatingText(this.player.x, this.player.y - 30, lang === 'vi' ? 'GIÓ LỐC HỒI SINH!' : 'GUST SURGE!', '#78ffd0');
+      [440, 587.33, 783.99, 1046.5].forEach((f, i) => {
+        pixelAudio.playTone(f, 0.16, 'triangle', 0.06, i * 0.05);
+      });
     } else {
       // Other rolled characters: Elemental Burst AoE
       this.player.shakeTimer = 10;
@@ -2217,6 +2272,30 @@ class StarterWorldMap {
             }
           }
         }
+      } else if (ef.type === 'anemo_tornado') {
+        ef.x += ef.vx;
+        ef.y += ef.vy;
+        if (this.tick % 4 === 0) {
+          this.spawnElementalBurst(ef.x, ef.y - 4, 'anemo', 3);
+        }
+        ef.tickCd = (ef.tickCd || 0) - 1;
+        for (const en of this.enemies) {
+          if (en.respawnTimer !== 0) continue;
+          const dist = Math.hypot(en.x - ef.x, en.y - ef.y);
+          if (dist <= 44) {
+            if (!en.isBoss && dist > 4) {
+              en.x += ((ef.x - en.x) / dist) * 0.9;
+              en.y += ((ef.y - en.y) / dist) * 0.9;
+            }
+            if (ef.tickCd <= 0) {
+              const isCrit = Math.random() * 100 < (ef.critRate || 25);
+              let dmg = 14500 + (ef.em || 0) * 10;
+              if (isCrit) dmg = Math.round(dmg * (1 + (ef.critDmg || 100) / 100));
+              this.damageEnemy(en, dmg, 'anemo', isCrit, false, { isBurstDmg: true });
+            }
+          }
+        }
+        if (ef.tickCd <= 0) ef.tickCd = 18;
       } else if (ef.type === 'ruin_missile') {
         if (ef.life === 1) {
           const p = 1;
@@ -3129,6 +3208,21 @@ class StarterWorldMap {
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 1.5;
         ctx.stroke();
+        ctx.restore();
+      } else if (ef.type === 'anemo_tornado') {
+        const spin = this.tick * 0.35;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ef.life / 25) * 0.88;
+        for (let ring = 0; ring < 4; ring++) {
+          const ry = ef.y - ring * 7;
+          const rw = 10 + ring * 5 + Math.sin(spin + ring) * 2;
+          const rh = 4 + ring * 1.5;
+          ctx.strokeStyle = ring % 2 === 0 ? '#5cf2b8' : '#d2fff0';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(ef.x + Math.cos(spin + ring * 1.3) * 2, ry, rw, rh, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
         ctx.restore();
       } else if (ef.type === 'nahida_camera_wave') {
         const p = 1 - ef.life / ef.maxLife;

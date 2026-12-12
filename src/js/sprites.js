@@ -1304,6 +1304,8 @@ const CHAR_DESIGNS = {
   char_chevreuse:  { hair: '#b88ae6', hairHi: '#e2c9ff', skin: '#ffe2d6', eye: '#8a5cf6', outfit: '#38223d', trim: '#eb4d4b', hat: 'cap', longHair: true, aura: '#ff6b4a' },
   char_charlotte:  { hair: '#f5cc70', hairHi: '#fff0bd', skin: '#ffe4d8', eye: '#60a8ff', outfit: '#5c2633', trim: '#f2f2f2', hat: 'beret', bob: true, aura: '#8ce8ff' },
   char_traveler:   { hair: '#f5d466', hairHi: '#fff4b3', skin: '#ffe2d0', eye: '#f2c144', outfit: '#2b2838', trim: '#5cf2b8', hat: 'ahoge', shortHair: true, aura: '#5cf2b8' },
+  char_aether:     { hair: '#f2cd5c', hairHi: '#fff3a8', skin: '#ffe2cc', eye: '#e8a832', outfit: '#3b2824', trim: '#f2f2f2', hat: 'ahoge', braid: true, cropTop: true, capeColor: '#e8b948', aura: '#5cf2b8' },
+  char_lumine:     { hair: '#f7dc7e', hairHi: '#fff7c4', skin: '#ffe4d4', eye: '#e8a832', outfit: '#f4f7fc', trim: '#e6bd4c', hat: 'inteyvat', sideTail: true, dress: true, scarfColor: '#85c8ff', aura: '#5cf2b8' },
   npc_katheryne:   { hair: '#2e2438', hairHi: '#564766', skin: '#ffe2d4', eye: '#4cb87a', outfit: '#1c5c43', trim: '#f2d479', hat: 'ribbon', bob: true, aura: '#5cf2b8' },
   npc_paimon:      { hair: '#f4f6ff', hairHi: '#ffffff', skin: '#ffe6de', eye: '#4c7cff', outfit: '#f0f2ff', trim: '#ffd452', hat: 'hairpin', bob: true, aura: '#ffd452' },
   npc_venti:       { hair: '#1d2b3a', hairHi: '#48e0b8', skin: '#ffe4d6', eye: '#4ae3a8', outfit: '#287a5b', trim: '#ffffff', hat: 'beret', bob: true, aura: '#5cf2b8' },
@@ -1345,6 +1347,22 @@ function buildCharacterCanvas(spriteKey) {
   } else if (d.ponytail) {
     rect(13, 6, 4, 9, O);
     rect(14, 7, 2, 7, d.hair);
+  } else if (d.braid) {
+    rect(1, 9, 4, 11, O);
+    rect(2, 10, 2, 9, d.hair);
+    px(2, 12, d.hairHi); px(3, 15, d.hairHi); px(2, 18, '#e8e0c8');
+  } else if (d.sideTail) {
+    rect(3, 8, 3, 9, O); rect(4, 9, 1, 7, d.hair);
+    rect(14, 8, 3, 9, O); rect(15, 9, 1, 7, d.hair);
+  }
+
+  if (d.capeColor) {
+    rect(3, 13, 3, 10, O); rect(4, 14, 2, 8, d.capeColor);
+    rect(14, 13, 3, 10, O); rect(14, 14, 2, 8, d.capeColor);
+  }
+  if (d.scarfColor) {
+    rect(2, 12, 3, 8, O); rect(3, 13, 1, 6, d.scarfColor);
+    rect(15, 12, 3, 8, O); rect(16, 13, 1, 6, d.scarfColor);
   }
 
   // Head silhouette & hair dome
@@ -1418,15 +1436,32 @@ function buildCharacterCanvas(spriteKey) {
     rect(14, 5, 2, 9, '#3d2236');
   } else if (d.hat === 'ahoge') {
     px(10, 2, d.hair); px(11, 1, d.hairHi);
+  } else if (d.hat === 'inteyvat') {
+    // Lumine's twin Inteyvat white-blue flowers
+    rect(12, 3, 3, 3, '#ffffff');
+    px(13, 4, '#7fd4ff'); px(14, 3, '#7fd4ff'); px(15, 5, '#e8f4ff');
   }
 
   // Body & Outfit
   rect(5, 13, 10, 7, O);
   rect(6, 14, 8, 5, d.outfit);
-  // Trim / Vision gem on chest
-  rect(8, 14, 4, 2, d.trim);
-  px(9, 16, d.aura);
-  px(10, 16, '#ffffff');
+  if (d.cropTop) {
+    // Aether's white scarf & exposed midriff
+    rect(6, 13, 8, 2, '#f4f6fa');
+    px(12, 14, '#e6b848');
+    rect(8, 17, 4, 2, d.skin);
+    px(9, 18, '#2b2024'); px(10, 18, '#ffd452');
+  } else if (d.dress) {
+    // Lumine's flared white dress with gold accents
+    rect(5, 17, 10, 3, '#eef4ff');
+    px(6, 18, '#e6bd4c'); px(13, 18, '#e6bd4c');
+    px(9, 14, '#85c8ff'); px(10, 14, '#85c8ff');
+  } else {
+    // Trim / Vision gem on chest
+    rect(8, 14, 4, 2, d.trim);
+    px(9, 16, d.aura);
+    px(10, 16, '#ffffff');
+  }
 
   // Arms
   rect(4, 14, 2, 4, O);
