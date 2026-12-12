@@ -1369,16 +1369,16 @@ const CUSTOM_CHAR_SPRITES = {
       '.......OOOOOO.......',
       '....OORWWNNWWUUO....',
       '...OWRWWNNNNWWCUO...',
-      '...OWWOWNWWVWOCCO...',
-      '...OWO.OWVVWWO.OWO..',
-      '...OAO.OWWWWWOOAO...',
-      '....O..OWGWGWO.O....',
-      '.......OWPPPWWO.....',
-      '.......OVPPPVVO.....',
-      '.......OVP.PVVO.....',
-      '.......OGG.OGGO.....',
-      '.......OAA.OAAO.....',
-      '.......OOO.OOOO.....'
+      '...OWW.ONWWVO.CCO...',
+      '...OWO.OWVVWO.OWO...',
+      '...OAO.OWWWWO.OAO...',
+      '....O..OWGGWO..O....',
+      '......OOWPPWOO......',
+      '......OOVPPVOO......',
+      '.....OOVP..PVOO.....',
+      '.....OGGO..OGGO.....',
+      '.....OAAO..OAAO.....',
+      '.....OOOO..OOOO.....'
     ]
   },
   char_lumine: {
@@ -1416,12 +1416,12 @@ const CUSTOM_CHAR_SPRITES = {
       '....OWOOWVVWOOWO....',
       '.....O.OWWWWWO.O....',
       '......OWWWWWWO......',
-      '.....OWWWTGTWWWO....',
-      '.....OGWTTTTTWGO....',
-      '......OOGSO.OSGOO...',
-      '.......OTTO.OTTO....',
-      '.......OTTO.OTTO....',
-      '.......OOOO.OOOO....'
+      '.....OWWTGGTWWWO....',
+      '.....OGTTTTTTTTGO...',
+      '.....OSSO..OSSO.....',
+      '.....OGGO..OGGO.....',
+      '.....OTTO..OTTO.....',
+      '.....OOOO..OOOO.....'
     ]
   }
 };
