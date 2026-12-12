@@ -65,6 +65,17 @@ class AuthManager {
     return this.currentUser ? this.currentUser.uid : '840022295';
   }
 
+  generateNextUid() {
+    let maxUid = 799999;
+    for (const acc of Object.values(this.accounts)) {
+      const n = Number(acc && acc.uid);
+      if (Number.isInteger(n) && n >= 800000 && n < 10000000) {
+        if (n > maxUid) maxUid = n;
+      }
+    }
+    return String(maxUid + 1);
+  }
+
   async register(username, password) {
     const clean = (username || '').trim();
     if (clean.length < 3 || clean.length > 16) {
@@ -81,7 +92,7 @@ class AuthManager {
       return { ok: false, msgVi: 'Tài khoản này đã tồn tại!', msgEn: 'Username already exists!' };
     }
     const pwHash = await hashPassword(password);
-    const uid = '840' + String(Math.floor(100000 + Math.random() * 899999));
+    const uid = this.generateNextUid();
     this.accounts[key] = { username: clean, pwHash, uid, createdAt: Date.now() };
     this.saveAccounts();
     const session = { username: clean, key, uid };
