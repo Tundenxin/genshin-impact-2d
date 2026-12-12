@@ -3623,39 +3623,81 @@ class StarterWorldMap {
     const wpn = this.getEquippedWeapon(actor.charItem);
     const wSpr = getPixelSpriteCanvas(wpn.sprite, wpn);
     const dir = actor.facingLeft ? -1 : 1;
+    const isCatalyst = wpn.weaponType === 'catalyst' && !(actor.charItem.id === 'raiden' && this.player.musouTimer > 0);
 
-    // Weapon swing angle based on attackTimer & combo
-    let angle = dir > 0 ? 0.25 : -0.25;
-    let thrustX = 0;
-    let thrustY = 0;
+    // Catalysts float gracefully beside the character instead of being swung by hand
+    if (isCatalyst) {
+      const floatY = Math.sin(this.tick * 0.1) * 1.6;
+      const catX = actor.x - dir * (dw * 0.56);
+      const catY = dy + dh * 0.44 + floatY;
+      ctx.save();
+      if (this.player.eTimer > 0) {
+        ctx.shadowColor = (ELEMENTS[actor.charItem.element] || ELEMENTS.dendro).color;
+        ctx.shadowBlur = 7;
+      }
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(wSpr, Math.round(catX - 6), Math.round(catY - 6), 12, 12);
+      ctx.restore();
+      return;
+    }
+
+    const shoulderX = actor.x + dir * (dw * 0.22);
+    const shoulderY = dy + dh * 0.58;
+    const walkBob = this.player.moving ? Math.sin(this.tick * 0.28) : Math.sin(this.tick * 0.08) * 0.35;
+
+    let angle = wpn.weaponType === 'bow' ? -0.32 : 0.55;
+    let handX = shoulderX + dir * (wpn.weaponType === 'bow' ? 3.5 : 2.5);
+    let handY = shoulderY + 2 + walkBob * 1.4;
+
+    if (this.player.moving && this.player.attackTimer <= 0) {
+      handX += dir * walkBob * 1.1;
+      angle += walkBob * 0.12;
+    }
+
     if (this.player.attackTimer > 0) {
       const p = 1 - this.player.attackTimer / this.player.attackDuration;
-      if (this.player.attackCombo === 2 && wpn.weaponType === 'polearm') {
-        // Polearm Charged Thrust forward horizontally!
-        thrustX = dir * Math.sin(p * Math.PI) * 10;
-        angle = dir > 0 ? 1.15 : -1.15;
-      } else if (this.player.attackCombo === 1) {
-        // Polearm thrust forward!
-        thrustX = dir * Math.sin(p * Math.PI) * 9;
-        angle = dir > 0 ? 0.78 : -0.78;
+      if (wpn.weaponType === 'bow') {
+        handX = shoulderX + dir * 5;
+        handY = shoulderY - 0.5;
+        angle = -0.45 + Math.sin(p * Math.PI) * 0.14;
+      } else if ((this.player.attackCombo === 1 || this.player.attackCombo === 2) && wpn.weaponType === 'polearm') {
+        const reach = Math.sin(p * Math.PI) * (this.player.attackCombo === 2 ? 9.5 : 8);
+        handX = shoulderX + dir * (2.5 + reach);
+        handY = shoulderY + 1;
+        angle = this.player.attackCombo === 2 ? 1.15 : 0.86;
       } else {
-        // Sweeping swing!
-        const sweep = -0.9 + p * 2.1;
-        angle = dir > 0 ? sweep : -sweep;
-        thrustX = dir * 4;
+        const sweep = -1.1 + p * 2.4;
+        handX = shoulderX + dir * (2 + Math.cos(sweep) * 4.2);
+        handY = shoulderY + 1 + Math.sin(sweep) * 4.2;
+        angle = sweep + 0.35;
       }
     }
 
-    const handX = actor.x + dir * 6 + thrustX;
-    const handY = dy + 15 + thrustY;
     const wSize = wpn.weaponType === 'polearm' || wpn.weaponType === 'claymore' ? 18 : 14;
 
+    // Draw articulated arm connecting shoulder to gripping hand
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#181424';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(shoulderX, shoulderY);
+    ctx.lineTo(handX, handY);
+    ctx.stroke();
+    ctx.strokeStyle = '#ffe0cc';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(shoulderX, shoulderY);
+    ctx.lineTo(handX, handY);
+    ctx.stroke();
+    ctx.restore();
+
+    // Draw weapon anchored firmly at the hand's grip
     ctx.save();
     ctx.translate(handX, handY);
     if (dir < 0) ctx.scale(-1, 1);
-    ctx.rotate(dir > 0 ? angle : -angle);
+    ctx.rotate(angle);
 
-    // Raiden Q Musou Isshin: draw glowing Electro Tachi blade instead of polearm!
     if (actor.charItem.id === 'raiden' && this.player.musouTimer > 0) {
       ctx.fillStyle = 'rgba(180, 102, 255, 0.5)';
       ctx.fillRect(-1, -19, 5, 19);
@@ -3664,19 +3706,23 @@ class StarterWorldMap {
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(1, -17, 1, 14);
       ctx.fillStyle = '#ffd452';
-      ctx.fillRect(-1, -2, 5, 2); // Tachi hilt guard
+      ctx.fillRect(-1, -2, 5, 2);
     } else {
-      // Subtle elemental glow on weapon when E is active (no square box!)
       if (this.player.eTimer > 0) {
         ctx.shadowColor = (ELEMENTS[actor.charItem.element] || ELEMENTS.pyro).color;
         ctx.shadowBlur = 7;
       }
-
       ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(wSpr, -2, -wSize + 3, wSize, wSize);
+      ctx.drawImage(wSpr, -3, -wSize + 3, wSize, wSize);
       ctx.shadowBlur = 0;
     }
     ctx.restore();
+
+    // Draw gripping fist over the weapon hilt so the hand visibly holds it
+    ctx.fillStyle = '#181424';
+    ctx.fillRect(Math.round(handX - 1.5), Math.round(handY - 1.5), 3, 3);
+    ctx.fillStyle = '#ffe0cc';
+    ctx.fillRect(Math.round(handX - 1), Math.round(handY - 1), 2, 2);
   }
 
   drawWorldLandmarks(ctx) {
