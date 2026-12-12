@@ -1312,7 +1312,133 @@ const CHAR_DESIGNS = {
   npc_timmie:      { hair: '#9c7853', hairHi: '#c49d72', skin: '#ffe0cc', eye: '#5988b8', outfit: '#4e5b73', trim: '#d4a652', hat: 'none', shortHair: true, aura: '#ffd452' }
 };
 
+function buildCustomPixelSprite(rows, palette) {
+  const h = rows.length;
+  const w = rows[0].length;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  for (let y = 0; y < h; y++) {
+    const row = rows[y];
+    for (let x = 0; x < w; x++) {
+      const ch = row[x];
+      const col = palette[ch];
+      if (col) {
+        ctx.fillStyle = col;
+        ctx.fillRect(x, y, 1, 1);
+      }
+    }
+  }
+  return canvas;
+}
+
+const CUSTOM_CHAR_SPRITES = {
+  char_aether: {
+    palette: {
+      O: '#181424', // dark outline
+      H: '#f0c850', // gold hair
+      L: '#fff2a6', // hair highlight
+      D: '#c7972e', // hair shadow
+      S: '#ffe0c8', // skin
+      P: '#f2b8a2', // blush / skin shade
+      E: '#e39e24', // amber eye
+      B: '#151524', // pupil
+      W: '#f7f8fc', // white scarf / star
+      G: '#f2c144', // gold trim / cape
+      K: '#c99326', // cape shadow
+      T: '#3b2422', // dark brown crop-top & pants
+      M: '#593632', // brown highlight
+      A: '#221b24', // dark boots / belt
+    },
+    rows: [
+      '...........OO...........',
+      '..........OLHO..........',
+      '........OOOHOOO.........',
+      '.......OHHLHHHHO........',
+      '......OHLLHHHHHHO.......',
+      '.....OHHHDDDDHHHHO......',
+      '.....OHHHOSSOHHHHO......',
+      '....OHHHOSSSSOHHHHO.....',
+      '....ODHOBS..SBOHDO......',
+      '....ODHOSESSESOHDO......',
+      '...OHO.OSPS..SPSO.......',
+      '...OHO..OSSSSSSO........',
+      '..ODHO.OOWWWWWGOO.......',
+      '..OHDOOWWWWGWWWWOO......',
+      '..OHO.OWOTTTTTOGGO......',
+      '..ODO.O.OTTGTTTOGGO.....',
+      '.OHDO...OTTTTTO.OGKO....',
+      '.OWO....OSSSSSO..OGKO...',
+      '........OAAWAAO...OGKO..',
+      '.......OOTTTTTOO..OGKO..',
+      '.......OTTMTTMTO...OGKO.',
+      '.......OTTM.MTTO....OKKO',
+      '.......OGGO.OGGO.....OO.',
+      '.......OAAO.OAAO........',
+      '.......OAAO.OAAO........',
+      '.......OAAO.OAAO........',
+      '.......OOOO.OOOO........',
+      '........................'
+    ]
+  },
+  char_lumine: {
+    palette: {
+      O: '#181424', // dark outline
+      H: '#f5d873', // light blonde hair
+      L: '#fff6c4', // hair highlight
+      D: '#d4ac44', // hair shadow
+      S: '#ffe4d4', // skin
+      P: '#f5beac', // blush
+      E: '#e39e24', // amber eye
+      B: '#151524', // pupil
+      F: '#ffffff', // Inteyvat flower white
+      C: '#78d0ff', // Inteyvat center / blue gem
+      Q: '#8ccfff', // light blue scarf / inner skirt
+      R: '#5ea7e0', // scarf shadow
+      W: '#f7f9ff', // white dress & boots
+      V: '#dce8fa', // dress shade
+      G: '#e6bd4c', // gold trim
+    },
+    rows: [
+      '..........OOOO..........',
+      '........OOHLLHOO........',
+      '.......OHLLHHHHHO.......',
+      '......OHLHHHHFFFO.......',
+      '.....OHHHHHHFCFFFO......',
+      '.....OHHHDDHHFFFO.......',
+      '....OHHHOSSOHHHO........',
+      '....OHHOSSSSOHHHO.......',
+      '....ODHOBSSSBODHO.......',
+      '....ODHOSESSESODHO......',
+      '....OHDOSSSSSSODHO......',
+      '...OQQO.OSSSSO.OHO......',
+      '..OQQO..OOWWGO..OO......',
+      '.OQRO..OWWCCWWO.........',
+      '.OQO..OSOWWWWOSO........',
+      'OQQO..O.OWVVWWO.O.......',
+      'ORO....OWWWWWWWOO.......',
+      '.O....OWWWGWWGWWO.......',
+      '.....OWWVWVWWVWVWO......',
+      '.....OGWWWWQQWWWWGO.....',
+      '.....OOGOOQ..QOOOGO.....',
+      '.......OSSO..OSSO.......',
+      '.......OWWO..OWWO.......',
+      '.......OGGO..OGGO.......',
+      '.......OWWO..OWWO.......',
+      '.......OWWO..OWWO.......',
+      '.......OOOO..OOOO.......',
+      '........................'
+    ]
+  }
+};
+
 function buildCharacterCanvas(spriteKey) {
+  if (CUSTOM_CHAR_SPRITES[spriteKey]) {
+    const spec = CUSTOM_CHAR_SPRITES[spriteKey];
+    return buildCustomPixelSprite(spec.rows, spec.palette);
+  }
   const d = CHAR_DESIGNS[spriteKey] || CHAR_DESIGNS.char_bennett;
   const w = 20;
   const h = 24;
