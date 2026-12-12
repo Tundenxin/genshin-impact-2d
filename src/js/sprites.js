@@ -1800,11 +1800,11 @@ function buildCharacterCanvas(spriteKey) {
     ctx.fillRect(Math.round(x), Math.round(y), Math.round(rw), Math.round(rh));
   };
 
-  const O = '#161224'; // Deep RPG outline
-  const hairHi = d.hairHi || shadeHex(d.hair, 36);
+  const O = '#1c172b'; // Eastward deep indigo-plum outline
+  const hairHi = d.hairHi || shadeHex(d.hair, 42);
   const hair = d.hair;
-  const hairSh = shadeHex(d.hair, -34);
-  const hairDeep = shadeHex(d.hair, -58);
+  const hairSh = shadeHex(d.hair, -38);
+  const hairDeep = shadeHex(d.hair, -62);
 
   const skinHi = shadeHex(d.skin, 12);
   const skin = d.skin;

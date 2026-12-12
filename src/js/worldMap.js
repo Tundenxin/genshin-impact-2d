@@ -3073,18 +3073,14 @@ class StarterWorldMap {
     const hpBars = [];
 
     for (const a of actors) {
-      // HD RPG 2-layer soft ellipse contact shadow
+      // Eastward-style crisp dark contact shadow under character
       const isBoss = a.kind === 'enemy' && a.enemy.kind === 'boss';
-      const shW = a.kind === 'companion' ? 8 : isBoss ? 22 : 12;
-      const shH = isBoss ? 2.5 : 1.6;
+      const shW = a.kind === 'companion' ? 9 : isBoss ? 24 : 14;
+      const shH = isBoss ? 3.2 : 2.2;
       ctx.save();
-      ctx.fillStyle = a.kind === 'companion' ? 'rgba(0,0,0,0.2)' : 'rgba(0,0,0,0.28)';
+      ctx.fillStyle = a.kind === 'companion' ? 'rgba(16,12,24,0.34)' : 'rgba(16,12,24,0.52)';
       ctx.beginPath();
-      ctx.ellipse(a.x, a.y - 0.5, shW * 0.55, shH, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(0,0,0,0.24)';
-      ctx.beginPath();
-      ctx.ellipse(a.x, a.y - 0.5, shW * 0.36, shH * 0.65, 0, 0, Math.PI * 2);
+      ctx.ellipse(a.x, a.y, shW * 0.52, shH, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
@@ -3106,8 +3102,8 @@ class StarterWorldMap {
           : this.tick;
         spr = getFurinaAnimFrame(furinaState, animTick);
       }
-      const dw = isBoss ? 30 : a.kind === 'enemy' ? 16 : a.kind === 'companion' ? 12 : isFurinaAnim ? 22 : 20;
-      const dh = isBoss ? 30 : a.kind === 'enemy' ? 16 : a.kind === 'companion' ? 15 : isFurinaAnim ? 26 : 24;
+      const dw = isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isFurinaAnim ? 24 : 22;
+      const dh = isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 16 : isFurinaAnim ? 28 : 26;
       const dx = Math.floor(a.x - dw / 2);
       const dy = Math.floor(a.y - dh + 2 + a.bob);
 
@@ -4086,6 +4082,38 @@ class StarterWorldMap {
 
   drawWorldLandmarks(ctx) {
     if (this.currentMapId === 'mondstadt') {
+      // Eastward Warm Lantern Halos & Shop Signs on Mondstadt Landmarks
+      const lampTiles = [
+        { x: 14.5 * 16, y: 7.5 * 16 }, { x: 21.5 * 16, y: 7.5 * 16 },
+        { x: 5.5 * 16, y: 13.5 * 16 }, { x: 26.5 * 16, y: 13.5 * 16 },
+        { x: 5.5 * 16, y: 17.5 * 16 }, { x: 28.5 * 16, y: 17.5 * 16 }
+      ];
+      ctx.save();
+      for (const lp of lampTiles) {
+        const lg = ctx.createRadialGradient(lp.x, lp.y, 2, lp.x, lp.y, 26);
+        lg.addColorStop(0, 'rgba(255, 206, 110, 0.24)');
+        lg.addColorStop(1, 'rgba(255, 170, 70, 0)');
+        ctx.fillStyle = lg;
+        ctx.fillRect(lp.x - 26, lp.y - 26, 52, 52);
+      }
+      // Eastward-style vertical shop banners on HQ & Good Hunter
+      const signs = [
+        { x: 9.2 * 16, y: 11 * 16, bg: '#d9483b', txt: '#fff4c2' },
+        { x: 24.2 * 16, y: 15 * 16, bg: '#26699e', txt: '#ffffff' },
+        { x: 31.2 * 16, y: 5.5 * 16, bg: '#e6a832', txt: '#1c172b' }
+      ];
+      for (const sg of signs) {
+        ctx.fillStyle = '#1c172b';
+        ctx.fillRect(sg.x - 3, sg.y - 10, 6, 18);
+        ctx.fillStyle = sg.bg;
+        ctx.fillRect(sg.x - 2, sg.y - 9, 4, 16);
+        ctx.fillStyle = sg.txt;
+        ctx.fillRect(sg.x - 1, sg.y - 7, 2, 2);
+        ctx.fillRect(sg.x - 1, sg.y - 3, 2, 2);
+        ctx.fillRect(sg.x - 1, sg.y + 1, 2, 2);
+      }
+      ctx.restore();
+
       // Cozy 3D Round Fountain in Central Plaza (cols 17..18, rows 12..13 -> center 18*16, 13*16)
       const fnX = 18 * 16;
       const fnY = 13 * 16;
@@ -4343,6 +4371,7 @@ class StarterWorldMap {
     const isDom = this.currentMapId === 'domain';
     const hash = Math.abs((tx * 73856093) ^ (ty * 19349663)) % 100;
     const isGrassLike = (c) => c === '.' || c === 'M' || c === 'f' || c === 'T';
+    const isBuilding = (c) => c === 'R' || c === 'B' || c === 'C' || c === 'D' || c === '#';
 
     if (isDom) {
       ctx.fillStyle = (tx + ty) % 2 === 0 ? '#181d33' : '#14192b';
@@ -4352,47 +4381,44 @@ class StarterWorldMap {
         ctx.fillRect(px + (hash % 10), py + ((hash * 3) % 10), 3, 2);
       }
     } else {
-      // Cozy 16-bit lush grass base
-      ctx.fillStyle = (tx + ty) % 2 === 0 ? '#5ea856' : '#569e4f';
+      // Eastward-inspired deep mossy green turf with organic sunlit patches
+      ctx.fillStyle = (tx + ty) % 2 === 0 ? '#4d8251' : '#46784a';
       ctx.fillRect(px, py, 16, 16);
       if (hash < 28) {
-        ctx.fillStyle = '#73bf67';
+        ctx.fillStyle = '#65a35c';
         ctx.fillRect(px + 2 + (hash % 8), py + 3 + ((hash * 3) % 8), 3, 2);
         ctx.fillRect(px + 5 + (hash % 6), py + 2 + ((hash * 5) % 9), 1, 1);
       } else if (hash >= 78) {
-        ctx.fillStyle = '#478a41';
+        ctx.fillStyle = '#36613b';
         ctx.fillRect(px + 3 + (hash % 7), py + 6 + ((hash * 2) % 6), 2, 2);
       }
     }
 
     if (ch === '.' || ch === 'M' || ch === 'A') {
       if (ch === 'A') {
-        ctx.fillStyle = '#dfd0b8';
+        ctx.fillStyle = '#e8ba80';
         ctx.fillRect(px, py, 16, 16);
-        ctx.fillStyle = '#ede1ce';
+        ctx.fillStyle = '#f2cc96';
         ctx.fillRect(px + 1, py + 1, 6, 6);
         ctx.fillRect(px + 9, py + 9, 6, 6);
-      } else if (!isDom && hash < 16) {
-        // Tiny pixel wildflower / clover accent
-        ctx.fillStyle = '#3f7d3a';
+      } else if (!isDom && hash < 18) {
+        ctx.fillStyle = '#2e5432';
         ctx.fillRect(px + 6, py + 9, 4, 2);
-        ctx.fillStyle = hash < 8 ? '#fff7d6' : '#a8f08f';
+        ctx.fillStyle = hash < 9 ? '#ffe89e' : '#8fd46a';
         ctx.fillRect(px + 7, py + 8, 2, 2);
       }
       return;
     }
 
     if (ch === 'f') {
-      // Cozy lush flowerbed tuft
-      ctx.fillStyle = '#3c7a38';
+      ctx.fillStyle = '#335c36';
       ctx.fillRect(px + 2, py + 4, 12, 9);
-      ctx.fillStyle = '#6ec25d';
+      ctx.fillStyle = '#5da354';
       ctx.fillRect(px + 3, py + 3, 10, 8);
-      const fc = hash < 33 ? '#ff7597' : hash < 66 ? '#ffe46b' : '#96d4ff';
+      const fc = hash < 33 ? '#ff6b8b' : hash < 66 ? '#ffe066' : '#7ac8ff';
       ctx.fillStyle = fc;
       ctx.fillRect(px + 4, py + 4, 3, 3);
       ctx.fillRect(px + 9, py + 7, 3, 3);
-      ctx.fillRect(px + 5, py + 9, 2, 2);
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(px + 5, py + 5, 1, 1);
       ctx.fillRect(px + 10, py + 8, 1, 1);
@@ -4401,31 +4427,31 @@ class StarterWorldMap {
 
     if (ch === 'p' || ch === 'S' || ch === 'G') {
       if (ch === 'S') {
-        // Cozy honey-oak wooden bridge planks + water shadow underneath
-        ctx.fillStyle = '#1b5f9e';
+        // Eastward timber-and-steel bridge planks
+        ctx.fillStyle = '#1b3e6b';
         ctx.fillRect(px, py, 16, 16);
-        ctx.fillStyle = '#b57b45';
+        ctx.fillStyle = '#ba7c49';
         ctx.fillRect(px, py, 16, 16);
-        ctx.fillStyle = '#cf9559';
+        ctx.fillStyle = '#d99b62';
         ctx.fillRect(px + 1, py + 1, 14, 5);
         ctx.fillRect(px + 1, py + 9, 14, 5);
-        ctx.fillStyle = '#734823';
-        ctx.fillRect(px, py + 7, 16, 1);
+        ctx.fillStyle = '#472c24';
+        ctx.fillRect(px, py + 7, 16, 1.5);
         ctx.fillRect(px, py + 15, 16, 1);
         const leftN = tx > 0 ? this.mapGrid[ty][tx - 1] : '';
         const rightN = tx < this.cols - 1 ? this.mapGrid[ty][tx + 1] : '';
         if (leftN !== 'S') {
-          ctx.fillStyle = '#5c381a';
+          ctx.fillStyle = '#2d2238';
           ctx.fillRect(px, py, 3, 16);
-          ctx.fillStyle = '#e0ad6e';
+          ctx.fillStyle = '#73513a';
           ctx.fillRect(px + 1, py + 1, 1, 14);
           ctx.fillStyle = '#ffd452';
           ctx.fillRect(px, py + 2, 2, 2);
         }
         if (rightN !== 'S') {
-          ctx.fillStyle = '#5c381a';
+          ctx.fillStyle = '#2d2238';
           ctx.fillRect(px + 13, py, 3, 16);
-          ctx.fillStyle = '#e0ad6e';
+          ctx.fillStyle = '#73513a';
           ctx.fillRect(px + 14, py + 1, 1, 14);
           ctx.fillStyle = '#ffd452';
           ctx.fillRect(px + 14, py + 2, 2, 2);
@@ -4433,29 +4459,44 @@ class StarterWorldMap {
         return;
       }
 
-      // Warm cream cobblestone plaza & pathways with auto-border against grass
-      ctx.fillStyle = isDom ? '#2b3454' : '#ded0b8';
+      // Eastward warm golden-sandstone street & plaza with wall cast shadows & mossy curb
+      ctx.fillStyle = isDom ? '#2b3454' : '#e6b87d';
       ctx.fillRect(px, py, 16, 16);
-      ctx.fillStyle = isDom ? '#39456e' : '#ede1cc';
-      ctx.fillRect(px + 1, py + 1, 6, 6);
-      ctx.fillRect(px + 9, py + 9, 6, 6);
-      ctx.fillStyle = isDom ? '#313c61' : '#e6d8c1';
-      ctx.fillRect(px + 9, py + 1, 6, 6);
-      ctx.fillRect(px + 1, py + 9, 6, 6);
-      ctx.fillStyle = isDom ? '#1c233b' : '#b8a386';
-      ctx.fillRect(px, py + 15, 16, 1);
-      ctx.fillRect(px + 7, py, 1, 16);
-
       if (!isDom) {
+        ctx.fillStyle = '#f0ca95';
+        ctx.fillRect(px + 1, py + 1, 6, 6);
+        ctx.fillRect(px + 9, py + 9, 6, 6);
+        ctx.fillStyle = '#d19b60';
+        ctx.fillRect(px, py + 15, 16, 1);
+        if (hash < 14) {
+          ctx.fillStyle = '#c98e52';
+          ctx.fillRect(px + 4, py + 5, 3, 2);
+        }
         const up = ty > 0 ? this.mapGrid[ty - 1][tx] : 'p';
         const dn = ty < this.rows - 1 ? this.mapGrid[ty + 1][tx] : 'p';
         const lf = tx > 0 ? this.mapGrid[ty][tx - 1] : 'p';
         const rt = tx < this.cols - 1 ? this.mapGrid[ty][tx + 1] : 'p';
-        ctx.fillStyle = '#8c765a';
-        if (isGrassLike(up)) ctx.fillRect(px, py, 16, 1.5);
+        if (isBuilding(up)) {
+          ctx.fillStyle = 'rgba(28, 22, 42, 0.24)';
+          ctx.fillRect(px, py, 16, 5);
+        }
+        ctx.fillStyle = '#3c304a';
+        if (isGrassLike(up)) {
+          ctx.fillRect(px, py, 16, 1.5);
+          ctx.fillStyle = '#5eb856';
+          ctx.fillRect(px + 2, py + 1, 4, 1);
+        }
+        ctx.fillStyle = '#3c304a';
         if (isGrassLike(dn)) ctx.fillRect(px, py + 14.5, 16, 1.5);
         if (isGrassLike(lf)) ctx.fillRect(px, py, 1.5, 16);
         if (isGrassLike(rt)) ctx.fillRect(px + 14.5, py, 1.5, 16);
+      } else {
+        ctx.fillStyle = '#39456e';
+        ctx.fillRect(px + 1, py + 1, 6, 6);
+        ctx.fillRect(px + 9, py + 9, 6, 6);
+        ctx.fillStyle = '#1c233b';
+        ctx.fillRect(px, py + 15, 16, 1);
+        ctx.fillRect(px + 7, py, 1, 16);
       }
 
       if (ch === 'G') {
@@ -4466,27 +4507,46 @@ class StarterWorldMap {
     }
 
     if (ch === '#') {
-      // 3D Beveled Stone Wall / Rampart with warm mossy highlights
+      // Eastward 2.5D Retaining Wall / Rampart with Mossy Top Cap, Vertical Struts & Lifebuoy
       const below = ty < this.rows - 1 ? this.mapGrid[ty + 1][tx] : '#';
       const isFront = below !== '#';
       if (isFront) {
-        ctx.fillStyle = 'rgba(18, 22, 32, 0.32)';
+        ctx.fillStyle = 'rgba(18, 14, 28, 0.40)';
         ctx.fillRect(px, py + 14, 16, 4);
-        ctx.fillStyle = '#8b93ab';
-        ctx.fillRect(px, py, 16, 7);
-        ctx.fillStyle = '#b4bdd4';
+        ctx.fillStyle = '#5b5270';
+        ctx.fillRect(px, py, 16, 6);
+        ctx.fillStyle = '#8b82a3';
         ctx.fillRect(px + 1, py + 1, 14, 3);
-        ctx.fillStyle = '#4c546b';
-        ctx.fillRect(px, py + 7, 16, 9);
-        ctx.fillStyle = '#2e3445';
-        ctx.fillRect(px, py + 11, 16, 1);
-        ctx.fillRect(px + 7, py + 7, 1, 9);
+        if (hash < 45) {
+          ctx.fillStyle = '#5cb856';
+          ctx.fillRect(px + (hash % 9), py + 4, 5, 2);
+        }
+        ctx.fillStyle = '#322945';
+        ctx.fillRect(px, py + 6, 16, 10);
+        ctx.fillStyle = '#211a30';
+        ctx.fillRect(px, py + 10, 16, 1);
+        ctx.fillRect(px + 7, py + 6, 1, 10);
+        if (tx % 3 === 0) {
+          ctx.fillStyle = '#4f4066';
+          ctx.fillRect(px + 1, py + 6, 3, 10);
+          ctx.fillStyle = '#1c1529';
+          ctx.fillRect(px + 2, py + 8, 1, 2);
+        }
+        if (tx % 7 === 2) {
+          ctx.fillStyle = '#e0483e';
+          ctx.fillRect(px + 10, py + 8, 4, 4);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(px + 11, py + 8, 2, 1);
+          ctx.fillRect(px + 11, py + 11, 2, 1);
+          ctx.fillStyle = '#211a30';
+          ctx.fillRect(px + 11, py + 9, 2, 2);
+        }
       } else {
-        ctx.fillStyle = '#68718a';
+        ctx.fillStyle = '#473e59';
         ctx.fillRect(px, py, 16, 16);
-        ctx.fillStyle = '#8a94b0';
+        ctx.fillStyle = '#6c6282';
         ctx.fillRect(px + 1, py + 1, 14, 6);
-        ctx.fillStyle = '#404759';
+        ctx.fillStyle = '#2c243b';
         ctx.fillRect(px, py + 8, 16, 2);
         ctx.fillRect(px + 7, py, 2, 16);
       }
@@ -4494,85 +4554,107 @@ class StarterWorldMap {
     }
 
     if (ch === 'R' || ch === 'B' || ch === 'D' || ch === 'C') {
-      // Cozy 16-bit Houses: Red Tile & Teal Tile Roofs, Warm Cream Walls, Flowerboxes
+      // Eastward Detailed Shopfronts & Houses: Striped Awnings, Potted Plants, Warm Windows
       const above = ty > 0 ? this.mapGrid[ty - 1][tx] : '#';
       const below = ty < this.rows - 1 ? this.mapGrid[ty + 1][tx] : '#';
       const isTopRoof = (above !== ch && above !== 'D' && !(ch === 'D' && (above === 'R' || above === 'B' || above === 'C'))) || (ch === 'C' && ty === 2);
       const isBottomWall = (below !== ch && below !== 'D');
 
-      const roof = ch === 'B' ? '#2c8a88' : ch === 'C' ? '#36689e' : '#c7483b';
-      const roofHi = ch === 'B' ? '#4db8b3' : ch === 'C' ? '#5890cc' : '#e66c5c';
-      const roofShade = ch === 'B' ? '#1b5c5b' : ch === 'C' ? '#23446b' : '#8a2b22';
+      const roof = ch === 'B' ? '#246b78' : ch === 'C' ? '#36588f' : '#c74538';
+      const roofHi = ch === 'B' ? '#3da3a6' : ch === 'C' ? '#5885bf' : '#eb6b54';
+      const roofShade = ch === 'B' ? '#17434d' : ch === 'C' ? '#213659' : '#7d231d';
 
       if (isTopRoof) {
+        ctx.fillStyle = '#1c172b';
+        ctx.fillRect(px, py + 1, 16, 15);
         ctx.fillStyle = roof;
-        ctx.fillRect(px, py + 2, 16, 14);
+        ctx.fillRect(px, py + 2, 16, 13);
         ctx.fillStyle = roofHi;
         ctx.fillRect(px, py + 2, 16, 5);
-        // Shingle pixel texture
         ctx.fillStyle = roofShade;
-        ctx.fillRect(px, py + 13, 16, 3);
+        ctx.fillRect(px, py + 12, 16, 3);
         ctx.fillRect(px + 2, py + 8, 5, 1);
         ctx.fillRect(px + 9, py + 10, 5, 1);
-        ctx.fillStyle = '#ffd452';
-        if (ch === 'C') ctx.fillRect(px, py + 2, 16, 1);
+        if (ch === 'C') {
+          ctx.fillStyle = '#ffd452';
+          ctx.fillRect(px, py + 2, 16, 1);
+        } else if (hash < 25) {
+          ctx.fillStyle = '#9aa3b8';
+          ctx.fillRect(px + 5, py + 4, 6, 4);
+          ctx.fillStyle = '#3b4254';
+          ctx.fillRect(px + 6, py + 5, 4, 2);
+        }
       } else {
         if (isBottomWall) {
-          ctx.fillStyle = 'rgba(18, 22, 32, 0.30)';
-          ctx.fillRect(px, py + 14, 16, 3);
+          ctx.fillStyle = 'rgba(20, 14, 30, 0.35)';
+          ctx.fillRect(px, py + 14, 16, 4);
         }
-        ctx.fillStyle = ch === 'C' ? '#f7f1e6' : '#f2e8d5';
+        ctx.fillStyle = ch === 'C' ? '#f5efe4' : ch === 'B' ? '#f2d085' : '#f0dfbe';
         ctx.fillRect(px, py, 16, 16);
-        ctx.fillStyle = 'rgba(30, 20, 14, 0.2)';
+        ctx.fillStyle = 'rgba(28, 20, 38, 0.24)';
         ctx.fillRect(px, py, 16, 3);
-        ctx.fillStyle = ch === 'C' ? '#c7b493' : '#734a2b';
+        ctx.fillStyle = ch === 'C' ? '#b5a382' : '#4a2e25';
         ctx.fillRect(px, py + 14, 16, 2);
         ctx.fillRect(px, py, 2, 16);
+
         if (ch === 'D') {
-          ctx.fillStyle = '#7a4724';
-          ctx.fillRect(px + 3, py + 2, 10, 14);
-          ctx.fillStyle = '#522d14';
-          ctx.fillRect(px + 4, py + 3, 8, 11);
-          ctx.fillStyle = '#ffd452';
-          ctx.fillRect(px + 10, py + 9, 2, 2);
+          ctx.fillStyle = '#1c172b';
+          ctx.fillRect(px + 2, py + 1, 12, 15);
+          ctx.fillStyle = '#a83c32';
+          ctx.fillRect(px + 3, py + 2, 10, 13);
+          ctx.fillStyle = '#5c2220';
+          ctx.fillRect(px + 4, py + 5, 8, 10);
+          ctx.fillStyle = '#ffeeb8';
+          ctx.fillRect(px + 2, py + 1, 12, 3);
+          ctx.fillStyle = '#d9483b';
+          ctx.fillRect(px + 4, py + 1, 2, 3);
+          ctx.fillRect(px + 8, py + 1, 2, 3);
+          ctx.fillRect(px + 12, py + 1, 2, 3);
+          ctx.fillStyle = '#52ad4d';
+          ctx.fillRect(px + 1, py + 11, 3, 3);
+          ctx.fillRect(px + 12, py + 11, 3, 3);
+          ctx.fillStyle = '#b5683c';
+          ctx.fillRect(px + 1, py + 14, 3, 2);
+          ctx.fillRect(px + 12, py + 14, 3, 2);
         } else if (tx % 2 === 0) {
-          ctx.fillStyle = '#52321d';
+          ctx.fillStyle = '#332229';
           ctx.fillRect(px + 4, py + 3, 8, 8);
-          ctx.fillStyle = ch === 'C' ? '#9eeeff' : '#ffea8f';
+          ctx.fillStyle = ch === 'C' ? '#9eeeff' : '#ffe385';
           ctx.fillRect(px + 5, py + 4, 6, 6);
-          ctx.fillStyle = '#52321d';
+          ctx.fillStyle = '#332229';
           ctx.fillRect(px + 7, py + 4, 2, 6);
           ctx.fillRect(px + 5, py + 6, 6, 2);
-          // Cozy flowerbox under window
-          ctx.fillStyle = '#734a2b';
+          ctx.fillStyle = '#593625';
           ctx.fillRect(px + 3, py + 11, 10, 2);
           ctx.fillStyle = '#5eb854';
           ctx.fillRect(px + 4, py + 10, 8, 1);
           ctx.fillStyle = '#ff6b8b';
           ctx.fillRect(px + 5, py + 10, 2, 1);
           ctx.fillRect(px + 9, py + 10, 2, 1);
+        } else if (hash < 28) {
+          ctx.fillStyle = '#4e9147';
+          ctx.fillRect(px + 5, py + 3, 4, 3);
+          ctx.fillRect(px + 7, py + 6, 3, 4);
         }
       }
       return;
     }
 
     if (ch === '~') {
-      // Cozy Sparkling Turquoise River with shoreline edge & lilypads
-      ctx.fillStyle = '#257fd4';
+      ctx.fillStyle = '#1e4b82';
       ctx.fillRect(px, py, 16, 16);
       const up = ty > 0 ? this.mapGrid[ty - 1][tx] : '~';
-      if (isGrassLike(up)) {
-        ctx.fillStyle = '#7a5838';
-        ctx.fillRect(px, py, 16, 2);
-        ctx.fillStyle = '#a8e8ff';
-        ctx.fillRect(px, py + 2, 16, 1.5);
+      if (isGrassLike(up) || up === '#') {
+        ctx.fillStyle = '#132f54';
+        ctx.fillRect(px, py, 16, 3);
+        ctx.fillStyle = '#8ad4f5';
+        ctx.fillRect(px, py + 3, 16, 1);
       }
       const wave = (Math.floor(this.tick / 16) + tx + ty) % 3 === 0;
-      ctx.fillStyle = wave ? '#c2f3ff' : '#4fa8f5';
+      ctx.fillStyle = wave ? '#b8edff' : '#3b7fc4';
       ctx.fillRect(px + 2, py + 6, 6, 1.5);
       ctx.fillRect(px + 8, py + 11, 5, 1.5);
       if (hash < 10) {
-        // Cute pixel lilypad
         ctx.fillStyle = '#3b8c47';
         ctx.fillRect(px + 5, py + 8, 5, 4);
         ctx.fillStyle = '#62bd68';
