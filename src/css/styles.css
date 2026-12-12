@@ -257,8 +257,7 @@ img, canvas {
 .banner-frame {
   position: relative;
   width: 100%;
-  flex: 1;
-  min-height: 460px;
+  height: clamp(360px, calc(100vh - 215px), 780px);
   background: #0d1224;
   overflow: hidden;
 }
