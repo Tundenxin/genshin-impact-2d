@@ -1682,6 +1682,59 @@ img, canvas {
   flex-wrap: wrap;
 }
 
+/* === AUTH & CO-OP MULTIPLAYER UI === */
+.auth-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.coop-input {
+  flex: 1;
+  background: #0d1424;
+  border: 2px solid var(--border-light);
+  color: #ffffff;
+  font-family: var(--font-px);
+  font-size: 13px;
+  padding: 6px 10px;
+  outline: none;
+}
+
+.coop-input:focus {
+  border-color: var(--gold);
+}
+
+.coop-chat-box {
+  width: 240px;
+  background: rgba(8, 12, 24, 0.85);
+  border: 2px solid rgba(160, 200, 245, 0.45);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  pointer-events: auto;
+  margin-bottom: 4px;
+}
+
+.coop-chat-log {
+  max-height: 82px;
+  overflow-y: auto;
+  font-size: 11px;
+  color: #e6f0ff;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.coop-chat-input-row {
+  display: flex;
+  gap: 4px;
+}
+
+.coop-chat-input-row .coop-input {
+  padding: 3px 6px;
+  font-size: 11px;
+}
+
 .boss-name {
   font-size: 13px;
   font-weight: 700;

@@ -56,6 +56,7 @@
         <button id="btn-mute" class="px-btn px-btn-sm" title="Âm thanh 8-bit">🔊</button>
         <button id="btn-lang" class="px-btn px-btn-sm" title="Ngôn ngữ">VI</button>
         <button id="btn-fullscreen" class="px-btn px-btn-sm" title="Toàn màn hình">⛶</button>
+        <button id="btn-auth" class="px-btn px-btn-sm" title="Tài Khoản">👤 <span id="auth-btn-label">Đăng Nhập</span></button>
       </div>
     </header>
 
@@ -182,13 +183,15 @@
         <div class="hud-top-right">
           <div class="hud-icon-bar">
             <button id="btn-hud-wish" class="hud-round-btn hud-btn-wish" title="Cầu Nguyện (Gacha)">✦</button>
+            <button id="btn-hud-coop" class="hud-round-btn" title="Nhiều Người Chơi (Co-op)">🌐</button>
             <button id="btn-hud-party" class="hud-round-btn" title="Thiết Lập Đội (L)">👥</button>
             <button id="btn-hud-guide" class="hud-round-btn" title="Mục tiêu / Nhiệm vụ">📖</button>
             <button id="btn-hud-bag" class="hud-round-btn" title="Balo (B)">🎒</button>
             <button id="btn-hud-char" class="hud-round-btn" title="Nhân Vật (C)">⚔</button>
+            <button id="btn-hud-auth" class="hud-round-btn" title="Tài Khoản">👤</button>
             <button id="btn-hud-fullscreen" class="hud-round-btn" title="Toàn màn hình">⛶</button>
           </div>
-          <div class="hud-ping">● 18 ms</div>
+          <div id="hud-ping-text" class="hud-ping">● 18 ms</div>
         </div>
 
         <!-- RIGHT SIDEBAR: 4-Slot Party Team with HP Bars -->
@@ -231,6 +234,13 @@
         <!-- BOTTOM-LEFT & BOTTOM-RIGHT: D-Pad + Genshin E/Q Skill Cluster -->
         <div class="world-touch-controls">
           <div class="hud-bottom-left">
+            <div id="coop-chat-box" class="coop-chat-box hidden">
+              <div id="coop-chat-log" class="coop-chat-log"></div>
+              <div class="coop-chat-input-row">
+                <input id="coop-chat-input" class="coop-input" type="text" maxlength="80" placeholder="Nhắn Co-op..." />
+                <button id="btn-coop-send" class="px-btn px-btn-sm px-btn-gold">Gửi</button>
+              </div>
+            </div>
             <div class="dpad">
               <div></div>
               <button class="dpad-btn" data-dir="up">▲</button>
@@ -239,7 +249,7 @@
               <button class="dpad-btn" data-dir="down">▼</button>
               <button class="dpad-btn" data-dir="right">▶</button>
             </div>
-            <div class="hud-uid">UID: 840022295</div>
+            <div id="hud-uid" class="hud-uid">UID: 840022295</div>
           </div>
           <div class="action-pad genshin-skill-cluster">
             <button id="btn-world-interact" class="px-btn px-btn-sm px-btn-gold interact-pill" disabled>
@@ -334,6 +344,63 @@
     </div>
   </div>
 
+  <!-- Auth (Login / Register) Modal -->
+  <div id="auth-backdrop" class="modal-backdrop hidden">
+    <div class="modal-window" style="width:min(420px,94vw)">
+      <div class="modal-header">
+        <h3 class="modal-title">👤 Tài Khoản Nhà Lữ Hành</h3>
+        <button id="btn-close-auth" class="px-btn px-btn-sm">✕</button>
+      </div>
+      <div class="modal-body" id="auth-modal-body">
+        <div id="auth-logged-in-view" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+          <div class="shop-card">
+            <div class="gold" style="font-weight:700;font-size:15px">✦ <span id="auth-user-display"></span></div>
+            <div style="font-size:12px;color:var(--text-muted)">UID: <span id="auth-uid-display"></span> • Dữ liệu Roll &amp; Map lưu riêng theo tài khoản</div>
+          </div>
+          <button id="btn-auth-logout" class="px-btn px-btn-sm">Đăng Xuất</button>
+        </div>
+        <div id="auth-form-view" style="display:flex;flex-direction:column;gap:10px">
+          <div class="auth-tabs">
+            <button id="tab-auth-login" class="px-btn px-btn-sm px-btn-gold">Đăng Nhập</button>
+            <button id="tab-auth-register" class="px-btn px-btn-sm">Đăng Ký</button>
+          </div>
+          <input id="auth-username" class="coop-input" type="text" maxlength="16" placeholder="Tên đăng nhập (3-16 ký tự)" />
+          <input id="auth-password" class="coop-input" type="password" maxlength="32" placeholder="Mật khẩu (tối thiểu 4 ký tự)" />
+          <div id="auth-error" style="font-size:12px;color:#ff6b4a;min-height:16px"></div>
+          <button id="btn-auth-submit" class="px-btn px-btn-gold">Đăng Nhập</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multiplayer Co-op Modal -->
+  <div id="coop-backdrop" class="modal-backdrop hidden">
+    <div class="modal-window" style="width:min(480px,94vw)">
+      <div class="modal-header">
+        <h3 class="modal-title">🌐 Nhiều Người Chơi (Co-op Mondstadt)</h3>
+        <button id="btn-close-coop" class="px-btn px-btn-sm">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:10px">
+        <div class="shop-card">
+          <div style="font-size:12px;color:var(--text-muted)">Trạng thái:</div>
+          <div id="coop-status-label" class="gold" style="font-weight:700">Chưa kết nối Co-op</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button id="btn-coop-create" class="px-btn px-btn-sm px-btn-gold">✦ Tạo Phòng Co-op</button>
+          <button id="btn-coop-copy" class="px-btn px-btn-sm hidden">📋 Copy Mã Phòng</button>
+          <button id="btn-coop-leave" class="px-btn px-btn-sm hidden">Rời Phòng</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="coop-room-input" class="coop-input" type="text" maxlength="8" placeholder="Nhập mã phòng (VD: 4821)" />
+          <button id="btn-coop-join" class="px-btn px-btn-sm px-btn-accent">Vào Phòng</button>
+        </div>
+        <div id="coop-members-list" class="shop-card" style="font-size:12px;color:#d6e4ff">
+          Chưa có đồng đội nào trong phòng. Mở tab khác hoặc gửi mã phòng cho bạn bè!
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Generic Modal Container -->
   <div id="modal-backdrop" class="modal-backdrop hidden">
     <div class="modal-window">
@@ -345,10 +412,12 @@
     </div>
   </div>
 
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="src/js/data.js"></script>
   <script src="src/js/sprites.js"></script>
   <script src="src/js/audio.js"></script>
   <script src="src/js/gacha.js"></script>
+  <script src="src/js/multiplayer.js"></script>
   <script src="src/js/wishAnim.js"></script>
   <script src="src/js/worldMap.js"></script>
   <script src="src/js/app.js"></script>

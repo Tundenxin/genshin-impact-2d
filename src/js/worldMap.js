@@ -202,6 +202,7 @@ class StarterWorldMap {
     this.activeCharId = null;
     this.partyIds = [];
     this.partyHp = {};
+    this.remotePlayers = new Map();
 
     // Player physics & combat state
     this.player = {
@@ -500,7 +501,7 @@ class StarterWorldMap {
 
   bindInput() {
     window.addEventListener('keydown', (e) => {
-      if (!this.isVisible()) return;
+      if (!this.isVisible() || this.isTypingInInput()) return;
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
         e.preventDefault();
       }
@@ -584,6 +585,82 @@ class StarterWorldMap {
   isVisible() {
     const view = document.getElementById('world-view');
     return view && !view.classList.contains('hidden');
+  }
+
+  isTypingInInput() {
+    const el = document.activeElement;
+    return el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA');
+  }
+
+  updateRemotePlayer(msg) {
+    const existing = this.remotePlayers.get(msg.senderId);
+    if (existing) {
+      existing.tx = msg.x;
+      existing.ty = msg.y;
+      existing.mapId = msg.mapId || 'mondstadt';
+      existing.charId = msg.charId || 'hutao';
+      existing.name = msg.name || 'Player';
+      existing.uid = msg.uid || '';
+      existing.facingLeft = !!msg.facingLeft;
+      existing.moving = !!msg.moving;
+      existing.lastSeen = Date.now();
+    } else {
+      this.remotePlayers.set(msg.senderId, {
+        id: msg.senderId,
+        x: msg.x,
+        y: msg.y,
+        tx: msg.x,
+        ty: msg.y,
+        mapId: msg.mapId || 'mondstadt',
+        charId: msg.charId || 'hutao',
+        name: msg.name || 'Player',
+        uid: msg.uid || '',
+        facingLeft: !!msg.facingLeft,
+        moving: !!msg.moving,
+        chatText: '',
+        chatTimer: 0,
+        lastSeen: Date.now()
+      });
+    }
+  }
+
+  removeRemotePlayer(id) {
+    this.remotePlayers.delete(id);
+  }
+
+  showRemoteChat(senderId, text) {
+    const rp = this.remotePlayers.get(senderId);
+    if (rp) {
+      rp.chatText = text;
+      rp.chatTimer = 260;
+    }
+  }
+
+  spawnRemoteAction(msg) {
+    if (msg.mapId && msg.mapId !== this.currentMapId) return;
+    const ch = ITEMS[msg.charId] || ITEMS.hutao;
+    const el = ch.element || 'anemo';
+    const col = (ELEMENTS[el] || ELEMENTS.anemo).color;
+    const dir = msg.facingLeft ? -1 : 1;
+    if (msg.action === 'attack' || msg.action === 'charged') {
+      this.slashes.push({
+        x: msg.x + dir * 14,
+        y: msg.y - 8,
+        dir,
+        combo: msg.combo || 0,
+        color: col,
+        infused: true,
+        charged: msg.action === 'charged',
+        life: 11,
+        maxLife: 11
+      });
+    } else if (msg.action === 'skillE') {
+      this.effects.push({ type: 'ring', x: msg.x, y: msg.y - 6, r: 4, maxR: 46, color: col, life: 18, maxLife: 18 });
+      this.spawnElementalBurst(msg.x, msg.y - 8, el, 18);
+    } else if (msg.action === 'burstQ') {
+      this.effects.push({ type: 'ring', x: msg.x, y: msg.y - 6, r: 6, maxR: 76, color: col, life: 24, maxLife: 24 });
+      this.spawnElementalBurst(msg.x, msg.y - 10, el, 30);
+    }
   }
 
   setDpad(dx, dy) {
@@ -734,6 +811,9 @@ class StarterWorldMap {
       const heal = Math.min(this.player.maxHp - this.player.hp, 1200);
       if (heal > 0) this.player.hp += heal;
       this.spawnElementalBurst(this.player.x, this.player.y - 10, 'electro', 6);
+    }
+    if (this.callbacks.onCoopAction) {
+      this.callbacks.onCoopAction('attack', { x: this.player.x, y: this.player.y, facingLeft: this.player.facingLeft, charId: ch.id, combo: this.player.attackCombo, mapId: this.currentMapId });
     }
   }
 
@@ -954,6 +1034,9 @@ class StarterWorldMap {
       if (heal > 0) this.player.hp += heal;
       this.spawnElementalBurst(this.player.x, this.player.y - 10, 'electro', 8);
     }
+    if (this.callbacks.onCoopAction) {
+      this.callbacks.onCoopAction('charged', { x: this.player.x, y: this.player.y, facingLeft: this.player.facingLeft, charId: ch.id, mapId: this.currentMapId });
+    }
   }
 
   castSkillE() {
@@ -1095,6 +1178,9 @@ class StarterWorldMap {
           this.damageEnemy(en, 14000, el, true, false);
         }
       }
+    }
+    if (this.callbacks.onCoopAction) {
+      this.callbacks.onCoopAction('skillE', { x: this.player.x, y: this.player.y, facingLeft: this.player.facingLeft, charId: ch.id, mapId: this.currentMapId });
     }
   }
 
@@ -1280,6 +1366,9 @@ class StarterWorldMap {
     if (ch.id !== 'raiden') {
       const prev = this.player.raidenResolve || 0;
       this.player.raidenResolve = Math.min(60, prev + 15);
+    }
+    if (this.callbacks.onCoopAction) {
+      this.callbacks.onCoopAction('burstQ', { x: this.player.x, y: this.player.y, facingLeft: this.player.facingLeft, charId: ch.id, mapId: this.currentMapId });
     }
   }
 
@@ -1752,10 +1841,12 @@ class StarterWorldMap {
     // Movement
     let dx = this.dpadDir.dx;
     let dy = this.dpadDir.dy;
-    if (this.keys['KeyW'] || this.keys['ArrowUp']) dy -= 1;
-    if (this.keys['KeyS'] || this.keys['ArrowDown']) dy += 1;
-    if (this.keys['KeyA'] || this.keys['ArrowLeft']) dx -= 1;
-    if (this.keys['KeyD'] || this.keys['ArrowRight']) dx += 1;
+    if (!this.isTypingInInput()) {
+      if (this.keys['KeyW'] || this.keys['ArrowUp']) dy -= 1;
+      if (this.keys['KeyS'] || this.keys['ArrowDown']) dy += 1;
+      if (this.keys['KeyA'] || this.keys['ArrowLeft']) dx -= 1;
+      if (this.keys['KeyD'] || this.keys['ArrowRight']) dx += 1;
+    }
 
     if (dx !== 0 || dy !== 0) {
       this.player.targetX = null;
@@ -2183,6 +2274,25 @@ class StarterWorldMap {
 
     if (this.portalCooldown > 0) {
       this.portalCooldown--;
+    }
+
+    // Interpolate Co-op remote players & emit local state
+    const now = Date.now();
+    for (const [rid, rp] of this.remotePlayers.entries()) {
+      rp.x += (rp.tx - rp.x) * 0.25;
+      rp.y += (rp.ty - rp.y) * 0.25;
+      if (rp.chatTimer > 0) rp.chatTimer--;
+      if (now - rp.lastSeen > 12000) this.remotePlayers.delete(rid);
+    }
+    if (this.tick % 3 === 0 && this.callbacks.onCoopState) {
+      this.callbacks.onCoopState({
+        x: Math.round(this.player.x * 10) / 10,
+        y: Math.round(this.player.y * 10) / 10,
+        facingLeft: this.player.facingLeft,
+        moving: this.player.moving,
+        charId: this.activeCharId || 'hutao',
+        mapId: this.currentMapId
+      });
     }
 
     if (this.callbacks.onInteractHint) {
@@ -2654,6 +2764,21 @@ class StarterWorldMap {
         facingLeft: e.facingLeft || false,
         bob: e.kind === 'slime' ? Math.round(Math.abs(Math.sin(this.tick * 0.09 + e.homeX)) * -3) : 0
       })),
+      ...Array.from(this.remotePlayers.values())
+        .filter(rp => rp.mapId === this.currentMapId)
+        .map(rp => {
+          const rCh = ITEMS[rp.charId] || ITEMS.hutao;
+          return {
+            kind: 'remote',
+            remote: rp,
+            x: rp.x,
+            y: rp.y,
+            sprite: rCh.sprite,
+            name: `[Co-op] ${rp.name}`,
+            facingLeft: rp.facingLeft,
+            bob: rp.moving ? (Math.floor(this.tick / 5) % 2 === 0 ? -2 : 0) : 0
+          };
+        }),
       {
         kind: 'player',
         x: this.player.x,
@@ -2810,9 +2935,10 @@ class StarterWorldMap {
         nameTags.push({
           x: (a.x - camX) * S,
           y: (dy - 4 - camY) * S,
-          name: a.name,
+          name: a.kind === 'remote' && a.remote.chatTimer > 0 ? `${a.name}: ${a.remote.chatText}` : a.name,
           isPlayer: a.kind === 'player',
-          isCompanion: a.kind === 'companion'
+          isCompanion: a.kind === 'companion',
+          isRemote: a.kind === 'remote'
         });
       }
     }

@@ -87,6 +87,24 @@ const I18N = {
 class App {
   constructor() {
     this.engine = new GachaEngine();
+    this.auth = new AuthManager();
+    if (this.auth.currentUser) {
+      this.engine.switchAccountSave(this.auth.currentUser.key);
+    }
+    this.authMode = 'login';
+    this.coop = new CoopManager({
+      onStatusChange: () => this.updateCoopUI(),
+      onRemoteState: (msg) => this.worldMap?.updateRemotePlayer(msg),
+      onRemoteAction: (msg) => this.worldMap?.spawnRemoteAction(msg),
+      onRemoteChat: (msg) => {
+        this.appendCoopChat(msg.name || 'Player', msg.text || '');
+        this.worldMap?.showRemoteChat(msg.senderId, msg.text || '');
+      },
+      onPeerLeave: (id) => {
+        this.worldMap?.removeRemotePlayer(id);
+        this.updateCoopUI();
+      }
+    });
     this.activeBannerIndex = 0;
     this.mode = 'wish';
     this.bannerRenderer = new BannerSceneRenderer(document.getElementById('banner-canvas'));
@@ -102,7 +120,9 @@ class App {
       onBossChestOpen: (onDone) => this.openBossChestSpinnerModal(onDone),
       onRegularChestOpen: () => this.openRegularChestSpinnerModal(),
       onSilverChestOpen: () => this.openSilverChestSpinnerModal(),
-      onPetrifiedTreeClaim: (onDone) => this.openPetrifiedTreeModal(onDone)
+      onPetrifiedTreeClaim: (onDone) => this.openPetrifiedTreeModal(onDone),
+      onCoopState: (state) => this.coop?.sendState({ ...state, name: this.auth.getDisplayName() }),
+      onCoopAction: (action, extra) => this.coop?.sendAction(action, { ...extra, name: this.auth.getDisplayName() })
     });
     this.currentPulls = [];
     this.revealIndex = 0;
@@ -117,12 +137,209 @@ class App {
     this.renderBannerTabs();
     this.applyLanguage();
     this.updateUI();
+    this.updateAuthUI();
+    this.updateCoopUI();
     this.startLoop();
 
     window.addEventListener('hd2d-sprite-loaded', () => {
       this.renderBannerTabs();
       if (this.worldMap) this.updateCombatHud();
     });
+  }
+
+  bindAuthAndCoopEvents() {
+    document.getElementById('btn-auth')?.addEventListener('click', () => this.openAuthModal());
+    document.getElementById('btn-hud-auth')?.addEventListener('click', () => this.openAuthModal());
+    document.getElementById('btn-close-auth')?.addEventListener('click', () => this.closeAuthModal());
+    document.getElementById('tab-auth-login')?.addEventListener('click', () => {
+      this.authMode = 'login';
+      document.getElementById('tab-auth-login')?.classList.add('px-btn-gold');
+      document.getElementById('tab-auth-register')?.classList.remove('px-btn-gold');
+      const submitBtn = document.getElementById('btn-auth-submit');
+      if (submitBtn) submitBtn.textContent = 'Đăng Nhập';
+      document.getElementById('auth-error')?.classList.add('hidden');
+    });
+    document.getElementById('tab-auth-register')?.addEventListener('click', () => {
+      this.authMode = 'register';
+      document.getElementById('tab-auth-register')?.classList.add('px-btn-gold');
+      document.getElementById('tab-auth-login')?.classList.remove('px-btn-gold');
+      const submitBtn = document.getElementById('btn-auth-submit');
+      if (submitBtn) submitBtn.textContent = 'Đăng Ký Tài Khoản';
+      document.getElementById('auth-error')?.classList.add('hidden');
+    });
+    const submitAuth = async () => {
+      const userEl = document.getElementById('auth-username');
+      const passEl = document.getElementById('auth-password');
+      const errEl = document.getElementById('auth-error');
+      const username = userEl ? userEl.value : '';
+      const password = passEl ? passEl.value : '';
+      const res = this.authMode === 'register'
+        ? await this.auth.register(username, password)
+        : await this.auth.login(username, password);
+      if (!res.ok) {
+        if (errEl) {
+          errEl.textContent = res.msgVi || 'Lỗi xác thực!';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+      if (errEl) errEl.classList.add('hidden');
+      if (passEl) passEl.value = '';
+      this.engine.switchAccountSave(res.user.key);
+      this.worldMap?.syncPartyWithInventory();
+      this.updateUI();
+      this.updateAuthUI();
+      this.closeAuthModal();
+      this.showWorldNotice(`Xin chào ${res.user.username}! (UID: ${res.user.uid})`);
+    };
+    document.getElementById('btn-auth-submit')?.addEventListener('click', submitAuth);
+    document.getElementById('auth-password')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submitAuth();
+    });
+    document.getElementById('btn-auth-logout')?.addEventListener('click', () => {
+      this.auth.logout();
+      this.engine.switchAccountSave('guest');
+      this.worldMap?.syncPartyWithInventory();
+      this.updateUI();
+      this.updateAuthUI();
+      this.closeAuthModal();
+      this.showWorldNotice('Đã đăng xuất! Đang dùng tài khoản Khách.');
+    });
+
+    document.getElementById('btn-hud-coop')?.addEventListener('click', () => this.openCoopModal());
+    document.getElementById('btn-close-coop')?.addEventListener('click', () => this.closeCoopModal());
+    document.getElementById('btn-coop-create')?.addEventListener('click', () => {
+      this.coop.createRoom({ name: this.auth.getDisplayName(), uid: this.auth.getUid() });
+      this.updateCoopUI();
+      this.showWorldNotice(`Đã tạo phòng Co-op: ${this.coop.roomCode}`);
+    });
+    document.getElementById('btn-coop-copy')?.addEventListener('click', () => {
+      if (!this.coop.roomCode) return;
+      navigator.clipboard?.writeText(this.coop.roomCode).catch(() => {});
+      this.showWorldNotice(`Đã sao chép mã phòng: ${this.coop.roomCode}`);
+    });
+    document.getElementById('btn-coop-join')?.addEventListener('click', () => {
+      const code = document.getElementById('coop-room-input')?.value || '';
+      if (!code.trim()) {
+        this.showWorldNotice('Vui lòng nhập mã phòng!');
+        return;
+      }
+      this.coop.joinRoom(code, { name: this.auth.getDisplayName(), uid: this.auth.getUid() });
+      this.updateCoopUI();
+      this.showWorldNotice(`Đang kết nối phòng ${this.coop.roomCode}...`);
+    });
+    document.getElementById('btn-coop-leave')?.addEventListener('click', () => {
+      this.coop.leave();
+      this.worldMap?.remotePlayers?.clear();
+      this.updateCoopUI();
+      this.showWorldNotice('Đã rời phòng Co-op.');
+    });
+
+    const sendChat = () => {
+      const input = document.getElementById('coop-chat-input');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      const name = this.auth.getDisplayName();
+      this.coop.sendChat(name, text);
+      this.appendCoopChat(name, text);
+      this.worldMap?.showRemoteChat('self', text);
+    };
+    document.getElementById('btn-coop-send')?.addEventListener('click', sendChat);
+    document.getElementById('coop-chat-input')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendChat();
+    });
+  }
+
+  openAuthModal() {
+    pixelAudio.click();
+    this.updateAuthUI();
+    document.getElementById('auth-backdrop')?.classList.remove('hidden');
+  }
+
+  closeAuthModal() {
+    document.getElementById('auth-backdrop')?.classList.add('hidden');
+  }
+
+  updateAuthUI() {
+    const user = this.auth.currentUser;
+    const label = document.getElementById('auth-btn-label');
+    if (label) label.textContent = user ? user.username : 'Đăng Nhập';
+    const uidEl = document.getElementById('hud-uid');
+    if (uidEl) uidEl.textContent = `UID: ${this.auth.getUid()}`;
+    const loggedInView = document.getElementById('auth-logged-in-view');
+    const formView = document.getElementById('auth-form-view');
+    if (user) {
+      loggedInView?.classList.remove('hidden');
+      formView?.classList.add('hidden');
+      const nameEl = document.getElementById('auth-user-display');
+      const uidProfileEl = document.getElementById('auth-uid-display');
+      if (nameEl) nameEl.textContent = user.username;
+      if (uidProfileEl) uidProfileEl.textContent = user.uid;
+    } else {
+      loggedInView?.classList.add('hidden');
+      formView?.classList.remove('hidden');
+    }
+  }
+
+  openCoopModal() {
+    pixelAudio.click();
+    this.updateCoopUI();
+    document.getElementById('coop-backdrop')?.classList.remove('hidden');
+  }
+
+  closeCoopModal() {
+    document.getElementById('coop-backdrop')?.classList.add('hidden');
+  }
+
+  updateCoopUI() {
+    const statusEl = document.getElementById('coop-status-label');
+    const copyBtn = document.getElementById('btn-coop-copy');
+    const leaveBtn = document.getElementById('btn-coop-leave');
+    const membersEl = document.getElementById('coop-members-list');
+    const chatBox = document.getElementById('coop-chat-box');
+    const pingEl = document.getElementById('hud-ping-text');
+
+    if (this.coop.roomCode) {
+      const count = this.coop.getMemberCount();
+      if (statusEl) {
+        statusEl.textContent = this.coop.connected
+          ? `Phòng: ${this.coop.roomCode} (${count} người) — Đã kết nối`
+          : `Phòng: ${this.coop.roomCode} — Đang kết nối P2P / Local Tab...`;
+      }
+      copyBtn?.classList.remove('hidden');
+      leaveBtn?.classList.remove('hidden');
+      chatBox?.classList.remove('hidden');
+      if (pingEl) pingEl.textContent = `Co-op (${count})`;
+    } else {
+      if (statusEl) statusEl.textContent = 'Chế độ Chơi Đơn (Chưa vào phòng)';
+      copyBtn?.classList.add('hidden');
+      leaveBtn?.classList.add('hidden');
+      chatBox?.classList.add('hidden');
+      if (pingEl) pingEl.textContent = '18 ms';
+    }
+
+    if (membersEl) {
+      const rows = [`<div style="color:#ffd166;">• ${this.auth.getDisplayName()} (Bạn — UID: ${this.auth.getUid()})</div>`];
+      this.coop.members.forEach((m) => {
+        rows.push(`<div>• ${m.name || 'Traveler'} (UID: ${m.uid || '----'})</div>`);
+      });
+      membersEl.innerHTML = rows.join('');
+    }
+  }
+
+  appendCoopChat(sender, text) {
+    const log = document.getElementById('coop-chat-log');
+    if (!log) return;
+    const row = document.createElement('div');
+    const strong = document.createElement('strong');
+    strong.style.color = '#ffd166';
+    strong.textContent = `${sender}: `;
+    row.appendChild(strong);
+    row.appendChild(document.createTextNode(text));
+    log.appendChild(row);
+    log.scrollTop = log.scrollHeight;
   }
 
   t(key) {
@@ -225,6 +442,7 @@ class App {
     });
 
     window.addEventListener('keydown', (e) => {
+      if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
       if (this.mode === 'world' && document.getElementById('modal-backdrop').classList.contains('hidden')) {
         if (e.code === 'KeyC') {
           pixelAudio.click();
@@ -290,6 +508,8 @@ class App {
     document.getElementById('btn-hud-guide')?.addEventListener('click', () => {
       this.showWorldNotice('Mục tiêu: Đánh Boss Thủ Vệ Di Tích ở phía Nam Mondstadt hoặc vào Bí Cảnh farm Thánh Di Vật!');
     });
+
+    this.bindAuthAndCoopEvents();
 
     // D-Pad touch / mouse hold bindings
     const dirMap = {

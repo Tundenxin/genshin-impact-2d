@@ -43,12 +43,21 @@ function createDefaultSave() {
 
 class GachaEngine {
   constructor() {
+    this.saveKey = localStorage.getItem('genshin2d_active_save_key') || SAVE_KEY;
+    this.state = this.load();
+  }
+
+  switchAccountSave(accountKey) {
+    this.saveKey = accountKey ? `genshin_2d_pixel_save_${accountKey}` : SAVE_KEY;
+    try {
+      localStorage.setItem('genshin2d_active_save_key', this.saveKey);
+    } catch {}
     this.state = this.load();
   }
 
   load() {
     try {
-      const raw = localStorage.getItem(SAVE_KEY);
+      const raw = localStorage.getItem(this.saveKey || SAVE_KEY);
       if (!raw) return createDefaultSave();
       const parsed = JSON.parse(raw);
       const def = createDefaultSave();
@@ -85,7 +94,7 @@ class GachaEngine {
 
   save() {
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(this.state));
+      localStorage.setItem(this.saveKey || SAVE_KEY, JSON.stringify(this.state));
     } catch {
       // Ignore quota issues
     }
