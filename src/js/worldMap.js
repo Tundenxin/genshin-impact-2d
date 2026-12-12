@@ -3117,8 +3117,8 @@ class StarterWorldMap {
       }
       const isGojoSpr = a.sprite === 'char_gojo';
       const isRaidenSpr = a.sprite === 'char_raiden';
-      const dw = isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isFurinaAnim ? 24 : isGojoSpr ? 20 : isRaidenSpr ? 23 : 22;
-      const dh = isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 16 : isFurinaAnim ? 28 : isGojoSpr ? 30 : isRaidenSpr ? 28 : 26;
+      const dw = isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isFurinaAnim ? 24 : isGojoSpr ? 20 : isRaidenSpr ? 24 : 22;
+      const dh = isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 16 : isFurinaAnim ? 28 : isGojoSpr ? 30 : isRaidenSpr ? 30 : 26;
       const dx = Math.floor(a.x - dw / 2);
       const dy = Math.floor(a.y - dh + 2 + a.bob);
 
