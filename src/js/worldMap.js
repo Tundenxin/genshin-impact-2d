@@ -3646,8 +3646,8 @@ class StarterWorldMap {
     const walkBob = this.player.moving ? Math.sin(this.tick * 0.28) : Math.sin(this.tick * 0.08) * 0.3;
 
     let angle = wpn.weaponType === 'bow' ? -0.22 : wpn.weaponType === 'polearm' ? 0.22 : 0.32;
-    let handX = actor.x + dir * (dw * 0.36);
-    let handY = dy + dh * 0.73 + walkBob * 0.9;
+    let handX = actor.x + dir * (dw * 0.34);
+    let handY = dy + dh * 0.67 + walkBob * 0.8;
 
     if (this.player.moving && this.player.attackTimer <= 0) {
       handX += dir * walkBob * 0.6;

@@ -1337,99 +1337,88 @@ function buildCustomPixelSprite(rows, palette) {
 const CUSTOM_CHAR_SPRITES = {
   char_aether: {
     palette: {
-      O: '#181424', // dark outline
-      H: '#f0c850', // gold hair
-      L: '#fff2a6', // hair highlight
-      D: '#c7972e', // hair shadow
+      O: '#181424', // outline
+      H: '#f2cb52', // gold hair
+      L: '#fff3aa', // hair highlight
+      D: '#c9972c', // hair shadow
       S: '#ffe0c8', // skin
-      P: '#f2b8a2', // blush / skin shade
       E: '#e39e24', // amber eye
       B: '#151524', // pupil
-      W: '#f7f8fc', // white scarf / star
-      G: '#f2c144', // gold trim / cape
-      K: '#c99326', // cape shadow
-      T: '#3b2422', // dark brown crop-top & pants
+      W: '#f7f8fc', // white scarf & star buckle
+      G: '#f2c144', // gold trim & cape
+      K: '#c79124', // cape shadow
+      T: '#3b2422', // dark brown outfit
       M: '#593632', // brown highlight
-      A: '#221b24', // dark boots / belt
+      A: '#221b24', // boots / belt
     },
     rows: [
-      '...........OO...........',
-      '..........OLHO..........',
-      '........OOOHOOO.........',
-      '.......OHHLHHHHO........',
-      '......OHLLHHHHHHO.......',
-      '.....OHHHDDDDHHHHO......',
-      '.....OHHHOSSOHHHHO......',
-      '....OHHHOSSSSOHHHHO.....',
-      '....ODHOBS..SBOHDO......',
-      '....ODHOSESSESOHDO......',
-      '...OHO.OSPS..SPSO.......',
-      '...OHO..OSSSSSSO........',
-      '..ODHO.OOWWWWWGOO.......',
-      '..OHDOOWWWWGWWWWOO......',
-      '..OHO.OWOTTTTTOGGO......',
-      '..ODO.O.OTTGTTTOGGO.....',
-      '.OHDO...OTTTTTO.OGKO....',
-      '.OWO....OSSSSSO..OGKO...',
-      '........OAAWAAO...OGKO..',
-      '.......OOTTTTTOO..OGKO..',
-      '.......OTTMTTMTO...OGKO.',
-      '.......OTTM.MTTO....OKKO',
-      '.......OGGO.OGGO.....OO.',
-      '.......OAAO.OAAO........',
-      '.......OAAO.OAAO........',
-      '.......OAAO.OAAO........',
-      '.......OOOO.OOOO........',
-      '........................'
+      '.........OO.........',
+      '........OLHO........',
+      '......OOOHOOO.......',
+      '.....OHHLHHHHO......',
+      '....OHLLHHHHHHO.....',
+      '....OHHHDDHHHHHO....',
+      '....OHHOSSOHHHHO....',
+      '...OHHOSSSSOHHHHO...',
+      '...ODHOBSSBOHDO.....',
+      '...ODHOSESSESHDO....',
+      '..OHO.OSSSSSSO......',
+      '..OHO..OOOOOO.......',
+      '..ODHOOWWWWWGOO.....',
+      '.O.OHOWWWWGWWWOO....',
+      '.O.OOOTTTTTTTTGO....',
+      '.....OTTGTTTTTGO....',
+      '....OSOTTTTTTOSO....',
+      '.....O.OSSSSO.O.....',
+      '......OOAAWAAOO.....',
+      '......OTTTTTTTO.....',
+      '......OTTM.MTTO.....',
+      '......OGGO.OGGO.....',
+      '......OAAO.OAAO.....',
+      '......OOOO.OOOO.....'
     ]
   },
   char_lumine: {
     palette: {
-      O: '#181424', // dark outline
-      H: '#f5d873', // light blonde hair
-      L: '#fff6c4', // hair highlight
-      D: '#d4ac44', // hair shadow
+      O: '#181424', // outline
+      H: '#f7dc7e', // blonde hair
+      L: '#fff7c7', // hair highlight
+      D: '#d4ab42', // hair shadow
       S: '#ffe4d4', // skin
-      P: '#f5beac', // blush
       E: '#e39e24', // amber eye
       B: '#151524', // pupil
       F: '#ffffff', // Inteyvat flower white
-      C: '#78d0ff', // Inteyvat center / blue gem
-      Q: '#8ccfff', // light blue scarf / inner skirt
-      R: '#5ea7e0', // scarf shadow
+      C: '#78d0ff', // blue center / gem
+      Q: '#8ccfff', // light blue ribbon
       W: '#f7f9ff', // white dress & boots
       V: '#dce8fa', // dress shade
       G: '#e6bd4c', // gold trim
     },
     rows: [
-      '..........OOOO..........',
-      '........OOHLLHOO........',
-      '.......OHLLHHHHHO.......',
-      '......OHLHHHHFFFO.......',
-      '.....OHHHHHHFCFFFO......',
-      '.....OHHHDDHHFFFO.......',
-      '....OHHHOSSOHHHO........',
-      '....OHHOSSSSOHHHO.......',
-      '....ODHOBSSSBODHO.......',
-      '....ODHOSESSESODHO......',
-      '....OHDOSSSSSSODHO......',
-      '...OQQO.OSSSSO.OHO......',
-      '..OQQO..OOWWGO..OO......',
-      '.OQRO..OWWCCWWO.........',
-      '.OQO..OSOWWWWOSO........',
-      'OQQO..O.OWVVWWO.O.......',
-      'ORO....OWWWWWWWOO.......',
-      '.O....OWWWGWWGWWO.......',
-      '.....OWWVWVWWVWVWO......',
-      '.....OGWWWWQQWWWWGO.....',
-      '.....OOGOOQ..QOOOGO.....',
-      '.......OSSO..OSSO.......',
-      '.......OWWO..OWWO.......',
-      '.......OGGO..OGGO.......',
-      '.......OWWO..OWWO.......',
-      '.......OWWO..OWWO.......',
-      '.......OOOO..OOOO.......',
-      '........................'
+      '........OOOO........',
+      '......OOHLLHOO......',
+      '.....OHLLHHHHHO.....',
+      '....OHLHHHHFFFO.....',
+      '....OHHHHHFCFFFO....',
+      '....OHHHDDHFFFO.....',
+      '...OHHHOSSOHHHO.....',
+      '...OHHOSSSSOHHHO....',
+      '...ODHOBSSSBODHO....',
+      '...ODHOSESSESODHO...',
+      '...OHDOSSSSSSODHO...',
+      '..OQQO.OSSSSO.OHO...',
+      '..OQO..OOWWGO..O....',
+      '..OQO.OWWCCWWO......',
+      '...O.OSOWWWWOSO.....',
+      '.....O.OWVVWWO......',
+      '....OSOWWWWWWWOO....',
+      '.....OOWWGWWGWWO....',
+      '.....OWWVWVWWVWWO...',
+      '.....OGWWWWQQWWGO...',
+      '......OOSSO.OSSOO...',
+      '.......OWWO.OWWO....',
+      '.......OGGO.OGGO....',
+      '.......OOOO.OOOO....'
     ]
   }
 };
