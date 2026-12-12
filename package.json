@@ -2,8 +2,5 @@
   "name": "genshin-impact-2d",
   "version": "1.0.0",
   "private": true,
-  "description": "Genshin Impact 2D Pixel Wish Simulator & Playable Mondstadt 2.5D Map",
-  "scripts": {
-    "build": "echo Static site ready for Vercel"
-  }
+  "description": "Genshin Impact 2D Pixel Wish Simulator & Playable Mondstadt 2.5D Map"
 }
