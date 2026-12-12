@@ -1176,19 +1176,19 @@ class StarterWorldMap {
     this.player.blackFlashDimTimer = 24;
     this.player.shakeTimer = 10;
 
-    const fx = this.player.x + dir * 16;
+    const fx = this.player.x + dir * 14;
     const fy = this.player.y - 9;
-    this.effects.push({ type: 'black_flash', x: fx, y: fy, dir, life: 16, maxLife: 16 });
-    this.effects.push({ type: 'ring', x: fx, y: fy, r: 3, maxR: 38, color: '#ff2e4c', life: 14, maxLife: 14 });
-    this.effects.push({ type: 'ring', x: fx, y: fy, r: 2, maxR: 22, color: '#140812', life: 12, maxLife: 12 });
-    for (let p = 0; p < 12; p++) {
-      const ang = (Math.PI * 2 * p) / 12 + Math.random() * 0.3;
-      const spd = 1.0 + Math.random() * 1.8;
+    this.effects.push({ type: 'black_flash', x: fx, y: fy, dir, life: 14, maxLife: 14 });
+    this.effects.push({ type: 'ring', x: fx, y: fy, r: 2, maxR: 20, color: '#ff2e4c', life: 12, maxLife: 12 });
+    this.effects.push({ type: 'ring', x: fx, y: fy, r: 1, maxR: 12, color: '#140812', life: 10, maxLife: 10 });
+    for (let p = 0; p < 8; p++) {
+      const ang = (Math.PI * 2 * p) / 8 + Math.random() * 0.3;
+      const spd = 0.7 + Math.random() * 0.9;
       this.particles.push({
         x: fx, y: fy,
         vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
         color: p % 2 === 0 ? '#ff2442' : '#160812',
-        size: 2.3, life: 15
+        size: 1.5, life: 12
       });
     }
     this.addFloatingText(this.player.x, this.player.y - 28 - hitIdx * 6, lang === 'vi' ? '⚡ HẮC THIỂM!' : '⚡ BLACK FLASH!', '#ff3858');
@@ -3776,28 +3776,28 @@ class StarterWorldMap {
         ctx.save();
         ctx.globalAlpha = Math.min(1, pct * 1.4);
         ctx.shadowColor = '#ff1e42';
-        ctx.shadowBlur = 18;
-        // Jagged black & crimson lightning bolts
+        ctx.shadowBlur = 10;
+        // Compact jagged black & crimson lightning bolts
         for (let b = 0; b < 6; b++) {
-          const ang = (Math.PI * 2 * b) / 6 + (ef.maxLife - ef.life) * 0.18;
-          const r1 = 6;
-          const r2 = 16 + (b % 2) * 8;
-          const r3 = 28 + (b % 3) * 6;
+          const ang = (Math.PI * 2 * b) / 6 + (ef.maxLife - ef.life) * 0.2;
+          const r1 = 3;
+          const r2 = 8 + (b % 2) * 4;
+          const r3 = 14 + (b % 3) * 3;
           ctx.strokeStyle = b % 2 === 0 ? '#0d050a' : '#ff2442';
-          ctx.lineWidth = b % 2 === 0 ? 3 : 1.8;
+          ctx.lineWidth = b % 2 === 0 ? 1.8 : 1.2;
           ctx.beginPath();
           ctx.moveTo(ef.x + Math.cos(ang) * r1, ef.y + Math.sin(ang) * r1);
           ctx.lineTo(ef.x + Math.cos(ang + 0.35) * r2, ef.y + Math.sin(ang + 0.35) * r2);
           ctx.lineTo(ef.x + Math.cos(ang - 0.15) * r3, ef.y + Math.sin(ang - 0.15) * r3);
           ctx.stroke();
         }
-        // Pitch-black core with crimson rim
+        // Compact pitch-black core with crimson rim
         ctx.fillStyle = '#090307';
         ctx.beginPath();
-        ctx.arc(ef.x, ef.y, 9 * pct + 3, 0, Math.PI * 2);
+        ctx.arc(ef.x, ef.y, 4.5 * pct + 1.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.strokeStyle = '#ff3858';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.4;
         ctx.stroke();
         ctx.restore();
       } else if (ef.type === 'gojo_red') {
@@ -4412,28 +4412,43 @@ class StarterWorldMap {
       if (actor.kind === 'player' && this.player.attackTimer > 0) {
         ctx.save();
         const isOneHand = this.player.gojoPunchStyle === 'one_hand';
-        const punchReach = isOneHand ? 11 : 8;
-        const fistY = dy + dh * 0.56;
-        if (isOneHand) {
-          // 1-hand Black Flash punch
-          ctx.fillStyle = '#14060d';
-          ctx.strokeStyle = '#ff2e4c';
-          ctx.lineWidth = 1.5;
+        const dur = isOneHand ? 10 : (this.player.attackDuration || 12);
+        const p = Math.max(0, Math.min(1, 1 - this.player.attackTimer / dur));
+        const thrust = Math.sin(p * Math.PI);
+        const shoulderX = actor.x + dir * 2;
+        const shoulderY = dy + dh * 0.56;
+        const drawArmFist = (fx, fy, glowCol, isDark) => {
+          ctx.strokeStyle = '#181424';
+          ctx.lineWidth = 4.2;
+          ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.arc(actor.x + dir * punchReach, fistY, 3.6, 0, Math.PI * 2);
+          ctx.moveTo(shoulderX, shoulderY);
+          ctx.lineTo(fx, fy);
+          ctx.stroke();
+          ctx.strokeStyle = '#262b4f';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(shoulderX, shoulderY);
+          ctx.lineTo(fx, fy);
+          ctx.stroke();
+          ctx.fillStyle = isDark ? '#14060d' : '#ffe4d4';
+          ctx.strokeStyle = glowCol;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(fx, fy, isDark ? 2.8 : 2.3, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
+        };
+        if (isOneHand) {
+          // 1-hand Black Flash lunge punch
+          drawArmFist(actor.x + dir * (4 + thrust * 9), shoulderY - thrust * 1.5, '#ff2e4c', true);
         } else {
-          // 2-hand bare-handed combo punches
-          ctx.fillStyle = '#ffe4d4';
-          ctx.strokeStyle = '#58d8ff';
-          ctx.lineWidth = 1.2;
-          for (const oy of [-3, 3]) {
-            ctx.beginPath();
-            ctx.arc(actor.x + dir * punchReach, fistY + oy, 2.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-          }
+          // Animated 2-hand martial arts combo (alternating jab/cross, then double-palm finisher)
+          const c = this.player.attackCombo || 0;
+          const r1 = c === 2 ? (4 + thrust * 8) : c === 0 ? (4 + thrust * 9) : (2 + thrust * 2.5);
+          const r2 = c === 2 ? (4 + thrust * 8) : c === 1 ? (4 + thrust * 9) : (2 + thrust * 2.5);
+          drawArmFist(actor.x + dir * r1, shoulderY - 2.5 - (c === 0 ? thrust : 0), '#58d8ff', false);
+          drawArmFist(actor.x + dir * r2, shoulderY + 2.5 + (c === 1 ? thrust : 0), '#b466ff', false);
         }
         ctx.restore();
       }
