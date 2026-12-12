@@ -1617,44 +1617,46 @@ const CUSTOM_CHAR_SPRITES = {
   },
   char_nahida: {
     palette: {
-      O: '#1c172b', // Eastward outline
-      W: '#f4faee', // snow-white hair & dress
-      H: '#dcebd5', // pale sage hair shade
-      G: '#68d448', // dendro leaf green
-      L: '#b8ff96', // leaf highlight
-      T: '#2e8c45', // deep emerald trim
-      Y: '#f2c94c', // gold ornament
-      S: '#ffe6da', // skin
-      P: '#f5a6a6', // blush
-      E: '#5cd943', // dendro eye
+      O: '#162118', // deep forest-black outline
+      W: '#f7fcf2', // snow white hair & petal dress
+      H: '#dcead4', // soft sage hair shadow
+      G: '#6ee64c', // bright dendro leaf green
+      L: '#bdff9e', // bright leaf highlight
+      T: '#237538', // deep emerald collar & sash
+      Y: '#ebd059', // warm gold trim & jewel
+      S: '#ffe8dc', // pale skin
+      P: '#f5a8a8', // soft blush
+      E: '#38c738', // vivid dendro iris
     },
     rows: [
-      '..........OO..........',
-      '.........OGLO.........',
-      '.......OOOWGGOO.......',
-      '.....OOWWWWWWWOO......',
-      '....OWWWWWWWWWWWO.....',
-      '...OWWWHHHHHHHWWWO....',
-      '...OWWOSSSOSSOWWWO....',
-      '...OWWOSESSESOWWWO....',
-      '...OHWOSPSSSPOWWHO....',
-      '...OHH.OSSSSO.OHHO....',
-      '...OWO.OTGGTO.OWHO....',
-      '...OYOOWWWWWWOOWHO....',
-      '...OWOOWWTTWWO.OHHO...',
-      '...O.OSOWWWWOSO.OO....',
-      '.....OOWWWWWWO........',
-      '.....OWWWTGTWWO.......',
-      '....OWWWWWWWWWWO......',
-      '....OWGWWWWWWGWO......',
-      '.....OOOGYYGOOO.......',
-      '.......OSSOSSO........',
-      '.......OSS.SSO........',
-      '.......OYY.YYO........',
-      '.......OSS.SSO........',
-      '.......OOO.OOO........',
-      '......................',
-      '......................'
+      '.............OOO........',
+      '......OOOOOOOGYGO.......',
+      '....OOWWWWWWOYLYGO......',
+      '...OWWWWWWWWOLLGGOO.....',
+      '..OWWWWWWWWWOLGYLWWO....',
+      '..OWWWWHHHHHOOGYOWWWO...',
+      '.OWWWHOSSSOSSOOWOWWWWO..',
+      '.OWWHOSEWSSWEOSHOWWWHO..',
+      '.OHWWOSEGSSGEOSHOWWGHO..',
+      '.OHHWOOPSSSSPO.OOWWGDO..',
+      '..OWWO..OSSSSO..OGGDO...',
+      '...OO..OTTTTYTO..OOO....',
+      '......OTWWWWWWTO........',
+      '.....OWWWWWWWWWWO.......',
+      '....OWGGWWWWWWGTTGO.....',
+      '....OWGOWWWWGWOOGTGO....',
+      '....OWOOWWYYWWO..OGGO...',
+      '....OSOOWWWWWWO...OOO...',
+      '.....O.OWGWWGWO.........',
+      '.......OGWGGWGO.........',
+      '........OSSSSO..........',
+      '........OSSSSO..........',
+      '........OSS.SSO.........',
+      '........OGY.GYO.........',
+      '........OTG.GTO.........',
+      '........OOO.OOO.........',
+      '........................',
+      '........................'
     ]
   }
 };
@@ -2407,7 +2409,7 @@ const CHAR_STYLE_META = {
   char_furina: { hair: '#f2f6ff', hairSh: '#d6dff2', coat: '#1c2659', hatTop: 0.30, faceTop: 0.42, faceBot: 0.58 },
   char_hutao:  { hair: '#54322b', hairSh: '#361f1b', coat: '#2b181f', hatTop: 0.25, faceTop: 0.28, faceBot: 0.45 },
   char_raiden: { hair: '#3c2463', hairSh: '#271645', coat: '#7249a8', hatTop: 0.14, faceTop: 0.28, faceBot: 0.48 },
-  char_nahida: { hair: '#f4faee', hairSh: '#dcebd5', coat: '#f4faee', hatTop: 0.18, faceTop: 0.26, faceBot: 0.42 },
+  char_nahida: { hair: '#f7fcf2', hairSh: '#dcead4', coat: '#237538', hatTop: 0.16, faceTop: 0.25, faceBot: 0.44 },
   char_aether: { hair: '#f5dc96', hairSh: '#d4b36a', coat: '#f4f7ff', hatTop: 0.18, faceTop: 0.28, faceBot: 0.46 },
   char_lumine: { hair: '#f7e09e', hairSh: '#d6b66e', coat: '#f7f9ff', hatTop: 0.18, faceTop: 0.28, faceBot: 0.46 },
 };
