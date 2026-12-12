@@ -2081,11 +2081,9 @@ class StarterWorldMap {
 
       if (dx < -0.1) this.player.facingLeft = true;
       else if (dx > 0.1) this.player.facingLeft = false;
-      if (Math.abs(dx) >= Math.abs(dy) * 0.85 && Math.abs(dx) > 0.1) {
-        this.player.facingDir = 'side';
-      } else if (dy < -0.1) {
+      if (dy < -0.1) {
         this.player.facingDir = 'up';
-      } else if (dy > 0.1) {
+      } else if (dy > 0.1 || Math.abs(dx) > 0.1) {
         this.player.facingDir = 'down';
       }
 

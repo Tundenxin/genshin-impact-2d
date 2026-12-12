@@ -2574,7 +2574,7 @@ function getDirectionalCharFrame(spriteKey, dir = 'down', state = 'idle', tick =
   if (spriteKey === 'char_furina' && (state === 'attack' || state === 'skill' || state === 'hit')) {
     return getFurinaAnimFrame(state, tick);
   }
-  const d = (dir === 'up' || dir === 'side') ? dir : 'down';
+  const d = dir === 'up' ? 'up' : 'down';
   const s = (state === 'run' || state === 'walk') ? state : 'idle';
   const speed = s === 'run' ? 5 : s === 'walk' ? 7 : 18;
   const frameIdx = Math.floor(tick / speed) % 6;
