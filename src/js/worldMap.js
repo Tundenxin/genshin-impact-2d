@@ -11,62 +11,6 @@ const STARTER_TRAVELER = {
   sprite: 'char_traveler'
 };
 
-// 36 columns x 52 rows Authentic Mondstadt Map ("Thành Mondstadt" + Cider Lake + Adventure Zone + Boss Arena)
-const MONDSTADT_MAP = [
-  '####################################', // 0  North City Ramparts
-  '#TTT..ff.....CCCCCCCCCC.....ff..TTT#', // 1  Favonius Cathedral (cols 13..22, center 18.0)
-  '#............CCCCCCCCCC............#', // 2
-  '#..ff........CCCCCCCCCC........ff..#', // 3
-  '#....MMM.....CCCCDDCCCC...BBBBBB...#', // 4  West Windmill (5..7) & Angel's Share (26..31)
-  '#....MMM...pppppppppppp...BBBBBB...#', // 5
-  '#....MMM...pppppppppppp...BBBBDB...#', // 6
-  '#..T.......ppppppAApppp.......L..T.#', // 7  Anemo Archon Barbatos Statue (cols 17..18 -> center 18.0)
-  '#......ff..ppppppAApppp..ff........#', // 8
-  '#..RRRRRRR.pppppppppppp............#', // 9  Knights of Favonius HQ (cols 3..9)
-  '#..RRRRRRR..pppppppppp.....MMM.....#', // 10 East Windmill (cols 27..29 -> center 28.5)
-  '#..RRRRRRR..pppppppppp.....MMM.....#', // 11
-  '#..RRRDRRR..ppppppWWpp.....MMM.....#', // 12 Central Fountain (cols 17..18 -> center 18.0)
-  '#....L......ppppppWWpp......L......#', // 13
-  '#...........pppppppppp..RRRRRR.....#', // 14 Good Hunter & Adventurers' Guild (cols 24..29)
-  '#..ff.......pppppppppp..RRRRRR..ff.#', // 15
-  '#......T.....pppppppp...RRDRRR.....#', // 16
-  '###..L........pppppp........L....###', // 17
-  '################GGGG################', // 18 Main Mondstadt Gatehouse (cols 16..19 -> center 18.0)
-  '~~~~~~~~~~~~~~~~SSSS~~~~~~~~~~~~~~~~', // 19 Cider Lake (~) & Stone Bridge (SSSS)
-  '~~~~~~~~~~~~~~~~SSSS~~~~~~~~~~~~~~~~', // 20
-  '~~~~~~~~~~~~~~~~SSSS~~~~~~~~~~~~~~~~', // 21
-  '~~~~~~~~~~~~~~~~SSSS~~~~~~~~~~~~~~~~', // 22
-  '~~~~~~~~~~~~~~~~SSSS~~~~~~~~~~~~~~~~', // 23
-  '~~~~~~~~~~~~~~~~SSSS~~~~~~~~~~~~~~~~', // 24
-  '~~~~~~~~~~~~~~~~SSSS~~~~~~~~~~~~~~~~', // 25
-  '#...............pppp...............#', // 26 Safe South Bridge Plaza & Waypoint
-  '#..T....ff......pppp......ff....T..#', // 27
-  '#...............pppp...............#', // 28
-  '#......T....##pppppppp##....T......#', // 29 Whispering Woods Ruin Courtyard
-  '#...........#pppppppppp#...........#', // 30
-  '#..ff.......pppppppppppp.......ff..#', // 31 Artifact Domain Courtyard
-  '#...........pppppppppppp...........#', // 32
-  '#..T........pppppppppppp........T..#', // 33
-  '#...........pppppppppppp...........#', // 34
-  '#...........#pppppppppp#...........#', // 35
-  '#......ff...##pppppppp##...ff......#', // 36
-  '#..T............pppp............T..#', // 37 Path South to Lower Boss Arena
-  '#......ff.......pppp.......ff......#', // 38
-  '#..T............pppp............T..#', // 39
-  '#...........##pppppppp##...........#', // 40 Lower Ruin Guard Boss Arena
-  '#...........#pppppppppp#...........#', // 41
-  '#..ff.......pppppppppppp.......ff..#', // 42
-  '#...........pppppppppppp...........#', // 43
-  '#..T........pppppppppppp........T..#', // 44 Ruin Guard Boss Center (18.0, 44.5)
-  '#...........pppppppppppp...........#', // 45
-  '#...........#pppppppppp#...........#', // 46
-  '#......ff...##pppppppp##...ff......#', // 47
-  '#..T............................T..#', // 48
-  '#TTT....ff................ff....TTT#', // 49
-  '#..................................#', // 50
-  '####################################'  // 51
-];
-
 // 24 columns x 18 rows Artifact Domain Dungeon ("Bí Cảnh: Vô Vọng Uyển")
 const DOMAIN_MAP = [
   '########################', // 0
@@ -89,41 +33,44 @@ const DOMAIN_MAP = [
   '########################'  // 17
 ];
 
-const SOLID_TILES = new Set(['#', 'T', 'R', 'B', 'D', 'W', 'L', 'C', 'M', 'A', '~']);
+const DOMAIN_SOLIDS = new Set(['#', 'L']);
+const DOMAIN_MINIMAP = { '#': '#555577', p: '#73789a', L: '#b5a577' };
 
 const MAP_DEFINITIONS = {
   mondstadt: {
     id: 'mondstadt',
-    nameVi: 'THÀNH MONDSTADT (2D MAP)',
-    nameEn: 'MONDSTADT CITY (2D MAP)',
-    grid: MONDSTADT_MAP,
-    spawn: { x: 18.0 * 16, y: 15.2 * 16 },
+    nameVi: 'THÀNH MONDSTADT',
+    nameEn: 'MONDSTADT CITY',
+    grid: MONDSTADT_GRID,
+    solidTiles: MONDSTADT_SOLIDS,
+    minimap: MONDSTADT_MINIMAP,
+    spawn: MONDSTADT_SPAWN,
     portals: [
       {
         id: 'wp_plaza',
-        x: 15.0 * 16,
-        y: 13.0 * 16,
+        x: 28.5 * 16,
+        y: 16.5 * 16,
         targetMap: 'mondstadt',
-        targetX: 18.0 * 16,
-        targetY: 26.8 * 16,
+        targetX: MONDSTADT_LANDING.x,
+        targetY: MONDSTADT_LANDING.y,
         labelVi: 'Trụ Dịch Chuyển → Khu Phiêu Lưu (F)',
         labelEn: 'Waypoint → Adventure Zone (F)'
       },
       {
         id: 'wp_south',
-        x: 15.2 * 16,
-        y: 26.8 * 16,
+        x: 31.5 * 16,
+        y: 37.5 * 16,
         targetMap: 'mondstadt',
-        targetX: 18.0 * 16,
-        targetY: 15.2 * 16,
+        targetX: MONDSTADT_SPAWN.x,
+        targetY: MONDSTADT_SPAWN.y,
         labelVi: 'Trụ Dịch Chuyển → Quảng Trường (F)',
         labelEn: 'Waypoint → City Plaza (F)'
       },
       {
         id: 'to_domain',
         kind: 'domain_gate',
-        x: 18.0 * 16,
-        y: 32.5 * 16,
+        x: 12.5 * 16,
+        y: 43.5 * 16,
         targetMap: 'domain',
         targetX: 12.0 * 16,
         targetY: 13.5 * 16,
@@ -132,30 +79,30 @@ const MAP_DEFINITIONS = {
       }
     ],
     chests: [
-      { id: 'm1', tier: 'wood',   tx: 4,  ty: 15, opened: false },
-      { id: 'm2', tier: 'wood',   tx: 32, ty: 8,  opened: false },
-      { id: 'm3', tier: 'silver', tx: 10, ty: 3,  opened: false },
-      { id: 'm4', tier: 'wood',   tx: 4,  ty: 32, opened: false },
-      { id: 'm5', tier: 'silver', tx: 31, ty: 32, opened: false }
+      { id: 'm1', tier: 'wood',   tx: 8,  ty: 12, opened: false },
+      { id: 'm2', tier: 'wood',   tx: 45, ty: 22, opened: false },
+      { id: 'm3', tier: 'silver', tx: 40, ty: 10, opened: false },
+      { id: 'm4', tier: 'wood',   tx: 8,  ty: 45, opened: false },
+      { id: 'm5', tier: 'silver', tx: 45, ty: 49, opened: false }
     ],
     npcs: [
-      { id: 'katheryne', sprite: 'npc_katheryne', tx: 26.0, ty: 17.5, nameVi: 'Katheryne', nameEn: 'Katheryne' },
-      { id: 'jean',   sprite: 'char_jean',  tx: 6.0,  ty: 13.5, nameVi: 'Đội Trưởng Jean', nameEn: 'Acting Grand Master Jean' },
-      { id: 'venti',  sprite: 'npc_venti',  tx: 21.0, ty: 12.8, nameVi: 'Venti',           nameEn: 'Venti' },
-      { id: 'timmie', sprite: 'npc_timmie', tx: 16.5, ty: 20.8, nameVi: 'Timmie',          nameEn: 'Timmie' }
+      { id: 'katheryne', sprite: 'npc_katheryne', tx: 23, ty: 19, nameVi: 'Katheryne', nameEn: 'Katheryne' },
+      { id: 'jean',   sprite: 'char_jean',  tx: 10, ty: 24, nameVi: 'Đội Trưởng Jean', nameEn: 'Acting Grand Master Jean' },
+      { id: 'venti',  sprite: 'npc_venti',  tx: 38, ty: 12, nameVi: 'Venti', nameEn: 'Venti' },
+      { id: 'timmie', sprite: 'npc_timmie', tx: 34, ty: 32, nameVi: 'Timmie', nameEn: 'Timmie' }
     ],
-    wishShrine: { id: 'paimon', tx: 17.5, ty: 9.2 },
+    wishShrine: { id: 'paimon', tx: 35, ty: 11 },
     enemies: [
-      { id: 'md_dummy', kind: 'dummy', sprite: 'dummy_target', nameVi: 'Bù Nhìn Kỵ Sĩ', nameEn: 'Knight Dummy', elementAura: null, x: 11.0 * 16, y: 15.0 * 16, homeX: 11.0 * 16, homeY: 15.0 * 16, hp: 1000000, maxHp: 1000000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 0 },
-      { id: 'md_slime_h', kind: 'slime', sprite: 'slime_hydro', nameVi: 'Slime Thủy', nameEn: 'Hydro Slime', elementAura: 'hydro', x: 24.5 * 16, y: 9.0 * 16, homeX: 24.5 * 16, homeY: 9.0 * 16, hp: 65000, maxHp: 65000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 20 },
-      { id: 'md_slime_c', kind: 'slime', sprite: 'slime_cryo', nameVi: 'Slime Băng', nameEn: 'Cryo Slime', elementAura: 'cryo', x: 10.0 * 16, y: 6.5 * 16, homeX: 10.0 * 16, homeY: 6.5 * 16, hp: 65000, maxHp: 65000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 20 },
+      { id: 'md_dummy', kind: 'dummy', sprite: 'dummy_target', nameVi: 'Bù Nhìn Kỵ Sĩ', nameEn: 'Knight Dummy', elementAura: null, x: 10.5 * 16, y: 23.5 * 16, homeX: 10.5 * 16, homeY: 23.5 * 16, hp: 1000000, maxHp: 1000000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 0 },
+      { id: 'md_slime_h', kind: 'slime', sprite: 'slime_hydro', nameVi: 'Slime Thủy', nameEn: 'Hydro Slime', elementAura: 'hydro', x: 27.5 * 16, y: 43.5 * 16, homeX: 27.5 * 16, homeY: 43.5 * 16, hp: 65000, maxHp: 65000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 20 },
+      { id: 'md_slime_c', kind: 'slime', sprite: 'slime_cryo', nameVi: 'Slime Băng', nameEn: 'Cryo Slime', elementAura: 'cryo', x: 20.5 * 16, y: 47.5 * 16, homeX: 20.5 * 16, homeY: 47.5 * 16, hp: 65000, maxHp: 65000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 20 },
 
-      // Adventure Zone Monsters (Upper) + Relocated Ruin Guard Boss (Lower Expansion!)
-      { id: 'adv_boss', kind: 'boss', sprite: 'boss_ruin_guard', nameVi: 'Thủ Vệ Di Tích (BOSS)', nameEn: 'Ruin Guard (BOSS)', elementAura: null, x: 18.0 * 16, y: 44.5 * 16, homeX: 18.0 * 16, homeY: 44.5 * 16, hp: 1500000, maxHp: 1500000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 500, aiTimer: 0, spinTimer: 0 },
-      { id: 'adv_hili', kind: 'mob', sprite: 'mob_hilichurl', nameVi: 'Hilichurl', nameEn: 'Hilichurl', elementAura: null, x: 8.5 * 16, y: 29.0 * 16, homeX: 8.5 * 16, homeY: 29.0 * 16, hp: 55000, maxHp: 55000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 30, aiTimer: 20 },
-      { id: 'adv_elec', kind: 'slime', sprite: 'mob_slime_electro', nameVi: 'Slime Lôi', nameEn: 'Electro Slime', elementAura: 'electro', x: 27.5 * 16, y: 29.0 * 16, homeX: 27.5 * 16, homeY: 29.0 * 16, hp: 65000, maxHp: 65000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 30, aiTimer: 40 },
-      { id: 'adv_pyro', kind: 'slime', sprite: 'mob_slime_pyro', nameVi: 'Slime Hỏa', nameEn: 'Pyro Slime', elementAura: 'pyro', x: 8.0 * 16, y: 36.0 * 16, homeX: 8.0 * 16, homeY: 36.0 * 16, hp: 65000, maxHp: 65000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 30, aiTimer: 60 },
-      { id: 'adv_abyss', kind: 'mob', sprite: 'mob_abyss_mage', nameVi: 'Pháp Sư Vực Sâu', nameEn: 'Hydro Abyss Mage', elementAura: 'hydro', x: 28.0 * 16, y: 36.0 * 16, homeX: 28.0 * 16, homeY: 36.0 * 16, hp: 90000, maxHp: 90000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 50, aiTimer: 80 }
+      // The lower mainland holds the combat routes and the Ruin Guard arena.
+      { id: 'adv_boss', kind: 'boss', sprite: 'boss_ruin_guard', nameVi: 'Thủ Vệ Di Tích (BOSS)', nameEn: 'Ruin Guard (BOSS)', elementAura: null, ...MONDSTADT_ARENA, homeX: MONDSTADT_ARENA.x, homeY: MONDSTADT_ARENA.y, hp: 1500000, maxHp: 1500000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 500, aiTimer: 0, spinTimer: 0 },
+      { id: 'adv_hili', kind: 'mob', sprite: 'mob_hilichurl', nameVi: 'Hilichurl', nameEn: 'Hilichurl', elementAura: null, x: 21.5 * 16, y: 39.5 * 16, homeX: 21.5 * 16, homeY: 39.5 * 16, hp: 55000, maxHp: 55000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 30, aiTimer: 20 },
+      { id: 'adv_elec', kind: 'slime', sprite: 'mob_slime_electro', nameVi: 'Slime Lôi', nameEn: 'Electro Slime', elementAura: 'electro', x: 40.5 * 16, y: 38.5 * 16, homeX: 40.5 * 16, homeY: 38.5 * 16, hp: 65000, maxHp: 65000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 30, aiTimer: 40 },
+      { id: 'adv_pyro', kind: 'slime', sprite: 'mob_slime_pyro', nameVi: 'Slime Hỏa', nameEn: 'Pyro Slime', elementAura: 'pyro', x: 10.5 * 16, y: 50.5 * 16, homeX: 10.5 * 16, homeY: 50.5 * 16, hp: 65000, maxHp: 65000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 30, aiTimer: 60 },
+      { id: 'adv_abyss', kind: 'mob', sprite: 'mob_abyss_mage', nameVi: 'Pháp Sư Vực Sâu', nameEn: 'Hydro Abyss Mage', elementAura: 'hydro', x: 25.5 * 16, y: 49.5 * 16, homeX: 25.5 * 16, homeY: 49.5 * 16, hp: 90000, maxHp: 90000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 50, aiTimer: 80 }
     ]
   },
   domain: {
@@ -164,6 +111,8 @@ const MAP_DEFINITIONS = {
     nameVi: 'BÍ CẢNH: VÔ VỌNG UYỂN',
     nameEn: 'DOMAIN: HIDDEN PALACE',
     grid: DOMAIN_MAP,
+    solidTiles: DOMAIN_SOLIDS,
+    minimap: DOMAIN_MINIMAP,
     spawn: { x: 12.0 * 16, y: 13.5 * 16 },
     portals: [
       {
@@ -171,8 +120,8 @@ const MAP_DEFINITIONS = {
         x: 12.0 * 16,
         y: 15.6 * 16,
         targetMap: 'mondstadt',
-        targetX: 18.0 * 16,
-        targetY: 34.8 * 16,
+        targetX: MONDSTADT_DOMAIN_EXIT.x,
+        targetY: MONDSTADT_DOMAIN_EXIT.y,
         labelVi: 'Rời Bí Cảnh → Mondstadt',
         labelEn: 'Exit Domain → Mondstadt'
       }
@@ -184,6 +133,13 @@ const MAP_DEFINITIONS = {
   }
 };
 
+const NAHIDA_AIM_DELAY = 10;
+const NAHIDA_AIM_WIDTH = 84;
+const NAHIDA_AIM_HEIGHT = 58;
+const NAHIDA_AIM_RANGE = 180;
+const FURINA_GUESTS = ['salon_crab', 'salon_octopus', 'salon_seahorse'];
+const FURINA_GUEST_COLORS = ['#78d8ff', '#afc9ff', '#91f0ea'];
+
 class StarterWorldMap {
   constructor(canvas, engine, callbacks) {
     this.canvas = canvas;
@@ -193,11 +149,13 @@ class StarterWorldMap {
     this.tileSize = 16;
     this.vw = 24 * this.tileSize; // 384 viewport width
     this.vh = 16 * this.tileSize; // 256 viewport height
-    this.renderScale = 3; // 3x HD buffer (1152x768) for crisp names & DMG numbers
+    this.renderScale = 3;
     this.canvas.width = this.vw * this.renderScale;
     this.canvas.height = this.vh * this.renderScale;
     this.ctx = this.canvas.getContext('2d');
     this.ctx.imageSmoothingEnabled = false;
+    this.sceneCanvas = makePixelCanvas(this.vw, this.vh);
+    this.sceneCtx = this.sceneCanvas.getContext('2d');
 
     this.activeCharId = null;
     this.partyIds = [];
@@ -231,11 +189,15 @@ class StarterWorldMap {
       salonTimer: 0,   // Furina E Salon Solitaire active frames (720 = 12s)
       singerTimer: 0,  // Furina Pneuma Singer of Many Waters healing pet (900 = 15s)
       furinaPneuma: false, // Furina Arkhe state (false = Ousia, true = Pneuma)
+      furinaPose: null,
+      furinaComboEnd: -1,
       fanfareTimer: 0, // Furina Q Fanfare buff frames (900 = 15s)
       fanfareStacks: 0,// Furina Q Fanfare stacks (0..300)
       raidenEyeTimer: 0,       // Raiden E Eye of Stormy Judgment (1500 = 25s)
       raidenEyeCd: 0,          // 0.9s (54 frames) coordinated attack ICD
       raidenResolve: 0,        // Chakra Desiderata Resolve stacks (0..60)
+      raidenPose: null,
+      raidenComboEnd: -1,
       musouTimer: 0,           // Raiden Q Musou Isshin stance (420 = 7s)
       musouConsumedResolve: 0, // Resolve consumed on Burst cast
       musouEnergyProcs: 0,     // Max 5 energy/HP restore procs during Q
@@ -248,6 +210,10 @@ class StarterWorldMap {
       nahidaAimX: 0,
       nahidaAimY: 0,
       nahidaAimTargets: new Set(),
+      nahidaAimPointer: null,
+      nahidaAimInput: null,
+      nahidaPose: null,
+      nahidaComboEnd: -1,
       gojoEStage: 0,           // 0 = Red, 1 = Blue, 2 = Hollow Purple
       gojoEWindowTimer: 0,     // Combo window before stage resets
       gojoInfinityCharges: 3,  // Passive Infinity blocks 3 hits
@@ -259,8 +225,7 @@ class StarterWorldMap {
       gojoBlackFlashCd: 0,
       gojoLastWpnId: null,
       blackFlashDimTimer: 0,
-      mouseWorldX: null,
-      mouseWorldY: null,
+      mousePointer: null,
       hutaoDashHideTimer: 0,   // Hide Hu Tao sprite during Charged Attack butterfly dash
       shakeTimer: 0
     };
@@ -274,6 +239,7 @@ class StarterWorldMap {
     this.floatingTexts = [];
     this.mapStateCache = {};
     this.portalCooldown = 0;
+    this.kakashi = new KakashiCombat(this);
 
     // Flying Miniature Paimon Companion!
     this.paimon = {
@@ -296,8 +262,8 @@ class StarterWorldMap {
     const rect = parent.getBoundingClientRect();
     if (rect.width < 120 || rect.height < 120) return;
     const aspect = rect.width / rect.height;
-    let vw = Math.round(330 * aspect);
-    vw = Math.min(this.mapW || 576, Math.max(360, vw));
+    const minWidth = this.currentMapId === 'mondstadt' && aspect < 1 ? 220 : 360;
+    let vw = Math.min(this.mapW || 576, Math.max(minWidth, Math.round(330 * aspect)));
     let vh = Math.round(vw / aspect);
     if (this.mapH && vh > this.mapH) {
       vh = this.mapH;
@@ -308,6 +274,9 @@ class StarterWorldMap {
     this.canvas.width = this.vw * this.renderScale;
     this.canvas.height = this.vh * this.renderScale;
     this.ctx.imageSmoothingEnabled = false;
+    this.sceneCanvas.width = vw;
+    this.sceneCanvas.height = vh;
+    this.sceneCtx.imageSmoothingEnabled = false;
   }
 
   spawnDomainWave(stage) {
@@ -372,6 +341,10 @@ class StarterWorldMap {
     const def = MAP_DEFINITIONS[mapId] || MAP_DEFINITIONS.mondstadt;
     this.currentMapId = def.id;
     this.mapGrid = def.grid;
+    this.solidTiles = def.solidTiles;
+    this.minimapPalette = def.minimap;
+    if (!def.isDomain && !this.mondstadtScenery) this.mondstadtScenery = new MondstadtScenery();
+    this.scenery = def.isDomain ? null : this.mondstadtScenery;
     this.rows = def.grid.length;
     this.cols = def.grid[0].length;
     this.mapW = this.cols * this.tileSize;
@@ -402,6 +375,16 @@ class StarterWorldMap {
     this.slashes = [];
     this.effects = [];
     this.floatingTexts = [];
+    this.kakashi.clearActions();
+    this.player.raidenPose = null;
+    this.player.raidenComboEnd = -1;
+    this.player.furinaPose = null;
+    this.player.furinaComboEnd = -1;
+    this.cancelNahidaAim();
+    this.player.nahidaPose = null;
+    this.player.nahidaComboEnd = -1;
+    this.player.nahidaShrine = null;
+    this.player.nahidaShrineTimer = 0;
     this.portalCooldown = 45;
 
     if (this.callbacks.onMapChange) {
@@ -416,7 +399,8 @@ class StarterWorldMap {
   }
 
   isCompletedChar(id) {
-    return id === 'aether' || id === 'lumine' || id === 'hutao' || id === 'raiden' || id === 'furina' || id === 'nahida' || id === 'gojo';
+    return id === 'aether' || id === 'lumine' || id === 'hutao' || id === 'raiden' ||
+      id === 'furina' || id === 'nahida' || id === 'gojo' || id === 'kakashi';
   }
 
   getPartyRoster() {
@@ -514,9 +498,19 @@ class StarterWorldMap {
       this.partyHp[this.activeCharId] = this.player.hp;
     }
     const ch = ITEMS[charId] || STARTER_TRAVELER;
+    if (this.activeCharId !== ch.id) {
+      this.player.musouTimer = 0;
+      this.player.raidenPose = null;
+      this.player.raidenComboEnd = -1;
+      this.player.furinaPose = null;
+      this.player.furinaComboEnd = -1;
+      this.cancelNahidaAim();
+      this.player.nahidaPose = null;
+      this.player.nahidaComboEnd = -1;
+    }
     this.activeCharId = ch.id;
+    this.kakashi.clearPose();
     this.player.eTimer = 0;
-    this.player.musouTimer = 0; // Musou Isshin ends when Raiden leaves the field
     const st = this.engine.getCharacterStats(ch);
     this.player.maxHp = st.hp;
     this.player.hp = this.partyHp[ch.id] !== undefined ? Math.max(1, Math.min(st.hp, this.partyHp[ch.id])) : st.hp;
@@ -548,12 +542,7 @@ class StarterWorldMap {
       } else if (e.code === 'KeyE') {
         if (!e.repeat) {
           if (this.getActiveChar().id === 'nahida') {
-            const dir = this.player.facingLeft ? -1 : 1;
-            this.player.nahidaHoldE = true;
-            this.player.nahidaHoldFrames = 0;
-            this.player.nahidaAimTargets = new Set();
-            this.player.nahidaAimX = this.player.mouseWorldX ?? (this.player.x + dir * 42);
-            this.player.nahidaAimY = this.player.mouseWorldY ?? (this.player.y - 6);
+            this.startNahidaAim('keyboard');
           } else {
             this.castSkillE();
           }
@@ -572,30 +561,23 @@ class StarterWorldMap {
 
     window.addEventListener('keyup', (e) => {
       this.keys[e.code] = false;
-      if (e.code === 'KeyE' && this.player.nahidaHoldE) {
-        const held = this.player.nahidaHoldFrames;
-        this.player.nahidaHoldE = false;
-        if (held >= 10 && this.getActiveChar().id === 'nahida') {
-          this.releaseNahidaHoldE();
-        } else {
-          this.castSkillE();
-        }
-      }
+      if (e.code === 'KeyE' && this.player.nahidaAimInput === 'keyboard') this.finishNahidaAim();
     });
+    window.addEventListener('blur', () => this.cancelNahidaAim());
 
     this.canvas.addEventListener('pointermove', (e) => {
-      const rect = this.canvas.getBoundingClientRect();
-      const { camX, camY } = this.getCamera();
-      this.player.mouseWorldX = camX + ((e.clientX - rect.left) / rect.width) * this.vw;
-      this.player.mouseWorldY = camY + ((e.clientY - rect.top) / rect.height) * this.vh;
+      const pointer = { clientX: e.clientX, clientY: e.clientY };
+      if (e.pointerType !== 'touch') this.player.mousePointer = pointer;
+      if (this.player.nahidaHoldE) this.player.nahidaAimPointer = pointer;
     });
 
     // Left-click: attack if clicking near an enemy, otherwise walk to tile
     this.canvas.addEventListener('pointerdown', (e) => {
-      const rect = this.canvas.getBoundingClientRect();
-      const { camX, camY } = this.getCamera();
-      const wx = camX + ((e.clientX - rect.left) / rect.width) * this.vw;
-      const wy = camY + ((e.clientY - rect.top) / rect.height) * this.vh;
+      if (this.player.nahidaHoldE) {
+        this.player.nahidaAimPointer = { clientX: e.clientX, clientY: e.clientY };
+        return;
+      }
+      const { x: wx, y: wy } = this.getWorldPointer(e);
 
       if (e.button === 2) {
         this.chargedAttack();
@@ -616,6 +598,82 @@ class StarterWorldMap {
     this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
+  getWorldPointer(event) {
+    const rect = this.canvas.getBoundingClientRect();
+    const { camX, camY } = this.getCamera();
+    return {
+      x: camX + ((event.clientX - rect.left) / rect.width) * this.vw,
+      y: camY + ((event.clientY - rect.top) / rect.height) * this.vh
+    };
+  }
+
+  startNahidaAim(input) {
+    const p = this.player;
+    if (!this.isVisible() || this.getActiveChar().id !== 'nahida' || p.nahidaHoldE || p.eCooldown > 0) return false;
+    p.nahidaHoldE = true;
+    p.nahidaHoldFrames = 0;
+    p.nahidaAimInput = input;
+    p.nahidaAimPointer = input === 'keyboard' ? p.mousePointer : null;
+    this.updateNahidaAim();
+    return true;
+  }
+
+  cancelNahidaAim() {
+    const p = this.player;
+    p.nahidaHoldE = false;
+    p.nahidaHoldFrames = 0;
+    p.nahidaAimInput = null;
+    p.nahidaAimPointer = null;
+    p.nahidaAimTargets.clear();
+  }
+
+  finishNahidaAim() {
+    if (!this.player.nahidaHoldE) return;
+    if (this.getActiveChar().id === 'nahida' && this.isVisible() && !this.player.eCooldown) {
+      if (this.player.nahidaHoldFrames >= NAHIDA_AIM_DELAY) {
+        this.updateNahidaAim();
+        this.releaseNahidaHoldE();
+      } else {
+        this.castSkillE();
+      }
+    }
+    this.cancelNahidaAim();
+  }
+
+  updateNahidaAim() {
+    const p = this.player;
+    const point = p.nahidaAimPointer ? this.getWorldPointer(p.nahidaAimPointer) : null;
+    const axis = getFacingAxis(p.facingDir);
+    const dx = point ? point.x - p.x : axis.x * 42;
+    const dy = point ? point.y - p.y + 6 : axis.y * 42;
+    const scale = Math.min(1, NAHIDA_AIM_RANGE / (Math.hypot(dx, dy) || 1));
+    p.nahidaAimX = p.x + dx * scale;
+    p.nahidaAimY = p.y - 6 + dy * scale;
+    if (p.nahidaHoldFrames < NAHIDA_AIM_DELAY) return;
+
+    this.faceNahida(dx, dy);
+    for (const id of p.nahidaAimTargets) {
+      const en = this.enemies.find(enemy => enemy.id === id);
+      if (!en || en.respawnTimer !== 0 || Math.hypot(en.x - p.x, en.y - p.y) > NAHIDA_AIM_RANGE) {
+        p.nahidaAimTargets.delete(id);
+      }
+    }
+    for (const en of this.enemies) {
+      if (p.nahidaAimTargets.size >= 8) break;
+      if (en.respawnTimer !== 0 || Math.hypot(en.x - p.x, en.y - p.y) > NAHIDA_AIM_RANGE) continue;
+      if (Math.abs(en.x - p.nahidaAimX) <= NAHIDA_AIM_WIDTH / 2 &&
+          Math.abs(en.y - 6 - p.nahidaAimY) <= NAHIDA_AIM_HEIGHT / 2) {
+        p.nahidaAimTargets.add(en.id);
+      }
+    }
+  }
+
+  faceNahida(dx, dy) {
+    if (Math.hypot(dx, dy) < 1) return;
+    this.player.facingDir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+    this.player.facingLeft = dx < 0;
+  }
+
   isVisible() {
     const view = document.getElementById('world-view');
     return view && !view.classList.contains('hidden');
@@ -627,8 +685,24 @@ class StarterWorldMap {
   }
 
   updateRemotePlayer(msg) {
+    const raidenVisuals = {
+      raidenMusou: msg.charId === 'raiden' && !!msg.musou,
+      raidenEye: !!msg.raidenEye,
+      raidenResolve: msg.charId === 'raiden' ? Math.max(0, Math.min(60, Number(msg.raidenResolve) || 0)) : 0,
+      raidenWeapon: msg.charId === 'raiden' && ITEMS[msg.weaponId]?.weaponType === 'polearm' ? msg.weaponId : 'black_tassel'
+    };
+    const furinaVisuals = {
+      furinaPneuma: msg.charId === 'furina' && !!msg.furinaPneuma,
+      furinaGuest: msg.furinaGuest === 'salon' || msg.furinaGuest === 'singer' ? msg.furinaGuest : '',
+      furinaFanfare: Math.max(0, Math.min(300, Number(msg.furinaFanfare) || 0))
+    };
     const existing = this.remotePlayers.get(msg.senderId);
     if (existing) {
+      if (existing.charId !== msg.charId) {
+        existing.raidenPose = null;
+        existing.nahidaPose = null;
+        existing.furinaPose = null;
+      }
       existing.tx = msg.x;
       existing.ty = msg.y;
       existing.mapId = msg.mapId || 'mondstadt';
@@ -638,6 +712,8 @@ class StarterWorldMap {
       existing.facingLeft = !!msg.facingLeft;
       existing.facingDir = msg.facingDir || 'down';
       existing.moving = !!msg.moving;
+      existing.running = !!msg.running;
+      Object.assign(existing, raidenVisuals, furinaVisuals);
       existing.lastSeen = Date.now();
     } else {
       this.remotePlayers.set(msg.senderId, {
@@ -653,6 +729,9 @@ class StarterWorldMap {
         facingLeft: !!msg.facingLeft,
         facingDir: msg.facingDir || 'down',
         moving: !!msg.moving,
+        running: !!msg.running,
+        ...raidenVisuals,
+        ...furinaVisuals,
         chatText: '',
         chatTimer: 0,
         lastSeen: Date.now()
@@ -674,6 +753,22 @@ class StarterWorldMap {
 
   spawnRemoteAction(msg) {
     if (msg.mapId && msg.mapId !== this.currentMapId) return;
+    if (msg.charId === 'kakashi') {
+      this.kakashi.receive(msg);
+      return;
+    }
+    if (msg.charId === 'raiden') {
+      this.renderRemoteRaidenAction(msg);
+      return;
+    }
+    if (msg.charId === 'nahida') {
+      this.renderRemoteNahidaAction(msg);
+      return;
+    }
+    if (msg.charId === 'furina') {
+      this.renderRemoteFurinaAction(msg);
+      return;
+    }
     const ch = ITEMS[msg.charId] || ITEMS.hutao;
     const el = ch.element || 'anemo';
     const col = (ELEMENTS[el] || ELEMENTS.anemo).color;
@@ -699,6 +794,158 @@ class StarterWorldMap {
     }
   }
 
+  renderRemoteRaidenAction(msg) {
+    if (!Number.isFinite(msg.x) || !Number.isFinite(msg.y)) return;
+    const direction = msg.facingDir || (msg.facingLeft ? 'left' : 'right');
+    const axis = getFacingAxis(direction);
+    const state = { attack: 'attack', charged: 'charged', skillE: 'skill', burstQ: 'burst' }[msg.action];
+    if (typeof state !== 'string') return;
+    const remote = this.remotePlayers.get(msg.senderId);
+    const musou = msg.action === 'burstQ' || !!msg.musou || !!remote?.raidenMusou;
+    if (remote) {
+      const duration = state === 'burst' ? 24 : state === 'skill' ? 18 : 14;
+      remote.raidenPose = { state, start: this.tick, duration };
+      remote.facingDir = direction;
+      if (state === 'skill') remote.raidenEye = true;
+      if (state === 'burst') remote.raidenMusou = true;
+    }
+    if (state === 'skill' || state === 'burst') {
+      this.spawnRaidenCastVisuals(msg.x, msg.y, direction, state === 'burst');
+      return;
+    }
+    const charged = state === 'charged';
+    const reach = charged ? 18 : 14;
+    const life = charged ? 14 : 11;
+    const slash = {
+      x: msg.x + axis.x * reach,
+      y: msg.y - 8 + axis.y * reach,
+      dir: msg.facingLeft ? -1 : 1,
+      angle: Math.atan2(axis.y, axis.x),
+      combo: charged ? 0 : Math.max(0, Math.min(4, Number(msg.combo) || 0)),
+      color: musou ? '#c880ff' : '#e8f4ff',
+      infused: musou, musou, charged, life, maxLife: life
+    };
+    this.slashes.push(slash);
+    if (musou && charged) this.slashes.push({ ...slash, combo: 1, color: '#f2d9ff' });
+  }
+
+  spawnRaidenCastVisuals(x, y, direction, burst) {
+    const axis = getFacingAxis(direction);
+    const reach = burst ? 18 : 10;
+    const life = burst ? 28 : 16;
+    this.effects.push({
+      type: burst ? 'musou_dimension_cut' : 'raiden_e_slash',
+      x: x + axis.x * reach, y: y - (burst ? 10 : 8) + axis.y * reach,
+      angle: Math.atan2(axis.y, axis.x), life, maxLife: life
+    });
+    this.effects.push({
+      type: 'ring', x, y: y - 6, r: burst ? 8 : 4, maxR: burst ? 78 : 48,
+      color: '#b466ff', life: burst ? 24 : 18, maxLife: burst ? 24 : 18
+    });
+    if (burst) {
+      this.effects.push({ type: 'ring', x, y: y - 6, r: 4, maxR: 58, color: '#ffffff', life: 20, maxLife: 20 });
+    }
+    this.spawnElementalBurst(x, y - (burst ? 10 : 8), 'electro', burst ? 42 : 26);
+  }
+
+  renderRemoteNahidaAction(msg) {
+    if (!Number.isFinite(msg.x) || !Number.isFinite(msg.y)) return;
+    const direction = msg.facingDir || (msg.facingLeft ? 'left' : 'right');
+    const axis = getFacingAxis(direction);
+    const remote = this.remotePlayers.get(msg.senderId);
+    const targetX = Number.isFinite(msg.targetX) ? msg.targetX : msg.x + axis.x * 42;
+    const targetY = Number.isFinite(msg.targetY) ? msg.targetY : msg.y - 8 + axis.y * 42;
+    let state;
+    let duration;
+    switch (msg.action) {
+      case 'attack':
+        state = 'attack';
+        duration = 12;
+        this.effects.push({
+          type: 'nahida_keycap', x: targetX, y: targetY,
+          vx: Number.isFinite(msg.vx) ? Math.max(-4.4, Math.min(4.4, msg.vx)) : axis.x * 4.4,
+          vy: Number.isFinite(msg.vy) ? Math.max(-4.4, Math.min(4.4, msg.vy)) : axis.y * 4.4,
+          color: '#96e64a', element: 'dendro', isFinisher: msg.combo === 3,
+          visualOnly: true, life: 32, maxLife: 32
+        });
+        break;
+      case 'charged':
+        state = 'charged';
+        duration = 16;
+        this.effects.push({ type: 'nahida_ca_box', x: targetX, y: targetY, life: 20, maxLife: 20 });
+        break;
+      case 'snapshot':
+        state = 'skill';
+        duration = 22;
+        this.effects.push({ type: 'nahida_camera_wave', x: targetX, y: targetY, life: 16, maxLife: 16 });
+        break;
+      case 'skillE':
+        state = 'skill';
+        duration = 22;
+        this.effects.push({ type: 'nahida_press_arc', x: msg.x, y: msg.y - 8, life: 22, maxLife: 22 });
+        break;
+      case 'burstQ':
+        state = 'burst';
+        duration = 30;
+        this.effects.push({ type: 'ring', x: msg.x, y: msg.y - 6, r: 8, maxR: 136, color: '#96e64a', life: 28, maxLife: 28 });
+        break;
+      default:
+        return;
+    }
+    if (remote) remote.nahidaPose = { state, start: this.tick, duration, direction };
+  }
+
+  renderRemoteFurinaAction(msg) {
+    if (!Number.isFinite(msg.x) || !Number.isFinite(msg.y)) return;
+    const direction = msg.facingDir || (msg.facingLeft ? 'left' : 'right');
+    const axis = getFacingAxis(direction);
+    const remote = this.remotePlayers.get(msg.senderId);
+    const pneuma = typeof msg.pneuma === 'boolean' ? msg.pneuma : !!remote?.furinaPneuma;
+    let state;
+    let duration;
+    switch (msg.action) {
+      case 'attack':
+      case 'charged': {
+        const charged = msg.action === 'charged';
+        state = msg.action;
+        duration = charged ? 16 : 12;
+        const reach = charged ? 16 : 13;
+        const life = charged ? 14 : 10;
+        const slash = {
+          x: msg.x + axis.x * reach, y: msg.y - 8 + axis.y * reach,
+          angle: Math.atan2(axis.y, axis.x), combo: charged ? 0 : Math.max(0, Math.min(3, Number(msg.combo) || 0)),
+          color: charged || msg.infused ? (pneuma ? '#ffe29a' : '#7bdcff') : '#e8f4ff',
+          infused: !!msg.infused, charged, life, maxLife: life
+        };
+        this.slashes.push(slash);
+        if (charged) {
+          this.slashes.push({ ...slash, combo: 1, color: '#f1fcff' });
+          this.spawnFurinaArkheVisuals(msg.x, msg.y, pneuma, 25);
+        }
+        break;
+      }
+      case 'skillE':
+        state = 'skill';
+        duration = 22;
+        this.spawnFurinaArkheVisuals(msg.x, msg.y, pneuma, 20);
+        if (remote) remote.furinaGuest = pneuma ? 'singer' : 'salon';
+        break;
+      case 'burstQ':
+        state = 'burst';
+        duration = 26;
+        this.effects.push({ type: 'furina_burst_curtain', x: msg.x, y: msg.y - 10, life: 36, maxLife: 36 });
+        if (remote) remote.furinaFanfare = 100;
+        break;
+      default:
+        return;
+    }
+    if (remote) {
+      remote.furinaPneuma = pneuma;
+      if (state === 'charged' && remote.furinaGuest) remote.furinaGuest = pneuma ? 'singer' : 'salon';
+      remote.furinaPose = { state, start: this.tick, duration, direction };
+    }
+  }
+
   setDpad(dx, dy) {
     this.dpadDir.dx = dx;
     this.dpadDir.dy = dy;
@@ -712,7 +959,7 @@ class StarterWorldMap {
     const tx = Math.floor(px / this.tileSize);
     const ty = Math.floor(py / this.tileSize);
     if (tx < 0 || tx >= this.cols || ty < 0 || ty >= this.rows) return true;
-    return SOLID_TILES.has(this.mapGrid[ty][tx]);
+    return this.solidTiles.has(this.mapGrid[ty][tx]);
   }
 
   canStandAt(cx, cy) {
@@ -726,19 +973,59 @@ class StarterWorldMap {
     );
   }
 
+  hasClearLine(x, y, targetX, targetY) {
+    const steps = Math.ceil(Math.hypot(targetX - x, targetY - y) / 4);
+    for (let step = 1; step <= steps; step++) {
+      const px = x + (targetX - x) * step / steps;
+      const py = y + (targetY - y) * step / steps;
+      if (this.isSolidAtPixel(px, py)) return false;
+    }
+    return true;
+  }
+
+  isForwardStrikeReachable(enemy, x, y, axis) {
+    if (enemy.kind === 'boss' && !this.isInBossZone(enemy)) return false;
+    const dot = (enemy.x - x) * axis.x + (enemy.y - y) * axis.y;
+    return dot >= -4 && this.hasClearLine(this.player.x, this.player.y, enemy.x, enemy.y);
+  }
+
   // === COMBAT ACTIONS: NORMAL ATTACK, SKILL E, BURST Q ===
   normalAttack() {
     if (this.player.attackTimer > 4) return;
     const ch = this.getActiveChar();
+    if (ch.id === 'kakashi') {
+      this.kakashi.normal();
+      return;
+    }
+    const isNahida = ch.id === 'nahida';
+    if (isNahida && this.player.nahidaHoldE) return;
     if ((this.player.anemoPalmTimer || 0) > 0 && (ch.id === 'aether' || ch.id === 'lumine')) return;
-    const isMusou = ch.id === 'raiden' && this.player.musouTimer > 0;
+    const isRaiden = ch.id === 'raiden';
+    const isFurina = ch.id === 'furina';
+    const directionalMelee = isRaiden || isFurina;
+    const isMusou = isRaiden && this.player.musouTimer > 0;
     const isInfused = this.player.eTimer > 0 || isMusou || ch.weaponType === 'catalyst';
     const elColor = isInfused ? (ELEMENTS[ch.element]?.color || '#ff5733') : '#e8f4ff';
 
-    this.player.attackTimer = isMusou ? 10 : this.player.attackDuration;
-    this.player.attackCombo = (this.player.attackCombo + 1) % (isMusou || ch.id === 'nahida' ? 4 : 3);
-
+    if ((isRaiden && this.tick > this.player.raidenComboEnd) ||
+        (isFurina && this.tick > this.player.furinaComboEnd) ||
+        (isNahida && this.tick > this.player.nahidaComboEnd)) this.player.attackCombo = -1;
+    this.player.attackCombo = (this.player.attackCombo + 1) % (isRaiden ? 5 : isNahida || isFurina ? 4 : 3);
+    const finisher = (isRaiden && this.player.attackCombo === 4) || (isFurina && this.player.attackCombo === 3);
+    this.player.attackTimer = (isMusou ? 10 : this.player.attackDuration) + (finisher ? 2 : 0);
+    if (isRaiden) {
+      this.player.raidenComboEnd = this.tick + 42;
+      this.player.raidenPose = { state: 'attack', start: this.tick, duration: this.player.attackTimer };
+    }
+    if (isFurina) {
+      this.player.furinaComboEnd = this.tick + 42;
+      this.setFurinaPose('attack', this.player.attackTimer);
+    }
     const dir = this.player.facingLeft ? -1 : 1;
+    const axis = directionalMelee ? getFacingAxis(this.player.facingDir) : { x: dir, y: 0 };
+    const angle = directionalMelee ? Math.atan2(axis.y, axis.x) : undefined;
+    const originX = this.player.x;
+    const originY = this.player.y;
 
     // Catalyst Ranged Normal Attack (Nahida fires Akasha Keycap tiles!)
     if (ch.weaponType === 'catalyst' && ch.id !== 'gojo') {
@@ -756,37 +1043,51 @@ class StarterWorldMap {
       }
       if (target) this.player.facingLeft = target.x < this.player.x;
       const aimDir = this.player.facingLeft ? -1 : 1;
-      const dx = target ? (target.x - this.player.x) : aimDir * 110;
-      const dy = target ? ((target.y - 6) - (this.player.y - 8)) : 0;
+      const facing = isNahida ? getFacingAxis(this.player.facingDir) : { x: aimDir, y: 0 };
+      const dx = target ? target.x - this.player.x : facing.x * 110;
+      const dy = target ? target.y - this.player.y + 2 : facing.y * 110;
       const len = Math.hypot(dx, dy) || 1;
       const isCrit = Math.random() * 100 < st.critRate;
       const comboMult = this.player.attackCombo === 3 ? 1.35 : 1.0;
       let dmg = Math.round((13500 + Math.floor(Math.random() * 3500)) * comboMult * fanfareMult);
       if (isCrit) dmg = Math.round(dmg * (1 + st.critDmg / 100));
 
-      this.effects.push({
+      const projectile = {
         type: 'nahida_keycap',
-        x: this.player.x + aimDir * 8,
-        y: this.player.y - 8,
+        x: this.player.x + (isNahida ? dx / len : aimDir) * 8,
+        y: this.player.y - 8 + (isNahida ? dy / len * 8 : 0),
         vx: (dx / len) * 4.4,
         vy: (dy / len) * 4.4,
         color: ch.id === 'nahida' ? '#96e64a' : ch.id === 'gojo' ? '#4cc2ff' : elColor,
         element: ch.element || 'dendro',
-        isNahida: ch.id === 'nahida',
+        sourceChar: isNahida ? ch : null,
         isGojoBlue: ch.id === 'gojo',
         isFinisher: this.player.attackCombo === 3,
         dmg,
         isCrit,
         life: 32,
         maxLife: 32
-      });
+      };
+      if (isNahida) {
+        this.faceNahida(dx, dy);
+        this.player.nahidaComboEnd = this.tick + 42;
+        this.setNahidaPose('attack', this.player.attackTimer);
+        this.sendNahidaAction('attack', {
+          targetX: projectile.x, targetY: projectile.y, vx: projectile.vx, vy: projectile.vy, combo: this.player.attackCombo
+        });
+      }
+      this.effects.push(projectile);
       pixelAudio.playTone(ch.id === 'nahida' ? 660 + this.player.attackCombo * 70 : ch.id === 'gojo' ? 540 + this.player.attackCombo * 80 : 520, 0.08, 'sine', 0.05, 0);
       return;
     }
 
     // Small forward combat step
-    const stepX = this.player.x + dir * (isMusou ? 5 : 3);
-    if (this.canStandAt(stepX, this.player.y)) this.player.x = stepX;
+    const stepX = this.player.x + axis.x * (isMusou ? 5 : 3);
+    const stepY = this.player.y + axis.y * (isMusou ? 5 : 3);
+    if (this.canStandAt(stepX, stepY)) {
+      this.player.x = stepX;
+      this.player.y = stepY;
+    }
     if (this.player.infiniteVoidTimer > 0 && this.player.infiniteVoidDomain) {
       const dom = this.player.infiniteVoidDomain;
       const dp = Math.hypot(this.player.x - dom.x, this.player.y - dom.y);
@@ -833,11 +1134,12 @@ class StarterWorldMap {
 
     // Spawn slash visual arc
     this.slashes.push({
-      x: this.player.x + dir * (isMusou ? 16 : 13),
-      y: this.player.y - 8,
+      x: this.player.x + axis.x * (isMusou ? 16 : 13),
+      y: this.player.y - 8 + axis.y * (isMusou ? 16 : 13),
       dir,
+      angle,
       combo: this.player.attackCombo,
-      color: elColor,
+      color: isFurina && isInfused && this.player.furinaPneuma ? '#ffedb1' : elColor,
       infused: isInfused,
       musou: isMusou,
       life: isMusou ? 12 : 10,
@@ -865,9 +1167,10 @@ class StarterWorldMap {
     }
 
     // Hit detection in front arc (10,000 default base DMG + real CRIT stats)
-    const hitX = this.player.x + dir * (isMusou ? 17 : 14);
-    const hitY = this.player.y - 4;
-    const hitRadius = isMusou ? 36 : 26;
+    const reach = isMusou ? 17 : 14;
+    const hitX = this.player.x + axis.x * reach;
+    const hitY = this.player.y - (directionalMelee ? 0 : 4) + axis.y * reach;
+    const hitRadius = (isMusou ? 36 : 26) + (finisher ? 4 : 0);
     const fanfareMult = this.getFanfareMult();
     const resolveMult = isMusou ? (1 + (this.player.musouConsumedResolve || 0) * 0.015) : 1.0;
     const st = this.engine.getCharacterStats(ch);
@@ -875,6 +1178,7 @@ class StarterWorldMap {
     for (const en of this.enemies) {
       if (en.respawnTimer !== 0) continue;
       if (Math.hypot(en.x - hitX, en.y - hitY) <= hitRadius) {
+        if (directionalMelee && !this.isForwardStrikeReachable(en, originX, originY, axis)) continue;
         musouHitAny = true;
         const isCrit = Math.random() * 100 < st.critRate;
         let baseDmg = isMusou
@@ -882,7 +1186,7 @@ class StarterWorldMap {
           : isInfused
             ? (ch.id === 'hutao' ? 18500 : 14500) + Math.floor(Math.random() * 4000)
             : 10000;
-        baseDmg = Math.round(baseDmg * fanfareMult);
+        baseDmg = Math.round(baseDmg * fanfareMult * (finisher ? 1.2 : 1));
         if (isCrit) baseDmg = Math.round(baseDmg * (1 + st.critDmg / 100));
         this.damageEnemy(en, baseDmg, isInfused ? ch.element : 'phys', isCrit, isInfused && ch.id === 'hutao', { isBurstDmg: isMusou });
       }
@@ -894,13 +1198,23 @@ class StarterWorldMap {
       this.spawnElementalBurst(this.player.x, this.player.y - 10, 'electro', 6);
     }
     if (this.callbacks.onCoopAction) {
-      this.callbacks.onCoopAction('attack', { x: this.player.x, y: this.player.y, facingLeft: this.player.facingLeft, charId: ch.id, combo: this.player.attackCombo, mapId: this.currentMapId });
+      this.callbacks.onCoopAction('attack', {
+        x: this.player.x, y: this.player.y, facingLeft: this.player.facingLeft, facingDir: this.player.facingDir,
+        charId: ch.id, combo: this.player.attackCombo, musou: isMusou, mapId: this.currentMapId,
+        ...(isFurina ? { pneuma: this.player.furinaPneuma, infused: isInfused } : {})
+      });
     }
   }
 
   chargedAttack() {
     if (this.player.attackTimer > 3) return;
     const ch = this.getActiveChar();
+    if (ch.id === 'kakashi') {
+      this.kakashi.charged();
+      return;
+    }
+    const isNahida = ch.id === 'nahida';
+    if (isNahida && this.player.nahidaHoldE) return;
     if ((this.player.anemoPalmTimer || 0) > 0 && (ch.id === 'aether' || ch.id === 'lumine')) return;
     const lang = this.engine.state.lang;
     const staminaCost = ch.weaponType === 'bow' ? 20 : 25;
@@ -912,15 +1226,28 @@ class StarterWorldMap {
     this.player.stamina = Math.max(0, this.player.stamina - staminaCost);
     this.player.staminaRegenDelay = 45;
 
-    const isMusou = ch.id === 'raiden' && this.player.musouTimer > 0;
+    const isRaiden = ch.id === 'raiden';
+    const isFurina = ch.id === 'furina';
+    const directionalMelee = isRaiden || isFurina;
+    const isMusou = isRaiden && this.player.musouTimer > 0;
     const isInfused = this.player.eTimer > 0 || isMusou || ch.weaponType === 'catalyst' || ch.weaponType === 'bow';
     const el = ch.element || 'pyro';
     const elColor = isInfused ? (ELEMENTS[el]?.color || '#ffb84d') : '#ffe49e';
     const dir = this.player.facingLeft ? -1 : 1;
+    const axis = directionalMelee ? getFacingAxis(this.player.facingDir) : { x: dir, y: 0 };
+    const angle = directionalMelee ? Math.atan2(axis.y, axis.x) : undefined;
 
     this.player.attackTimer = isMusou ? 14 : 16;
     this.player.attackCombo = 2;
     this.player.shakeTimer = Math.max(this.player.shakeTimer, 5);
+    if (isRaiden) {
+      this.player.raidenComboEnd = -1;
+      this.player.raidenPose = { state: 'charged', start: this.tick, duration: this.player.attackTimer };
+    }
+    if (isFurina) {
+      this.player.furinaComboEnd = -1;
+      this.setFurinaPose('charged', this.player.attackTimer);
+    }
 
     const fanfareMult = this.getFanfareMult();
     const resolveMult = isMusou ? (1 + (this.player.musouConsumedResolve || 0) * 0.015) : 1.0;
@@ -953,8 +1280,9 @@ class StarterWorldMap {
 
     // Catalyst: Ranged Elemental / Nahida Akasha Selection Box Slam!
     if (ch.weaponType === 'catalyst' && ch.id !== 'gojo') {
-      let cx = this.player.x + dir * 70;
-      let cy = this.player.y - 4;
+      const facing = isNahida ? getFacingAxis(this.player.facingDir) : { x: dir, y: 0 };
+      let cx = this.player.x + facing.x * 70;
+      let cy = this.player.y - 4 + facing.y * 70;
       let bestD = 140;
       for (const en of this.enemies) {
         if (en.respawnTimer !== 0) continue;
@@ -966,8 +1294,12 @@ class StarterWorldMap {
         }
       }
 
-      if (ch.id === 'nahida') {
+      if (isNahida) {
+        this.faceNahida(cx - this.player.x, cy - this.player.y + 4);
+        this.player.nahidaComboEnd = -1;
+        this.setNahidaPose('charged', this.player.attackTimer);
         this.effects.push({ type: 'nahida_ca_box', x: cx, y: cy, life: 20, maxLife: 20 });
+        this.sendNahidaAction('charged', { targetX: cx, targetY: cy });
       } else if (ch.id === 'gojo') {
         this.effects.push({ type: 'ring', x: cx, y: cy, r: 4, maxR: 54, color: '#ff3b4a', life: 18, maxLife: 18 });
         this.effects.push({ type: 'ring', x: cx, y: cy, r: 2, maxR: 32, color: '#ffffff', life: 14, maxLife: 14 });
@@ -1029,6 +1361,7 @@ class StarterWorldMap {
 
     // Melee Charged Attack (Polearm Dash, Raiden Musou Crescent, Sword Double Slash, Claymore Spin)
     const startX = this.player.x;
+    const startY = this.player.y;
     const isPolearmDash = ch.weaponType === 'polearm' && !isMusou;
     const isHuTaoPyroCA = ch.id === 'hutao' && this.player.eTimer > 0;
     if (ch.id === 'hutao') {
@@ -1036,10 +1369,14 @@ class StarterWorldMap {
     }
     const dashDist = isHuTaoPyroCA ? 32 : ch.id === 'hutao' ? 26 : isPolearmDash ? 22 : isMusou ? 12 : 8;
     const steps = Math.max(1, Math.floor(dashDist / 4));
+    const voidDomain = directionalMelee && this.player.infiniteVoidTimer > 0 ? this.player.infiniteVoidDomain : null;
     for (let s = 0; s < steps; s++) {
-      const nx = this.player.x + dir * 4;
-      if (this.canStandAt(nx, this.player.y)) {
+      const nx = this.player.x + axis.x * 4;
+      const ny = this.player.y + axis.y * 4;
+      if (voidDomain && Math.hypot(nx - voidDomain.x, ny - voidDomain.y) > voidDomain.r - 6) break;
+      if (this.canStandAt(nx, ny)) {
         this.player.x = nx;
+        this.player.y = ny;
         if (ch.id === 'hutao' && s % 2 === 0) {
           this.effects.push({
             type: 'butterfly',
@@ -1085,11 +1422,20 @@ class StarterWorldMap {
       pixelAudio.playTone(880, 0.12, 'square', 0.05, 0.03);
     } else if (isMusou) {
       // Raiden Q Charged Attack: Twin Cross-Crescent Electro Slashes!
-      this.slashes.push({ x: this.player.x + dir * 18, y: this.player.y - 8, dir, combo: 0, color: '#c880ff', infused: true, musou: true, charged: true, life: 14, maxLife: 14 });
-      this.slashes.push({ x: this.player.x + dir * 18, y: this.player.y - 8, dir, combo: 1, color: '#f2d9ff', infused: true, musou: true, charged: true, life: 14, maxLife: 14 });
-      this.effects.push({ type: 'ring', x: this.player.x + dir * 14, y: this.player.y - 6, r: 4, maxR: 38, color: '#c880ff', life: 14, maxLife: 14 });
+      const x = this.player.x + axis.x * 18;
+      const y = this.player.y - 8 + axis.y * 18;
+      this.slashes.push({ x, y, dir, angle, combo: 0, color: '#c880ff', infused: true, musou: true, charged: true, life: 14, maxLife: 14 });
+      this.slashes.push({ x, y, dir, angle, combo: 1, color: '#f2d9ff', infused: true, musou: true, charged: true, life: 14, maxLife: 14 });
+      this.effects.push({ type: 'ring', x: this.player.x + axis.x * 14, y: this.player.y - 6 + axis.y * 14, r: 4, maxR: 38, color: '#c880ff', life: 14, maxLife: 14 });
       pixelAudio.playTone(740, 0.1, 'sawtooth', 0.06, 0);
       pixelAudio.playTone(1100, 0.12, 'triangle', 0.05, 0.03);
+    } else if (isFurina) {
+      const x = this.player.x + axis.x * 16;
+      const y = this.player.y - 8 + axis.y * 16;
+      const color = this.player.furinaPneuma ? '#7bdcff' : '#ffe29a';
+      this.slashes.push({ x, y, dir, angle, combo: 0, color, infused: isInfused, charged: true, life: 14, maxLife: 14 });
+      this.slashes.push({ x, y, dir, angle, combo: 1, color: '#f1fcff', infused: isInfused, charged: true, life: 11, maxLife: 11 });
+      this.switchFurinaArkhe();
     } else if (ch.weaponType === 'claymore') {
       // Claymore 360 Spin Cleave
       this.slashes.push({ x: this.player.x + dir * 14, y: this.player.y - 8, dir: 1, combo: 2, color: elColor, infused: isInfused, charged: true, life: 14, maxLife: 14 });
@@ -1098,7 +1444,7 @@ class StarterWorldMap {
       pixelAudio.playTone(320, 0.12, 'sawtooth', 0.06, 0);
     } else {
       // Hu Tao / Polearm Dash Thrust or Sword Charged Cross-Slash
-      this.slashes.push({ x: this.player.x + dir * 14, y: this.player.y - 8, dir, combo: 0, color: elColor, infused: isInfused, charged: true, life: 13, maxLife: 13 });
+      this.slashes.push({ x: this.player.x + axis.x * 14, y: this.player.y - 8 + axis.y * 14, dir, angle, combo: 0, color: elColor, infused: isInfused, charged: true, life: 13, maxLife: 13 });
       if (ch.weaponType === 'sword') {
         this.slashes.push({ x: this.player.x + dir * 16, y: this.player.y - 8, dir, combo: 1, color: elColor, infused: isInfused, charged: true, life: 13, maxLife: 13 });
       }
@@ -1106,39 +1452,24 @@ class StarterWorldMap {
       pixelAudio.playTone(isInfused ? 920 : 360, 0.1, 'triangle', 0.05, 0.02);
     }
 
-    if (ch.id === 'furina') {
-      this.player.furinaPneuma = !this.player.furinaPneuma;
-      if (this.player.furinaPneuma) {
-        this.player.singerTimer = 900; // 15s Singer of Many Waters healing pet!
-        this.player.salonTimer = 0;
-        this.spawnElementalBurst(this.player.x, this.player.y - 8, 'geo', 14);
-        this.spawnElementalBurst(this.player.x, this.player.y - 8, 'hydro', 14);
-        this.addFloatingText(this.player.x, this.player.y - 26, lang === 'vi' ? '✦ Pneuma: Ca Sĩ Nước Nguồn!' : '✦ Pneuma: Singer of Waters!', '#fff2a6');
-      } else {
-        if (this.player.singerTimer > 0) {
-          this.player.salonTimer = 720;
-          this.player.singerTimer = 0;
-        }
-        this.spawnElementalBurst(this.player.x, this.player.y - 8, 'hydro', 18);
-        this.addFloatingText(this.player.x, this.player.y - 26, lang === 'vi' ? '✦ Ousia: Salon Cô Độc!' : '✦ Ousia: Salon Solitaire!', '#7ce0ff');
-      }
-    }
-
     if (ch.id === 'hutao' && this.player.eTimer > 0) {
       this.addFloatingText(this.player.x, this.player.y - 24, lang === 'vi' ? 'Trọng Kích!' : 'Charged!', '#ff8c5a');
     }
 
     // Hit Detection
-    const midX = (startX + this.player.x) * 0.5 + dir * 12;
-    const hitY = this.player.y - 5;
+    const midX = (startX + this.player.x) * 0.5 + axis.x * 12;
+    const midY = (startY + this.player.y) * 0.5 - (directionalMelee ? 0 : 5) + axis.y * 12;
+    const hitX = this.player.x + axis.x * 14;
+    const hitY = this.player.y - (directionalMelee ? 0 : 5) + axis.y * 14;
     const hitRadius = isMusou ? 44 : ch.weaponType === 'claymore' ? 42 : 34;
     let musouHitAny = false;
 
     for (const en of this.enemies) {
       if (en.respawnTimer !== 0) continue;
-      const distEnd = Math.hypot(en.x - (this.player.x + dir * 14), en.y - hitY);
-      const distMid = Math.hypot(en.x - midX, en.y - hitY);
+      const distEnd = Math.hypot(en.x - hitX, en.y - hitY);
+      const distMid = Math.hypot(en.x - midX, en.y - midY);
       if (Math.min(distEnd, distMid) <= hitRadius) {
+        if (directionalMelee && !this.isForwardStrikeReachable(en, startX, startY, axis)) continue;
         musouHitAny = true;
         const isCrit = Math.random() * 100 < st.critRate;
         let baseDmg = isMusou
@@ -1158,10 +1489,33 @@ class StarterWorldMap {
       this.spawnElementalBurst(this.player.x, this.player.y - 10, 'electro', 8);
     }
     if (this.callbacks.onCoopAction) {
-      this.callbacks.onCoopAction('charged', { x: this.player.x, y: this.player.y, facingLeft: this.player.facingLeft, charId: ch.id, mapId: this.currentMapId });
+      this.callbacks.onCoopAction('charged', {
+        x: this.player.x, y: this.player.y, facingLeft: this.player.facingLeft, facingDir: this.player.facingDir,
+        charId: ch.id, musou: isMusou, mapId: this.currentMapId,
+        ...(isFurina ? { pneuma: this.player.furinaPneuma, infused: isInfused } : {})
+      });
     }
   }
 
+  setFurinaPose(state, duration) {
+    this.player.furinaPose = { state, start: this.tick, duration, direction: this.player.facingDir };
+  }
+
+  switchFurinaArkhe() {
+    const p = this.player;
+    const remaining = Math.max(p.salonTimer, p.singerTimer);
+    p.furinaPneuma = !p.furinaPneuma;
+    p.salonTimer = p.furinaPneuma ? 0 : remaining;
+    p.singerTimer = p.furinaPneuma ? remaining : 0;
+    this.spawnFurinaArkheVisuals(p.x, p.y, p.furinaPneuma, 25);
+    this.addFloatingText(p.x, p.y - 28, p.furinaPneuma ? '✦ Pneuma' : '✦ Ousia', p.furinaPneuma ? '#fff2a6' : '#7ce0ff');
+    pixelAudio.playTone(p.furinaPneuma ? 880 : 440, 0.13, 'triangle', 0.06, 0);
+  }
+
+  spawnFurinaArkheVisuals(x, y, pneuma, life) {
+    this.effects.push({ type: 'furina_arkhe', x, y: y - 9, pneuma, life, maxLife: life });
+    this.spawnElementalBurst(x, y - 8, 'hydro', 18);
+  }
   triggerGojoBlackFlash(remCharges = 0, maxBf = 3) {
     const ch = this.getActiveChar();
     const lang = this.engine.state.lang;
@@ -1228,6 +1582,10 @@ class StarterWorldMap {
 
   castSkillE() {
     const ch = this.getActiveChar();
+    if (ch.id === 'kakashi') {
+      this.kakashi.raikiri();
+      return;
+    }
     const lang = this.engine.state.lang;
     this.player.eCooldown = 0; // 0s cooldown for all characters
 
@@ -1265,10 +1623,10 @@ class StarterWorldMap {
         }
       }
     } else if (ch.id === 'furina') {
-      // Furina E: Ousia (3 Salon Attack Pets) or Pneuma (Singer of Many Waters Healing Pet!)
-      this.player.eTimer = 540; // 9s Hydro sword infusion
-      this.player.skillAnimTimer = 22;
+      this.player.eTimer = 540;
+      this.setFurinaPose('skill', 22);
       this.player.shakeTimer = 6;
+      this.spawnFurinaArkheVisuals(this.player.x, this.player.y, this.player.furinaPneuma, 20);
       if (this.player.furinaPneuma) {
         this.player.singerTimer = 900; // 15s healing pet
         this.player.salonTimer = 0;
@@ -1304,18 +1662,9 @@ class StarterWorldMap {
       this.player.raidenEyeTimer = 1500; // 25s
       this.player.raidenEyeCd = 0;
       this.player.shakeTimer = 8;
+      this.player.raidenPose = { state: 'skill', start: this.tick, duration: 18 };
 
-      const dir = this.player.facingLeft ? -1 : 1;
-      this.effects.push({
-        type: 'raiden_e_slash',
-        x: this.player.x + dir * 10,
-        y: this.player.y - 8,
-        dir,
-        life: 16,
-        maxLife: 16
-      });
-      this.effects.push({ type: 'ring', x: this.player.x, y: this.player.y - 6, r: 4, maxR: 48, color: '#b466ff', life: 18, maxLife: 18 });
-      this.spawnElementalBurst(this.player.x, this.player.y - 8, 'electro', 26);
+      this.spawnRaidenCastVisuals(this.player.x, this.player.y, this.player.facingDir, false);
       this.addFloatingText(this.player.x, this.player.y - 26, lang === 'vi' ? 'Ánh Chớp Tà Ác!' : 'Baleful Omen!', '#d49eff');
       pixelAudio.playTone(440, 0.1, 'sawtooth', 0.06, 0);
       pixelAudio.playTone(880, 0.14, 'triangle', 0.06, 0.04);
@@ -1323,14 +1672,13 @@ class StarterWorldMap {
       for (const en of this.enemies) {
         if (en.respawnTimer !== 0) continue;
         if (Math.hypot(en.x - this.player.x, en.y - this.player.y) <= 54) {
-          this.damageEnemy(en, 19500, 'electro', true, false);
+          this.damageEnemy(en, 19500, 'electro', true, false, { skipRaidenEye: true });
         }
       }
     } else if (ch.id === 'nahida') {
-      // Nahida Press E: Smooth graceful Dendro ribbon arc + Seed of Skandha!
       this.player.shakeTimer = 4;
-      const dir = this.player.facingLeft ? -1 : 1;
-      this.effects.push({ type: 'nahida_press_arc', x: this.player.x, y: this.player.y - 8, dir, life: 22, maxLife: 22 });
+      this.setNahidaPose('skill', 22);
+      this.effects.push({ type: 'nahida_press_arc', x: this.player.x, y: this.player.y - 8, life: 22, maxLife: 22 });
       this.spawnElementalBurst(this.player.x, this.player.y - 8, 'dendro', 22);
       this.addFloatingText(this.player.x, this.player.y - 26, lang === 'vi' ? 'Lắng Nghe Thế Gian!' : 'All Schemes to Know!', '#a6ff6b');
       pixelAudio.playTone(659.25, 0.1, 'sine', 0.05, 0);
@@ -1453,12 +1801,20 @@ class StarterWorldMap {
       }
     }
     if (this.callbacks.onCoopAction) {
-      this.callbacks.onCoopAction('skillE', { x: this.player.x, y: this.player.y, facingLeft: this.player.facingLeft, charId: ch.id, mapId: this.currentMapId });
+      this.callbacks.onCoopAction('skillE', {
+        x: this.player.x, y: this.player.y, facingLeft: this.player.facingLeft, facingDir: this.player.facingDir,
+        charId: ch.id, mapId: this.currentMapId,
+        ...(ch.id === 'furina' ? { pneuma: this.player.furinaPneuma } : {})
+      });
     }
   }
 
   castBurstQ() {
     const ch = this.getActiveChar();
+    if (ch.id === 'kakashi') {
+      if (this.kakashi.kamui()) this.player.raidenResolve = Math.min(60, this.player.raidenResolve + 15);
+      return;
+    }
     const lang = this.engine.state.lang;
     this.player.qCooldown = 0; // 0s cooldown for all characters
 
@@ -1508,8 +1864,7 @@ class StarterWorldMap {
       // Furina: Let the People Rejoice (Fontaine Mini Theater Stage + 15s Fanfare +up to 75% DMG Buff + Heal!)
       this.player.fanfareTimer = 900; // 15s
       this.player.fanfareStacks = 100;
-      this.player.skillAnimTimer = 26;
-      this.player.furinaStage = { x: this.player.x, y: this.player.y };
+      this.setFurinaPose('burst', 26);
       this.player.shakeTimer = 14;
 
       this.effects.push({ type: 'furina_burst_curtain', x: this.player.x, y: this.player.y - 10, life: 36, maxLife: 36 });
@@ -1548,19 +1903,10 @@ class StarterWorldMap {
       this.player.musouEnergyProcs = 0;
       this.player.musouCutFlash = 18;
       this.player.shakeTimer = 18;
+      this.player.raidenComboEnd = -1;
+      this.player.raidenPose = { state: 'burst', start: this.tick, duration: 24 };
 
-      const dir = this.player.facingLeft ? -1 : 1;
-      this.effects.push({
-        type: 'musou_dimension_cut',
-        x: this.player.x + dir * 18,
-        y: this.player.y - 10,
-        dir,
-        life: 28,
-        maxLife: 28
-      });
-      this.effects.push({ type: 'ring', x: this.player.x, y: this.player.y - 6, r: 8, maxR: 78, color: '#b466ff', life: 24, maxLife: 24 });
-      this.effects.push({ type: 'ring', x: this.player.x, y: this.player.y - 6, r: 4, maxR: 58, color: '#ffffff', life: 20, maxLife: 20 });
-      this.spawnElementalBurst(this.player.x, this.player.y - 10, 'electro', 42);
+      this.spawnRaidenCastVisuals(this.player.x, this.player.y, this.player.facingDir, true);
       const txt = resolve > 0
         ? (lang === 'vi' ? `MỘNG TƯỞNG CHÂN THUYẾT (${resolve} Ước Nguyện)!` : `MUSOU SHINSETSU (${resolve} Resolve)!`)
         : (lang === 'vi' ? 'MỘNG TƯỞNG CHÂN THUYẾT!' : 'MUSOU SHINSETSU!');
@@ -1583,7 +1929,8 @@ class StarterWorldMap {
         }
       }
     } else if (ch.id === 'nahida') {
-      // Nahida Q: Illusory Heart (Shrine of Maya dome with Pyro/Electro/Hydro team buffs!)
+      this.cancelNahidaAim();
+      this.setNahidaPose('burst', 30);
       const pTypes = new Set(this.partyIds.map(id => ITEMS[id]?.element).filter(Boolean));
       const hasPyro = pTypes.has('pyro');
       const hasElectro = pTypes.has('electro');
@@ -1700,7 +2047,11 @@ class StarterWorldMap {
       this.player.raidenResolve = Math.min(60, prev + 15);
     }
     if (this.callbacks.onCoopAction) {
-      this.callbacks.onCoopAction('burstQ', { x: this.player.x, y: this.player.y, facingLeft: this.player.facingLeft, charId: ch.id, mapId: this.currentMapId });
+      this.callbacks.onCoopAction('burstQ', {
+        x: this.player.x, y: this.player.y, facingLeft: this.player.facingLeft, facingDir: this.player.facingDir,
+        charId: ch.id, mapId: this.currentMapId,
+        ...(ch.id === 'furina' ? { pneuma: this.player.furinaPneuma } : {})
+      });
     }
   }
 
@@ -1708,16 +2059,9 @@ class StarterWorldMap {
     const ch = this.getActiveChar();
     const lang = this.engine.state.lang;
     const st = this.engine.getCharacterStats(ch);
-    const ax = this.player.nahidaAimX || this.player.x;
-    const ay = this.player.nahidaAimY || this.player.y;
-
-    // Also include enemies currently inside the viewfinder circle
-    for (const en of this.enemies) {
-      if (en.respawnTimer !== 0) continue;
-      if (this.player.nahidaAimTargets.size < 8 && Math.hypot(en.x - ax, (en.y - 6) - ay) <= 56) {
-        this.player.nahidaAimTargets.add(en.id);
-      }
-    }
+    const ax = this.player.nahidaAimX;
+    const ay = this.player.nahidaAimY;
+    this.setNahidaPose('skill', 22);
 
     this.effects.push({ type: 'nahida_camera_wave', x: ax, y: ay, life: 16, maxLife: 16 });
     this.spawnElementalBurst(ax, ay, 'dendro', 18);
@@ -1727,7 +2071,8 @@ class StarterWorldMap {
 
     for (const en of this.enemies) {
       if (en.respawnTimer !== 0) continue;
-      if (this.player.nahidaAimTargets.has(en.id)) {
+      if (this.player.nahidaAimTargets.has(en.id) &&
+          Math.hypot(en.x - this.player.x, en.y - this.player.y) <= NAHIDA_AIM_RANGE) {
         en.skandhaTimer = 1500;
         this.effects.push({ type: 'tri_karma_bloom', x: en.x, y: en.y - 8, life: 16, maxLife: 16 });
         const isCrit = Math.random() * 100 < st.critRate;
@@ -1736,7 +2081,19 @@ class StarterWorldMap {
         this.damageEnemy(en, dmg, 'dendro', isCrit, false, { skipCoordinated: true });
       }
     }
-    this.player.nahidaAimTargets = new Set();
+    this.sendNahidaAction('snapshot', { targetX: ax, targetY: ay });
+  }
+
+  setNahidaPose(state, duration) {
+    this.player.nahidaPose = { state, start: this.tick, duration, direction: this.player.facingDir };
+  }
+
+  sendNahidaAction(action, extra) {
+    const p = this.player;
+    this.callbacks.onCoopAction?.(action, {
+      x: p.x, y: p.y, facingLeft: p.facingLeft, facingDir: p.facingDir,
+      charId: 'nahida', mapId: this.currentMapId, ...extra
+    });
   }
 
   isInBossZone(boss) {
@@ -1752,7 +2109,7 @@ class StarterWorldMap {
       this.addFloatingText(en.x, en.y - 24, lang === 'vi' ? 'Vào vòng Boss để đánh!' : 'Enter Boss Zone!', '#ff9d2e');
       return;
     }
-    const ch = this.getActiveChar();
+    const ch = opts.sourceChar || this.getActiveChar();
     const st = this.engine.getCharacterStats(ch);
     const eyeBurstBonus = (this.player.raidenEyeTimer > 0 && opts.isBurstDmg) ? 1.25 : 1.0;
     const inShrine = this.player.nahidaShrineTimer > 0 && this.player.nahidaShrine &&
@@ -1831,7 +2188,7 @@ class StarterWorldMap {
     this.spawnElementalBurst(en.x, en.y - 6, elementType === 'phys' ? 'geo' : elementType, 8);
 
     // Raiden E: Eye of Stormy Judgment coordinated AoE Electro strike (0.9s ICD)
-    if (this.player.raidenEyeTimer > 0 && this.player.raidenEyeCd === 0 && !opts.skipCoordinated) {
+    if (this.player.raidenEyeTimer > 0 && this.player.raidenEyeCd === 0 && !opts.skipCoordinated && !opts.skipRaidenEye) {
       this.player.raidenEyeCd = 54;
       this.player.raidenResolve = Math.min(60, (this.player.raidenResolve || 0) + 2);
       this.effects.push({
@@ -1842,13 +2199,14 @@ class StarterWorldMap {
         maxLife: 14
       });
       pixelAudio.playTone(760, 0.08, 'sawtooth', 0.04, 0);
+      const raidenStats = this.engine.getCharacterStats(ITEMS.raiden);
       for (const target of this.enemies) {
         if (target.respawnTimer !== 0 || target.hp <= 0) continue;
         if (Math.hypot(target.x - en.x, target.y - en.y) <= 28) {
-          const coordCrit = Math.random() * 100 < st.critRate;
+          const coordCrit = Math.random() * 100 < raidenStats.critRate;
           let coordDmg = 13500 + Math.floor(Math.random() * 2500);
-          if (coordCrit) coordDmg = Math.round(coordDmg * (1 + st.critDmg / 100));
-          this.damageEnemy(target, coordDmg, 'electro', coordCrit, false, { skipCoordinated: true });
+          if (coordCrit) coordDmg = Math.round(coordDmg * (1 + raidenStats.critDmg / 100));
+          this.damageEnemy(target, coordDmg, 'electro', coordCrit, false, { skipCoordinated: true, sourceChar: ITEMS.raiden });
         }
       }
     }
@@ -1868,7 +2226,7 @@ class StarterWorldMap {
         const triCrit = Math.random() * 100 < nahidaStats.critRate;
         let triDmg = Math.round((22000 + nahidaStats.em * 35) * pyroMult * fanfareMult);
         if (triCrit) triDmg = Math.round(triDmg * (1 + nahidaStats.critDmg / 100));
-        this.damageEnemy(linked, triDmg, 'dendro', triCrit, false, { skipCoordinated: true });
+        this.damageEnemy(linked, triDmg, 'dendro', triCrit, false, { skipCoordinated: true, sourceChar: ITEMS.nahida });
       }
     }
 
@@ -2048,6 +2406,9 @@ class StarterWorldMap {
     const lang = this.engine.state.lang;
     if (portal.targetMap === this.currentMapId) {
       // Fast-travel within Mondstadt without resetting chests/enemies!
+      this.kakashi.clearActions();
+      this.cancelNahidaAim();
+      this.player.nahidaPose = null;
       this.player.x = portal.targetX;
       this.player.y = portal.targetY;
       this.player.targetX = null;
@@ -2189,6 +2550,7 @@ class StarterWorldMap {
 
   update() {
     this.tick++;
+    this.kakashi.update();
 
     // Movement
     let dx = this.dpadDir.dx;
@@ -2306,7 +2668,10 @@ class StarterWorldMap {
 
       if (dx < -0.1) this.player.facingLeft = true;
       else if (dx > 0.1) this.player.facingLeft = false;
-      if (dy < -0.1) {
+      if (['kakashi', 'raiden', 'nahida', 'furina'].includes(activeChForMove.id) &&
+          Math.abs(dx) > Math.abs(dy)) {
+        this.player.facingDir = dx < 0 ? 'left' : 'right';
+      } else if (dy < -0.1) {
         this.player.facingDir = 'up';
       } else if (dy > 0.1 || Math.abs(dx) > 0.1) {
         this.player.facingDir = 'down';
@@ -2406,22 +2771,9 @@ class StarterWorldMap {
       }
     }
     if ((this.player.hitTimer || 0) > 0) this.player.hitTimer--;
-    if ((this.player.skillAnimTimer || 0) > 0) this.player.skillAnimTimer--;
     if (this.player.nahidaHoldE) {
       this.player.nahidaHoldFrames++;
-      const dir = this.player.facingLeft ? -1 : 1;
-      this.player.nahidaAimX = this.player.mouseWorldX ?? (this.player.x + dir * 42);
-      this.player.nahidaAimY = this.player.mouseWorldY ?? (this.player.y - 6);
-      if (this.player.nahidaHoldFrames >= 10) {
-        for (const en of this.enemies) {
-          if (en.respawnTimer !== 0) continue;
-          if (this.player.nahidaAimTargets.size < 8 &&
-              Math.hypot(en.x - this.player.nahidaAimX, (en.y - 6) - this.player.nahidaAimY) <= 56 &&
-              Math.hypot(en.x - this.player.x, en.y - this.player.y) <= 180) {
-            this.player.nahidaAimTargets.add(en.id);
-          }
-        }
-      }
+      this.updateNahidaAim();
     }
     if (this.player.musouTimer > 0) {
       this.player.musouTimer--;
@@ -2454,7 +2806,6 @@ class StarterWorldMap {
       }
       if (this.player.fanfareTimer === 0) {
         this.player.fanfareStacks = 0;
-        this.player.furinaStage = null;
       }
     }
 
@@ -2467,11 +2818,9 @@ class StarterWorldMap {
         if (actual > 0) {
           this.player.hp += actual;
           this.addFloatingText(this.player.x, this.player.y - 22, `+${actual.toLocaleString()} HP`, '#6ef29e');
-        } else {
-          this.addFloatingText(this.player.x, this.player.y - 22, `+${healAmt.toLocaleString()}`, '#8ef2ff');
-        }
-        if (this.player.fanfareTimer > 0) {
-          this.player.fanfareStacks = Math.min(300, (this.player.fanfareStacks || 0) + 25);
+          if (this.player.fanfareTimer > 0) {
+            this.player.fanfareStacks = Math.min(300, this.player.fanfareStacks + 25);
+          }
         }
         this.spawnElementalBurst(this.player.x, this.player.y - 8, 'hydro', 8);
         pixelAudio.playTone(784, 0.07, 'sine', 0.03, 0);
@@ -2482,27 +2831,26 @@ class StarterWorldMap {
     if (this.player.salonTimer > 0) {
       this.player.salonTimer--;
       if (this.tick % 45 === 0) {
-        const alive = this.enemies.filter(e => e.respawnTimer === 0);
         let nearest = null;
         let bestD = 90;
-        for (const en of alive) {
+        for (const en of this.enemies) {
+          if (en.respawnTimer !== 0 || en.hp <= 0) continue;
           const d = Math.hypot(en.x - this.player.x, en.y - this.player.y);
-          if (d < bestD) {
+          if (d < bestD && this.hasClearLine(this.player.x, this.player.y, en.x, en.y)) {
             bestD = d;
             nearest = en;
           }
         }
         if (nearest) {
           const petIdx = Math.floor(this.tick / 45) % 3;
-          const ang = this.tick * 0.05 + (Math.PI * 2 * petIdx) / 3;
-          const px = this.player.x + Math.cos(ang) * 18;
-          const py = this.player.y - 10 + Math.sin(ang) * 10;
+          const guest = this.getFurinaGuestPosition(this.player.x, this.player.y, petIdx);
           this.effects.push({
             type: 'hydro_bolt',
-            x: px,
-            y: py,
+            x: guest.x,
+            y: guest.y,
             tx: nearest.x,
             ty: nearest.y - 6,
+            petIdx,
             life: 10,
             maxLife: 10
           });
@@ -2511,7 +2859,7 @@ class StarterWorldMap {
           const isCrit = Math.random() < 0.6;
           let dmg = Math.round(basePetDmg * fanfareMult);
           if (isCrit) dmg = Math.round(dmg * 1.7);
-          this.damageEnemy(nearest, dmg, 'hydro', isCrit, false);
+          this.damageEnemy(nearest, dmg, 'hydro', isCrit, false, { sourceChar: ITEMS.furina });
           pixelAudio.playTone(680 + petIdx * 90, 0.07, 'triangle', 0.04, 0);
         }
       }
@@ -2545,6 +2893,7 @@ class StarterWorldMap {
         continue;
       }
       if (en.hitTimer > 0) en.hitTimer--;
+      if (en.kakashiMarkTimer > 0) en.kakashiMarkTimer--;
       if ((en.skandhaTimer || 0) > 0) en.skandhaTimer--;
       if (en.blossomTimer > 0) {
         en.blossomTimer--;
@@ -2680,11 +3029,11 @@ class StarterWorldMap {
         if (this.isSolidAtPixel(ef.x, ef.y)) {
           this.spawnElementalBurst(ef.x, ef.y, ef.element, 8);
           ef.life = 0;
-        } else {
+        } else if (!ef.visualOnly) {
           for (const en of this.enemies) {
             if (en.respawnTimer !== 0) continue;
             if (Math.hypot(en.x - ef.x, (en.y - 6) - ef.y) <= 18) {
-              this.damageEnemy(en, ef.dmg, ef.element, ef.isCrit, false);
+              this.damageEnemy(en, ef.dmg, ef.element, ef.isCrit, false, { sourceChar: ef.sourceChar });
               this.effects.push({ type: 'ring', x: ef.x, y: ef.y, r: 2, maxR: 16, color: ef.color, life: 10, maxLife: 10 });
               this.spawnElementalBurst(ef.x, ef.y, ef.element, 8);
               ef.life = 0;
@@ -2882,8 +3231,18 @@ class StarterWorldMap {
         facingLeft: this.player.facingLeft,
         facingDir: this.player.facingDir || 'down',
         moving: this.player.moving,
+        running: this.player.isRunning,
+        raidenEye: this.player.raidenEyeTimer > 0,
+        furinaPneuma: activeChForMove.id === 'furina' && this.player.furinaPneuma,
+        furinaGuest: this.player.singerTimer > 0 ? 'singer' : this.player.salonTimer > 0 ? 'salon' : '',
+        furinaFanfare: this.player.fanfareTimer > 0 ? this.player.fanfareStacks : 0,
         charId: this.activeCharId || 'hutao',
-        mapId: this.currentMapId
+        mapId: this.currentMapId,
+        ...(activeChForMove.id === 'raiden' ? {
+          musou: this.player.musouTimer > 0,
+          raidenResolve: this.player.raidenResolve,
+          weaponId: this.getEquippedWeapon(activeChForMove).id
+        } : {})
       });
     }
 
@@ -2896,33 +3255,36 @@ class StarterWorldMap {
   }
 
   render() {
-    const ctx = this.ctx;
+    let ctx = this.sceneCtx;
     const S = this.renderScale;
-    ctx.imageSmoothingEnabled = false;
 
     const { camX, camY } = this.getCamera();
-    const shakeX = this.player.shakeTimer > 0 ? (Math.random() - 0.5) * 4 : 0;
-    const shakeY = this.player.shakeTimer > 0 ? (Math.random() - 0.5) * 4 : 0;
+    const shakeX = this.player.shakeTimer > 0 ? Math.round((Math.random() - 0.5) * 4) : 0;
+    const shakeY = this.player.shakeTimer > 0 ? Math.round((Math.random() - 0.5) * 4) : 0;
 
+    ctx.fillStyle = '#1b2d3a';
+    ctx.fillRect(0, 0, this.vw, this.vh);
     ctx.save();
-    ctx.scale(S, S);
     ctx.translate(-camX + shakeX, -camY + shakeY);
 
-    // Draw visible Tiles in camera viewport
-    const startCol = Math.max(0, Math.floor(camX / 16));
-    const endCol = Math.min(this.cols - 1, Math.ceil((camX + this.vw) / 16));
-    const startRow = Math.max(0, Math.floor(camY / 16));
-    const endRow = Math.min(this.rows - 1, Math.ceil((camY + this.vh) / 16));
-
-    for (let y = startRow; y <= endRow; y++) {
-      const row = this.mapGrid[y];
-      for (let x = startCol; x <= endCol; x++) {
-        this.drawTile(ctx, row[x], x * 16, y * 16, x, y);
+    if (this.scenery) {
+      const left = Math.max(0, camX - 3);
+      const top = Math.max(0, camY - 3);
+      const right = Math.min(this.mapW, camX + this.vw + 3);
+      const bottom = Math.min(this.mapH, camY + this.vh + 3);
+      this.scenery.drawTerrain(ctx, left, top, right - left, bottom - top, this.tick);
+    } else {
+      const startCol = Math.max(0, Math.floor(camX / 16));
+      const endCol = Math.min(this.cols - 1, Math.ceil((camX + this.vw) / 16));
+      const startRow = Math.max(0, Math.floor(camY / 16));
+      const endRow = Math.min(this.rows - 1, Math.ceil((camY + this.vh) / 16));
+      for (let y = startRow; y <= endRow; y++) {
+        const row = this.mapGrid[y];
+        for (let x = startCol; x <= endCol; x++) {
+          this.drawDomainTile(ctx, row[x], x * 16, y * 16, x, y);
+        }
       }
     }
-
-    // Draw 2.5D Cohesive Mondstadt Landmarks (Windmills, Cathedral, Statue, Gatehouse, Pigeons)
-    this.drawWorldLandmarks(ctx);
 
     // Draw Teleport Waypoints & Domain Gate
     const portalTags = [];
@@ -2972,11 +3334,13 @@ class StarterWorldMap {
         ctx.fillRect(Math.floor(orbX), Math.floor(orbY), 2, 2);
       }
 
-      portalTags.push({
-        x: (pt.x - camX) * S,
-        y: (pt.y - camY - 22) * S,
-        label: this.engine.state.lang === 'vi' ? pt.labelVi : pt.labelEn
-      });
+      if (!this.scenery || Math.hypot(pt.x - this.player.x, pt.y - this.player.y) <= 32) {
+        portalTags.push({
+          x: (pt.x - camX) * S,
+          y: (pt.y - camY - 22) * S,
+          label: this.engine.state.lang === 'vi' ? pt.labelVi : pt.labelEn
+        });
+      }
     }
 
     // Draw Translucent Petrified Tree (Cổ Thụ Hóa Thạch) in Domain Stage 3 Victory
@@ -3091,7 +3455,6 @@ class StarterWorldMap {
       const pulse = 0.65 + Math.sin(this.tick * 0.08) * 0.15;
       ctx.save();
 
-      // Sanctuary floor glow & golden Sumeru ring
       ctx.fillStyle = 'rgba(110, 224, 72, 0.08)';
       ctx.beginPath();
       ctx.ellipse(sh.x, sh.y, sh.r, sh.r * 0.72, 0, 0, Math.PI * 2);
@@ -3100,8 +3463,12 @@ class StarterWorldMap {
       ctx.lineWidth = 1.6;
       ctx.globalAlpha = pulse;
       ctx.stroke();
+      ctx.strokeStyle = '#e6d892';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(sh.x, sh.y, sh.r - 7, sh.r * 0.72 - 5, 0, 0, Math.PI * 2);
+      ctx.stroke();
 
-      // 6 Ornate Palace Pillars + Curved 3D Dome Ribs rising to Golden Lotus Crown!
       const apexX = sh.x;
       const apexY = sh.y - 76;
       for (let i = 0; i < 6; i++) {
@@ -3110,17 +3477,12 @@ class StarterWorldMap {
         const py = sh.y + Math.sin(ang) * (sh.r * 0.72);
         const capY = py - 34;
 
-        // Translucent emerald-gold pillar
-        ctx.strokeStyle = 'rgba(150, 230, 74, 0.48)';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(px, capY);
-        ctx.stroke();
-
-        // Golden pillar capital dot
-        ctx.fillStyle = '#ffe585';
-        ctx.fillRect(Math.floor(px - 2), Math.floor(capY - 2), 4, 4);
+        const sx = Math.round(px);
+        const sy = Math.round(py);
+        pixelRect(ctx, '#447748', sx - 3, sy - 31, 6, 31);
+        pixelRect(ctx, '#a6e46b', sx - 1, sy - 30, 2, 28);
+        pixelRect(ctx, '#dfc67c', sx - 5, sy - 2, 10, 3);
+        this.drawSkandhaSeed(ctx, sx, sy - 34);
 
         // Curved Palace Dome Arch Rib connecting pillar to apex crown
         ctx.strokeStyle = i % 2 === 0 ? 'rgba(166, 255, 107, 0.45)' : 'rgba(255, 229, 133, 0.35)';
@@ -3131,14 +3493,12 @@ class StarterWorldMap {
         ctx.stroke();
       }
 
-      // Glowing Golden Lotus / Akasha Crown at top of Palace Dome
-      ctx.fillStyle = '#ffe585';
-      ctx.beginPath();
-      ctx.arc(apexX, apexY, 5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#b8ff7a';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
+      ctx.save();
+      ctx.translate(Math.round(apexX), Math.round(apexY));
+      pixelShape(ctx, '#548454', [-12, -6, -6, -5, 0, -14, 6, -5, 12, -6, 9, 2, 0, 7, -9, 2]);
+      pixelShape(ctx, '#dfc67c', [-9, -4, -5, -2, 0, -10, 5, -2, 9, -4, 6, 2, 0, 5, -6, 2]);
+      pixelShape(ctx, '#eaffb8', [0, -8, 3, -2, 0, 4, -3, -2]);
+      ctx.restore();
 
       // Rotating Sumeru Mandala on floor
       ctx.translate(sh.x, sh.y);
@@ -3160,24 +3520,23 @@ class StarterWorldMap {
       ctx.restore();
     }
 
-    // Nahida Hold-E: Akasha Camera Viewfinder & Target Lock Brackets!
-    if (this.player.nahidaHoldE && this.player.nahidaHoldFrames >= 10) {
-      const ax = this.player.nahidaAimX;
-      const ay = this.player.nahidaAimY;
+    if (this.player.nahidaHoldE && this.player.nahidaHoldFrames >= NAHIDA_AIM_DELAY) {
+      const ax = Math.round(this.player.nahidaAimX);
+      const ay = Math.round(this.player.nahidaAimY);
+      const halfW = NAHIDA_AIM_WIDTH / 2;
+      const halfH = NAHIDA_AIM_HEIGHT / 2;
       ctx.save();
-      ctx.strokeStyle = '#a6ff6b';
-      ctx.lineWidth = 1.6;
-      ctx.strokeRect(ax - 38, ay - 26, 76, 52);
-      ctx.strokeStyle = '#ffe585';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(ax, ay, 48, 0, Math.PI * 2);
-      ctx.stroke();
+      pixelRect(ctx, 'rgba(57, 107, 55, 0.25)', ax - halfW, ay - halfH, NAHIDA_AIM_WIDTH, NAHIDA_AIM_HEIGHT);
+      this.drawAkashaCorners(ctx, ax, ay, halfW, halfH, '#d7ff8b');
+      this.drawSkandhaSeed(ctx, ax, ay);
+      for (let i = 0; i < 8; i++) {
+        const color = i < this.player.nahidaAimTargets.size ? '#ffe585' : '#477645';
+        pixelRect(ctx, color, ax - 19 + i * 5, ay + halfH + 4, 3, 2);
+      }
       for (const en of this.enemies) {
-        if (en.respawnTimer === 0 && this.player.nahidaAimTargets.has(en.id)) {
-          ctx.strokeStyle = '#b8ff7a';
-          ctx.lineWidth = 1.8;
-          ctx.strokeRect(en.x - 10, en.y - 18, 20, 20);
+        if (en.respawnTimer === 0 && this.player.nahidaAimTargets.has(en.id) &&
+            Math.hypot(en.x - this.player.x, en.y - this.player.y) <= NAHIDA_AIM_RANGE) {
+          this.drawAkashaCorners(ctx, Math.round(en.x), Math.round(en.y - 9), 10, 10, '#ffe585');
         }
       }
       ctx.restore();
@@ -3200,64 +3559,11 @@ class StarterWorldMap {
       ctx.restore();
     }
 
-    // Ground effects (Furina's Mini Fontaine Theater Stage attached to active character + rings)
     if (this.player.fanfareTimer > 0) {
-      const stg = { x: this.player.x, y: this.player.y };
-      const pulse = 0.75 + Math.sin(this.tick * 0.12) * 0.2;
-      ctx.save();
-
-      // Spotlight beams shining onto the mini stage
-      ctx.fillStyle = 'rgba(124, 232, 255, 0.09)';
-      ctx.beginPath();
-      ctx.moveTo(stg.x - 24, stg.y - 46);
-      ctx.lineTo(stg.x - 36, stg.y + 4);
-      ctx.lineTo(stg.x - 4, stg.y + 4);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(stg.x + 24, stg.y - 46);
-      ctx.lineTo(stg.x + 4, stg.y + 4);
-      ctx.lineTo(stg.x + 36, stg.y + 4);
-      ctx.closePath();
-      ctx.fill();
-
-      // Stepped royal sapphire & gold stage floor
-      ctx.fillStyle = 'rgba(14, 48, 118, 0.55)';
-      ctx.beginPath();
-      ctx.ellipse(stg.x, stg.y + 2, 42, 22, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#ffd452';
-      ctx.lineWidth = 1.8;
-      ctx.globalAlpha = pulse;
-      ctx.stroke();
-
-      // Inner cyan glowing theater ring + Fontaine star emblem
-      ctx.fillStyle = 'rgba(76, 194, 255, 0.22)';
-      ctx.beginPath();
-      ctx.ellipse(stg.x, stg.y + 1, 31, 15.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#7ce0ff';
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-
-      // 4 glowing corner stage lamps
-      for (let i = 0; i < 4; i++) {
-        const ang = Math.PI * 0.25 + (Math.PI * 0.5) * i + this.tick * 0.015;
-        const lx = stg.x + Math.cos(ang) * 40;
-        const ly = stg.y + 2 + Math.sin(ang) * 20;
-        ctx.fillStyle = i % 2 === 0 ? '#ffd452' : '#8ef2ff';
-        ctx.fillRect(Math.floor(lx - 1.5), Math.floor(ly - 1.5), 3, 3);
-      }
-
-      // Floating bubbles & golden stars rising from the mini stage
-      for (let b = 0; b < 6; b++) {
-        const ang = (Math.PI * 2 * b) / 6 + this.tick * 0.03;
-        const bx = stg.x + Math.cos(ang) * 28;
-        const by = stg.y - ((this.tick * 0.5 + b * 9) % 24);
-        ctx.fillStyle = b % 2 === 0 ? '#8ef2ff' : '#ffd452';
-        ctx.fillRect(Math.floor(bx - 1), Math.floor(by - 1), 2, 2);
-      }
-      ctx.restore();
+      this.drawFurinaStage(ctx, this.player.x, this.player.y, this.player.fanfareStacks);
+    }
+    for (const rp of this.remotePlayers.values()) {
+      if (rp.mapId === this.currentMapId && rp.furinaFanfare > 0) this.drawFurinaStage(ctx, rp.x, rp.y, rp.furinaFanfare);
     }
     for (const ef of this.effects) {
       if (ef.type === 'ring') {
@@ -3384,9 +3690,13 @@ class StarterWorldMap {
       ctx.fillRect(camX, camY, this.vw, this.vh);
     }
 
-    // Depth-sort NPCs, Companion Paimon, Enemies, and Player
+    // Sort building facades and actors by their contact point on the ground.
     const activeChar = this.getActiveChar();
+    const scenery = (this.scenery?.objects || []).filter(({ x, y }) =>
+      x >= camX - 64 && x <= camX + this.vw + 64 && y >= camY - 8 && y <= camY + this.vh + 96
+    );
     const actors = [
+      ...scenery.map(object => ({ kind: 'scenery', y: object.y, object })),
       ...this.npcs.map(n => ({
         kind: 'npc',
         x: (n.tx + 0.5) * 16,
@@ -3451,6 +3761,10 @@ class StarterWorldMap {
     const hpBars = [];
 
     for (const a of actors) {
+      if (a.kind === 'scenery') {
+        this.scenery.drawObject(ctx, a.object, this.tick);
+        continue;
+      }
       // Eastward-style crisp dark contact shadow under character
       const isBoss = a.kind === 'enemy' && a.enemy.kind === 'boss';
       const shW = a.kind === 'companion' ? 9 : isBoss ? 24 : 14;
@@ -3463,39 +3777,63 @@ class StarterWorldMap {
       ctx.restore();
 
       const isHumanActor = a.kind === 'player' || a.kind === 'remote' || a.kind === 'npc';
-      const isFurinaAnim = a.sprite === 'char_furina' && typeof getFurinaAnimFrame === 'function';
+      const isFurina = a.sprite === 'char_furina';
+      const isGojo = a.sprite === 'char_gojo';
+      const isRaiden = a.sprite === 'char_raiden';
+      const isNahida = a.sprite === 'char_nahida';
+      const isKakashi = a.sprite === 'char_kakashi';
+      const own = a.kind === 'player';
+      const raidenPose = own ? this.player.raidenPose : a.remote?.raidenPose;
+      const nahidaPose = own ? this.player.nahidaPose : a.remote?.nahidaPose;
+      const furinaPose = own ? this.player.furinaPose : a.remote?.furinaPose;
+      const pneuma = isFurina && (own ? this.player.furinaPneuma : !!a.remote?.furinaPneuma);
+      const musou = isRaiden && (own ? this.player.musouTimer > 0 : a.remote?.raidenMusou);
+      let direction = a.facingDir;
       let spr = getSpriteCanvas(a.sprite);
-      if (isHumanActor && typeof getDirectionalCharFrame === 'function') {
+      if (isKakashi || isRaiden || isNahida || isFurina) {
+        const pose = isRaiden ? raidenPose : isNahida ? nahidaPose : isFurina ? furinaPose
+          : own ? this.kakashi.pose : a.remote?.kakashiPose;
+        const elapsed = pose ? this.tick - pose.start : Infinity;
+        let state = 'idle';
+        let animTick = own ? this.player.walkTimer : this.tick;
+        if (own && this.player.hitTimer > 10) {
+          state = 'hit';
+        } else if (isNahida && own && this.player.nahidaHoldFrames >= NAHIDA_AIM_DELAY) {
+          state = 'aim';
+        } else if (pose && elapsed < pose.duration) {
+          state = pose.state;
+          animTick = elapsed;
+          direction = pose.direction || direction;
+        } else if (own ? this.player.moving : a.remote?.moving) {
+          state = (own ? this.player.isRunning : !isKakashi && a.remote.running) ? 'run' : 'walk';
+        }
+        spr = getDirectionalCharFrame(a.sprite, direction, state, animTick, pneuma);
+      } else if (isHumanActor) {
         let cState = 'idle';
         if (a.kind === 'player') {
-          if (isFurinaAnim && (this.player.hitTimer || 0) > 0) cState = 'hit';
-          else if (isFurinaAnim && (this.player.skillAnimTimer || 0) > 0) cState = 'skill';
-          else if (isFurinaAnim && this.player.attackTimer > 0) cState = 'attack';
-          else if (this.player.moving && this.player.isRunning) cState = 'run';
-          else if (this.player.moving) cState = 'walk';
+          const p = this.player;
+          if (p.moving) cState = p.isRunning ? 'run' : 'walk';
         } else if (a.kind === 'remote' && a.remote?.moving) {
           cState = 'walk';
         }
-        const animTick = (cState === 'walk' || cState === 'run') && a.kind === 'player'
+        const animTick = a.kind === 'player' && (cState === 'walk' || cState === 'run')
           ? this.player.walkTimer
           : this.tick;
-        const hasSixEyes = a.sprite === 'char_gojo' && a.kind === 'player' && this.engine.getEquippedWeapon(a.charItem)?.id === 'six_eyes';
-        const isGojoAtk = a.sprite === 'char_gojo' && a.kind === 'player' && this.player.attackTimer > 0;
-        const sprKey = hasSixEyes
-          ? (isGojoAtk ? 'char_gojo_unmasked_attack' : 'char_gojo_unmasked')
-          : (isGojoAtk ? 'char_gojo_attack' : a.sprite);
+        let sprKey = a.sprite;
+        if (isGojo && a.kind === 'player') {
+          if (this.engine.getEquippedWeapon(a.charItem)?.id === 'six_eyes') sprKey += '_unmasked';
+          if (this.player.attackTimer > 0) sprKey += '_attack';
+        }
         spr = getDirectionalCharFrame(sprKey, a.facingDir || 'down', cState, animTick);
       }
-      const isGojoSpr = a.sprite === 'char_gojo';
-      const isRaidenSpr = a.sprite === 'char_raiden';
-      const dw = isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isFurinaAnim ? 24 : isGojoSpr ? 20 : isRaidenSpr ? 24 : 22;
-      const dh = isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 16 : isFurinaAnim ? 28 : isGojoSpr ? 30 : isRaidenSpr ? 30 : 26;
+      const dw = isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isKakashi || isFurina || isRaiden ? 24 : isGojo ? 20 : 22;
+      const dh = isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 16 : isKakashi || isRaiden || isFurina ? 36 : isNahida ? 33 : isGojo ? 30 : 26;
       const dx = Math.floor(a.x - dw / 2);
       const dy = Math.floor(a.y - dh + 2 + a.bob);
 
-      if (a.kind === 'player' && (this.player.eTimer > 0 || (a.charItem.id === 'raiden' && this.player.musouTimer > 0))) {
+      if ((own && this.player.eTimer > 0) || musou) {
         // Subtle glowing elemental ground ring under infused character (no boxy rectangle!)
-        const auraCol = (ELEMENTS[a.charItem.element] || ELEMENTS.pyro).color;
+        const auraCol = (ELEMENTS[musou ? 'electro' : a.charItem.element] || ELEMENTS.pyro).color;
         ctx.save();
         ctx.strokeStyle = auraCol;
         ctx.lineWidth = 1.4;
@@ -3506,30 +3844,31 @@ class StarterWorldMap {
         ctx.restore();
       }
 
-      // Raiden Shogun's Chakra Desiderata (Resolve Ring behind her!)
-      if (a.kind === 'player' && a.charItem.id === 'raiden' && ((this.player.raidenResolve || 0) > 0 || this.player.musouTimer > 0)) {
+      const resolve = own ? this.player.raidenResolve : a.remote?.raidenResolve;
+      if (isRaiden && (resolve > 0 || musou)) {
         const cx = a.x;
-        const cy = dy + 11;
-        const pct = this.player.musouTimer > 0 ? 1 : Math.min(1, (this.player.raidenResolve || 0) / 60);
+        const cy = dy + 15;
+        const r = 15;
+        const pct = musou ? 1 : Math.min(1, resolve / 60);
         ctx.save();
         ctx.strokeStyle = 'rgba(180, 102, 255, 0.35)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.stroke();
 
         // Lit Resolve segments
-        ctx.strokeStyle = this.player.musouTimer > 0 ? '#ffffff' : '#d49eff';
+        ctx.strokeStyle = musou ? '#f7e4ff' : '#d49eff';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(cx, cy, 14, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
+        ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pct);
         ctx.stroke();
 
         for (let node = 0; node < 6; node++) {
           const ang = -Math.PI / 2 + (Math.PI * 2 * node) / 6;
           const lit = (node / 6) < pct;
-          ctx.fillStyle = lit ? '#f2d9ff' : 'rgba(130, 80, 180, 0.45)';
-          ctx.fillRect(Math.floor(cx + Math.cos(ang) * 14 - 1), Math.floor(cy + Math.sin(ang) * 14 - 1), 2, 2);
+          ctx.fillStyle = lit ? (musou ? '#ffdf91' : '#f2d9ff') : 'rgba(130, 80, 180, 0.45)';
+          ctx.fillRect(Math.floor(cx + Math.cos(ang) * r - 1), Math.floor(cy + Math.sin(ang) * r - 1), 2, 2);
         }
         ctx.restore();
       }
@@ -3543,8 +3882,10 @@ class StarterWorldMap {
         ctx.globalAlpha = 0.6;
       }
 
+      if (isRaiden && a.facingDir === 'up') this.drawRaidenWeapon(ctx, a, raidenPose, musou);
+      if (isFurina && direction === 'up') this.drawFurinaWeapon(ctx, a, direction, furinaPose, pneuma);
       ctx.save();
-      if (a.facingLeft) {
+      if (a.facingLeft && !isKakashi && !isRaiden && !isNahida && !isFurina) {
         ctx.translate(dx + dw, dy);
         ctx.scale(-1, 1);
       } else {
@@ -3553,6 +3894,17 @@ class StarterWorldMap {
       ctx.drawImage(spr, 0, 0, dw, dh);
       ctx.restore();
       ctx.globalAlpha = 1;
+      if (isRaiden && a.facingDir !== 'up') this.drawRaidenWeapon(ctx, a, raidenPose, musou);
+      if (isFurina && direction !== 'up') this.drawFurinaWeapon(ctx, a, direction, furinaPose, pneuma);
+      if (isFurina) this.drawFurinaArkhe(ctx, Math.round(a.x + 13), dy - 10, pneuma);
+
+      if (a.enemy?.kakashiMarkTimer > 0) {
+        const offset = 2 + Math.floor((this.tick % 24) / 8);
+        const markX = Math.round(a.x);
+        const markY = dy - 3 - offset;
+        pixelShape(ctx, '#206694', [markX - 4, markY, markX, markY - 5, markX + 4, markY, markX, markY + 4]);
+        pixelRect(ctx, KAKASHI_LIGHT, markX - 1, markY - 2, 2, 4);
+      }
 
       // Tiny floating golden halo above Paimon
       if (a.kind === 'companion') {
@@ -3562,7 +3914,8 @@ class StarterWorldMap {
 
       // Draw Equipped Weapon in Player's Hand!
       if (a.kind === 'player') {
-        this.drawEquippedWeapon(ctx, a, dx, dy, dw, dh);
+        if (isKakashi) this.kakashi.drawHeldKunai(ctx, a);
+        else if (!isRaiden && !isFurina) this.drawEquippedWeapon(ctx, a, dx, dy, dw, dh);
 
         // Mini Genshin-style vertical Stamina Bar beside player when not full
         if (this.player.stamina < this.player.maxStamina) {
@@ -3579,19 +3932,15 @@ class StarterWorldMap {
       }
 
       // Raiden E: Eye of Stormy Judgment floating above active character
-      if (a.kind === 'player' && this.player.raidenEyeTimer > 0) {
+      if (own ? this.player.raidenEyeTimer > 0 : a.remote?.raidenEye) {
         const ex = Math.floor(a.x);
-        const ey = Math.floor(dy - 9 + Math.sin(this.tick * 0.12) * 1.5);
+        const ey = Math.floor(dy - 16 + Math.sin(this.tick * 0.12) * 1.5);
+        const iris = own && this.player.raidenEyeCd > 46 ? '#ffffff' : '#e7befd';
         ctx.save();
-        ctx.fillStyle = '#2d0f47';
-        ctx.beginPath();
-        ctx.ellipse(ex, ey, 6, 3.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#c880ff';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(ex - 1, ey - 1, 2, 2);
+        ctx.translate(ex, ey);
+        pixelShape(ctx, '#c880ff', [-7, 0, -3, -3, 3, -3, 7, 0, 3, 3, -3, 3]);
+        pixelShape(ctx, '#2d0f47', [-5, 0, 0, -2, 5, 0, 0, 2]);
+        pixelRect(ctx, iris, -1, -2, 2, 4);
         ctx.restore();
       }
 
@@ -3601,14 +3950,8 @@ class StarterWorldMap {
           ctx.drawImage(bf, Math.floor(a.x - 5), dy - 9, 10, 10);
         }
         if ((a.enemy.skandhaTimer || 0) > 0) {
-          // Glowing Seed of Skandha 4-petal Dendro mark above enemy
-          const sx = Math.floor(a.x);
-          const sy = Math.floor(dy - 8 + Math.sin(this.tick * 0.14) * 1.2);
-          ctx.fillStyle = '#96e64a';
-          ctx.fillRect(sx - 3, sy - 1, 6, 2);
-          ctx.fillRect(sx - 1, sy - 3, 2, 6);
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(sx - 1, sy - 1, 2, 2);
+          const markY = Math.round(dy - 12 + Math.sin(this.tick * 0.14) * 1.2);
+          this.drawSkandhaSeed(ctx, Math.round(a.x), markY);
         }
         hpBars.push({
           x: (a.x - camX) * S,
@@ -3636,13 +3979,15 @@ class StarterWorldMap {
       const alpha = Math.max(0, 1 - t * 0.75);
       const r = sl.musou ? (sl.charged ? 27 : 23) : (sl.charged ? 20 : 15);
       const thickness = sl.musou ? (sl.charged ? 8 : 6.5) : sl.charged ? 5.5 : sl.infused ? 4.2 : 3.2;
-      const cx = sl.x - sl.dir * 6;
-      const cy = sl.y;
-      const tilt = sl.combo === 0 ? -0.35 : sl.combo === 1 ? 0.35 : 0;
-      const baseA = (sl.dir > 0 ? 0 : Math.PI) + tilt * sl.dir;
+      const aim = sl.angle ?? (sl.dir > 0 ? 0 : Math.PI);
+      const sweep = sl.angle == null ? sl.dir : sl.combo % 2 === 0 ? 1 : -1;
+      const cx = sl.angle == null ? sl.x - sl.dir * 6 : sl.x - Math.cos(aim) * 6;
+      const cy = sl.angle == null ? sl.y : sl.y - Math.sin(aim) * 6;
+      const tilt = sl.combo === 0 ? -0.35 : sl.combo === 1 ? 0.35 : sl.angle != null && sl.combo === 3 ? -0.18 : 0;
+      const baseA = aim + tilt * (sl.angle == null ? sl.dir : 1);
       const span = sl.musou ? 2.15 : 1.75;
-      const a0 = baseA - span * 0.5 + t * 0.35 * sl.dir;
-      const a1 = baseA + span * 0.5 + t * 0.35 * sl.dir;
+      const a0 = baseA - span * 0.5 + t * 0.35 * sweep;
+      const a1 = baseA + span * 0.5 + t * 0.35 * sweep;
       const midA = (a0 + a1) * 0.5;
 
       // Build sharp tapered crescent polygon (needle-sharp tips, angular mid-facet)
@@ -3657,11 +4002,6 @@ class StarterWorldMap {
 
       ctx.save();
       ctx.globalAlpha = alpha;
-      if (sl.infused || sl.musou) {
-        ctx.shadowColor = sl.color;
-        ctx.shadowBlur = sl.musou ? 12 : 6;
-      }
-
       // Outer colored sharp blade
       ctx.fillStyle = sl.color;
       ctx.beginPath();
@@ -3700,26 +4040,11 @@ class StarterWorldMap {
       ctx.restore();
     }
 
-    // Draw Furina's 3 Orbiting Salon Solitaire Pets or Pneuma Singer of Many Waters!
-    if (this.player.singerTimer > 0) {
-      const ang = this.tick * 0.04;
-      const sx = this.player.x + Math.cos(ang) * 16;
-      const sy = this.player.y - 12 + Math.sin(ang) * 7 + Math.round(Math.sin(this.tick * 0.14) * 1.5);
-      const sSpr = getSpriteCanvas('singer_of_waters');
-      ctx.save();
-      ctx.shadowColor = '#8ef2ff';
-      ctx.shadowBlur = 8;
-      ctx.drawImage(sSpr, Math.floor(sx - 8), Math.floor(sy - 8), 16, 16);
-      ctx.restore();
-    } else if (this.player.salonTimer > 0) {
-      const petSprites = ['salon_crab', 'salon_octopus', 'salon_seahorse'];
-      petSprites.forEach((key, idx) => {
-        const ang = this.tick * 0.05 + (Math.PI * 2 * idx) / 3;
-        const px = this.player.x + Math.cos(ang) * 18;
-        const py = this.player.y - 11 + Math.sin(ang) * 9 + Math.round(Math.sin(this.tick * 0.14 + idx) * 1.5);
-        const pSpr = getSpriteCanvas(key);
-        ctx.drawImage(pSpr, Math.floor(px - 7), Math.floor(py - 7), 14, 14);
-      });
+    if (this.player.singerTimer > 0 || this.player.salonTimer > 0) {
+      this.drawFurinaGuests(ctx, this.player.x, this.player.y, this.player.singerTimer > 0);
+    }
+    for (const rp of this.remotePlayers.values()) {
+      if (rp.mapId === this.currentMapId && rp.furinaGuest) this.drawFurinaGuests(ctx, rp.x, rp.y, rp.furinaGuest === 'singer');
     }
 
     // Draw Butterflies, Hydro Bolts & Boo Tao Burst Ghost!
@@ -3731,42 +4056,39 @@ class StarterWorldMap {
       } else if (ef.type === 'hydro_bolt') {
         const p = 1 - ef.life / ef.maxLife;
         const bx = ef.x + (ef.tx - ef.x) * p;
-        const by = ef.y + (ef.ty - ef.y) * p;
-        ctx.strokeStyle = '#7ce0ff';
-        ctx.lineWidth = 2;
+        const by = ef.y + (ef.ty - ef.y) * p - Math.sin(p * Math.PI) * 5;
+        ctx.save();
+        ctx.strokeStyle = FURINA_GUEST_COLORS[ef.petIdx] || '#7ce0ff';
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(ef.x, ef.y);
-        ctx.lineTo(bx, by);
+        ctx.quadraticCurveTo((bx + ef.x) / 2, by - 3, bx, by);
         ctx.stroke();
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(Math.floor(bx - 2), Math.floor(by - 2), 4, 4);
+        ctx.restore();
+        this.drawFurinaBubble(ctx, Math.round(bx), Math.round(by), 3);
       } else if (ef.type === 'nahida_keycap') {
         ctx.save();
-        ctx.shadowColor = ef.color;
-        ctx.shadowBlur = 8;
-        const sz = ef.isFinisher ? 9 : 7;
-        ctx.fillStyle = ef.color;
-        ctx.fillRect(Math.floor(ef.x - sz / 2), Math.floor(ef.y - sz / 2), sz, sz);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(Math.floor(ef.x - sz / 2), Math.floor(ef.y - sz / 2), sz, sz);
-        ctx.fillStyle = '#ffe585';
-        ctx.fillRect(Math.floor(ef.x - 1), Math.floor(ef.y - 1), 2, 2);
+        const sz = ef.isFinisher ? 5 : 4;
+        const x = Math.round(ef.x);
+        const y = Math.round(ef.y);
+        ctx.translate(x, y);
+        ctx.rotate(Math.atan2(ef.vy, ef.vx));
+        pixelRect(ctx, '#eaffb8', -sz, -sz, sz * 2, sz * 2);
+        pixelRect(ctx, '#447748', 1 - sz, 1 - sz, sz * 2 - 2, sz * 2 - 2);
+        pixelRect(ctx, ef.color, -sz * 2, -1, sz + 1, 2);
+        pixelShape(ctx, '#e7ffa7', [-2, 1, -1, -2, 3, -2, 2, 0, 0, 2]);
         ctx.restore();
       } else if (ef.type === 'nahida_ca_box') {
         // Nahida Charged Attack: Akasha Cursor + Selection Box Slam!
         const p = 1 - ef.life / ef.maxLife;
         ctx.save();
         ctx.globalAlpha = Math.max(0, 1 - p * 0.75);
-        ctx.shadowColor = '#96e64a';
-        ctx.shadowBlur = 10;
         const w = 44 - p * 10;
         const h = 30 - p * 6;
         ctx.fillStyle = 'rgba(150, 230, 74, 0.25)';
         ctx.fillRect(ef.x - w / 2, ef.y - h / 2, w, h);
-        ctx.strokeStyle = '#b8ff7a';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(ef.x - w / 2, ef.y - h / 2, w, h);
+        this.drawAkashaCorners(ctx, Math.round(ef.x), Math.round(ef.y), Math.round(w / 2), Math.round(h / 2), '#d7ff8b');
         // Pixel Cursor Pointer tapping the box
         const curY = ef.y - 14 + p * 12;
         ctx.fillStyle = '#ffffff';
@@ -3779,8 +4101,6 @@ class StarterWorldMap {
         ctx.restore();
       } else if (ef.type === 'charged_arrow') {
         ctx.save();
-        ctx.shadowColor = ef.color;
-        ctx.shadowBlur = 8;
         ctx.fillStyle = ef.color;
         ctx.beginPath();
         ctx.moveTo(ef.x + ef.dir * 9, ef.y);
@@ -3806,8 +4126,6 @@ class StarterWorldMap {
         const r = 18 + p * 54;
         ctx.save();
         ctx.globalAlpha = Math.max(0, 1 - p * 0.85);
-        ctx.shadowColor = '#96e64a';
-        ctx.shadowBlur = 10;
         ctx.strokeStyle = '#a6ff6b';
         ctx.lineWidth = 4.5 * (1 - p * 0.4);
         ctx.beginPath();
@@ -3821,8 +4139,6 @@ class StarterWorldMap {
         const pct = ef.life / ef.maxLife;
         ctx.save();
         ctx.globalAlpha = Math.min(1, pct * 1.4);
-        ctx.shadowColor = '#ff1e42';
-        ctx.shadowBlur = 10;
         // Compact jagged black & crimson lightning bolts
         for (let b = 0; b < 6; b++) {
           const ang = (Math.PI * 2 * b) / 6 + (ef.maxLife - ef.life) * 0.2;
@@ -3849,8 +4165,6 @@ class StarterWorldMap {
       } else if (ef.type === 'gojo_red') {
         const sc = ef.scale ?? 1.0;
         ctx.save();
-        ctx.shadowColor = '#ff3858';
-        ctx.shadowBlur = 14 * sc;
         ctx.fillStyle = 'rgba(255, 56, 88, 0.45)';
         ctx.beginPath();
         ctx.arc(ef.x, ef.y, (11 + Math.sin(this.tick * 0.4) * 1.5) * sc, 0, Math.PI * 2);
@@ -3867,8 +4181,6 @@ class StarterWorldMap {
       } else if (ef.type === 'gojo_blue') {
         const sc = ef.scale ?? 1.0;
         ctx.save();
-        ctx.shadowColor = '#38c8ff';
-        ctx.shadowBlur = 14 * sc;
         ctx.strokeStyle = 'rgba(80, 215, 255, 0.7)';
         ctx.lineWidth = 1.4;
         ctx.beginPath();
@@ -3897,8 +4209,6 @@ class StarterWorldMap {
         const bx = ef.x - Math.cos(rot) * sep;
         const by = ef.y - Math.sin(rot) * sep * 0.65;
         ctx.save();
-        ctx.shadowColor = '#d48cff';
-        ctx.shadowBlur = 14 * sc;
         // Converging Red & Blue orbs
         ctx.fillStyle = '#ff4066';
         ctx.beginPath();
@@ -3917,8 +4227,6 @@ class StarterWorldMap {
       } else if (ef.type === 'hollow_purple') {
         const sc = ef.scale ?? 1.0;
         ctx.save();
-        ctx.shadowColor = '#c47dff';
-        ctx.shadowBlur = 20 * sc;
         // Outer purple energy halo + pulsing ring
         ctx.fillStyle = 'rgba(162, 68, 255, 0.48)';
         ctx.beginPath();
@@ -3960,8 +4268,6 @@ class StarterWorldMap {
         const alpha = Math.min(1, ef.life / 25);
         ctx.save();
         ctx.globalAlpha = alpha * 0.92;
-        ctx.shadowColor = '#5cf2b8';
-        ctx.shadowBlur = 12;
 
         // Ground wind shockwave ring
         ctx.strokeStyle = 'rgba(130, 255, 212, 0.55)';
@@ -4012,25 +4318,30 @@ class StarterWorldMap {
         const sz = 24 + p * 80;
         ctx.save();
         ctx.globalAlpha = Math.max(0, 1 - p * 0.8);
-        ctx.strokeStyle = '#96e64a';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(ef.x - sz, ef.y - sz * 0.6, sz * 2, sz * 1.2);
-        ctx.strokeStyle = '#ffe585';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(ef.x - sz * 0.85, ef.y - sz * 0.5, sz * 1.7, sz);
+        const x = Math.round(ef.x);
+        const y = Math.round(ef.y);
+        this.drawAkashaCorners(ctx, x, y, Math.round(sz), Math.round(sz * 0.6), '#ffe585');
+        this.drawAkashaCorners(ctx, x, y, Math.round(sz * 0.78), Math.round(sz * 0.44), '#b8ff7a');
+        this.drawSkandhaSeed(ctx, x, y);
         ctx.restore();
       } else if (ef.type === 'tri_karma_bloom') {
         const p = 1 - ef.life / ef.maxLife;
         ctx.save();
         ctx.globalAlpha = Math.max(0, 1 - p * 0.8);
-        ctx.shadowColor = '#96e64a';
-        ctx.shadowBlur = 10;
-        ctx.strokeStyle = '#b8ff7a';
-        ctx.lineWidth = 2;
         const r = 6 + p * 12;
-        ctx.strokeRect(ef.x - r, ef.y - r, r * 2, r * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(Math.floor(ef.x - 2), Math.floor(ef.y - 2), 4, 4);
+        this.drawAkashaCorners(ctx, Math.round(ef.x), Math.round(ef.y), Math.round(r), Math.round(r), '#b8ff7a');
+        this.drawSkandhaSeed(ctx, Math.round(ef.x), Math.round(ef.y));
+        ctx.restore();
+      } else if (ef.type === 'furina_arkhe') {
+        const p = 1 - ef.life / ef.maxLife;
+        ctx.save();
+        ctx.globalAlpha = 1 - p * 0.9;
+        for (let i = 0; i < 5; i++) {
+          const a = i * Math.PI * 2 / 5 + p * 0.9;
+          const x = ef.x + Math.cos(a) * (10 + p * 25);
+          const y = ef.y + Math.sin(a) * (5 + p * 14) - p * 7;
+          this.drawFurinaArkhe(ctx, Math.round(x), Math.round(y), ef.pneuma);
+        }
         ctx.restore();
       } else if (ef.type === 'furina_burst_curtain') {
         const p = 1 - ef.life / ef.maxLife;
@@ -4056,8 +4367,6 @@ class StarterWorldMap {
         const gy = ef.y - 10 + Math.sin(ang) * 11;
         ctx.save();
         ctx.globalAlpha = Math.min(1, ef.life / 10);
-        ctx.shadowColor = '#ff4522';
-        ctx.shadowBlur = 12;
         if (sweepDir < 0) {
           ctx.translate(Math.floor(gx + size / 2), Math.floor(gy - size / 2));
           ctx.scale(-1, 1);
@@ -4076,8 +4385,6 @@ class StarterWorldMap {
 
         ctx.save();
         ctx.globalAlpha = alpha;
-        ctx.shadowColor = '#ff4518';
-        ctx.shadowBlur = 12;
 
         // Outer blazing crimson-orange flame spear cone
         ctx.fillStyle = '#ff3b1f';
@@ -4113,31 +4420,18 @@ class StarterWorldMap {
         const p = 1 - ef.life / ef.maxLife;
         ctx.save();
         ctx.globalAlpha = 1 - p * 0.85;
-        ctx.shadowColor = '#b466ff';
-        ctx.shadowBlur = 8;
-        ctx.fillStyle = '#c880ff';
-        ctx.beginPath();
-        ctx.moveTo(ef.x - 28, ef.y + 5);
-        ctx.lineTo(ef.x, ef.y - 4);
-        ctx.lineTo(ef.x + 28, ef.y - 7);
-        ctx.lineTo(ef.x, ef.y + 1);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.moveTo(ef.x - 22, ef.y + 4);
-        ctx.lineTo(ef.x, ef.y - 2.5);
-        ctx.lineTo(ef.x + 22, ef.y - 5.5);
-        ctx.lineTo(ef.x, ef.y - 0.5);
-        ctx.closePath();
-        ctx.fill();
+        ctx.translate(ef.x, ef.y);
+        ctx.rotate(ef.angle);
+        pixelShape(ctx, '#7041ac', [-28, 5, -10, -1, -4, -5, 13, -5, 28, -7, 6, 1, -5, 3]);
+        pixelShape(ctx, '#c880ff', [-23, 4, -5, -3, 23, -6, 3, 1]);
+        pixelShape(ctx, '#ffffff', [-17, 2, -3, -2, 16, -4, 2, -1]);
+        pixelRect(ctx, '#e7befd', -8, -7, 2, 2);
+        pixelRect(ctx, '#c880ff', 9, 3, 2, 2);
         ctx.restore();
       } else if (ef.type === 'electro_judgment') {
         const p = 1 - ef.life / ef.maxLife;
         ctx.save();
         ctx.globalAlpha = 1 - p * 0.8;
-        ctx.shadowColor = '#c880ff';
-        ctx.shadowBlur = 8;
         ctx.strokeStyle = '#c880ff';
         ctx.lineWidth = 3;
         ctx.beginPath();
@@ -4154,10 +4448,12 @@ class StarterWorldMap {
         const p = 1 - ef.life / ef.maxLife;
         const reach = 42 + Math.min(1, p * 4) * 16;
         const width = (1 - p * 0.55) * 9;
-        const sx = ef.x - ef.dir * reach;
-        const sy = ef.y + 22;
-        const ex = ef.x + ef.dir * reach;
-        const ey = ef.y - 24;
+        const cos = Math.cos(ef.angle);
+        const sin = Math.sin(ef.angle);
+        const sx = ef.x - cos * reach - sin * 22;
+        const sy = ef.y - sin * reach + cos * 22;
+        const ex = ef.x + cos * reach + sin * 24;
+        const ey = ef.y + sin * reach - cos * 24;
         const dx = ex - sx;
         const dy = ey - sy;
         const len = Math.hypot(dx, dy) || 1;
@@ -4168,8 +4464,6 @@ class StarterWorldMap {
 
         ctx.save();
         ctx.globalAlpha = Math.min(1, ef.life / 8);
-        ctx.shadowColor = '#b466ff';
-        ctx.shadowBlur = 14;
 
         // Outer glowing Electro rift blade
         ctx.fillStyle = '#a84dff';
@@ -4207,6 +4501,7 @@ class StarterWorldMap {
       }
     }
 
+    this.kakashi.draw(ctx);
     // Particles
     for (const p of this.particles) {
       ctx.fillStyle = p.color;
@@ -4214,13 +4509,16 @@ class StarterWorldMap {
     }
 
     ctx.restore();
+    ctx = this.ctx;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(this.sceneCanvas, 0, 0, this.canvas.width, this.canvas.height);
 
-    // === HD CRISP UI OVERLAY LAYER ===
+    // Keep text readable above the native pixel frame.
     for (const cd of chestCountdowns) {
       ctx.font = '700 15px "Pixelify Sans", Tahoma, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const label = `⏳ ${cd.sec}`;
+      const label = cd.sec;
       const tw = ctx.measureText(label).width + 12;
       const bx = Math.round(cd.x - tw / 2);
       const by = Math.round(cd.y - 10);
@@ -4351,13 +4649,9 @@ class StarterWorldMap {
       for (let x = 0; x < this.cols; x++) {
         const dx = cx + (x - ptx) * tilePx;
         if (dx < -tilePx || dx > mw) continue;
-        const t = row[x];
-        if (t === 'W' || t === 'M') ctx.fillStyle = '#4a556e';
-        else if (t === '~') ctx.fillStyle = '#2d7be0';
-        else if (t === 'P' || t === 'B') ctx.fillStyle = '#8b99bd';
-        else if (t === 'R') ctx.fillStyle = '#a83c3c';
-        else if (t === 'T') ctx.fillStyle = '#1f4528';
-        else continue;
+        const color = this.minimapPalette[row[x]];
+        if (!color) continue;
+        ctx.fillStyle = color;
         ctx.fillRect(Math.floor(dx), Math.floor(dy), tilePx, tilePx);
       }
     }
@@ -4402,6 +4696,63 @@ class StarterWorldMap {
     ctx.stroke();
   }
 
+  drawAkashaCorners(ctx, x, y, halfW, halfH, color) {
+    const len = Math.min(8, halfW, halfH);
+    for (const dy of [-halfH, halfH - 2]) {
+      pixelRect(ctx, color, x - halfW, y + dy, len, 2);
+      pixelRect(ctx, color, x + halfW - len, y + dy, len, 2);
+    }
+    for (const dx of [-halfW, halfW - 2]) {
+      pixelRect(ctx, color, x + dx, y - halfH, 2, len);
+      pixelRect(ctx, color, x + dx, y + halfH - len, 2, len);
+    }
+  }
+
+  drawSkandhaSeed(ctx, x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    pixelShape(ctx, '#294b30', [0, -6, 3, -3, 6, 0, 3, 3, 0, 6, -3, 3, -6, 0, -3, -3]);
+    pixelShape(ctx, '#9ce663', [0, -5, 2, -2, 5, 0, 2, 2, 0, 5, -2, 2, -5, 0, -2, -2]);
+    pixelRect(ctx, '#dfc67c', -2, -2, 4, 4);
+    pixelRect(ctx, '#faffd0', -1, -1, 2, 2);
+    ctx.restore();
+  }
+
+  drawRaidenWeapon(ctx, actor, pose, musou) {
+    const axis = getFacingAxis(actor.facingDir);
+    const side = actor.facingDir === 'up' || actor.facingDir === 'left' ? -1 : 1;
+    const elapsed = pose ? this.tick - pose.start : Infinity;
+    const attacking = elapsed < (pose?.duration ?? 0);
+    const progress = attacking ? elapsed / pose.duration : 0;
+    const thrust = Math.sin(progress * Math.PI);
+    const x = Math.round(actor.x + side * 7 + axis.x * thrust * 7);
+    const y = Math.round(actor.y - 10 + axis.y * thrust * 6);
+    let angle = 0.28 * side;
+    if (attacking) {
+      const sweep = pose.state === 'charged' ? 0 : (progress - 0.5) * (musou ? 1.7 : 1.1);
+      angle = Math.atan2(axis.y, axis.x) + Math.PI / 2 + sweep;
+    }
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    if (musou) {
+      pixelShape(ctx, '#6936a9', [-3, -2, -4, -13, -2, -20, 2, -24, 4, -18, 4, -9, 3, -2]);
+      pixelShape(ctx, '#c880ff', [-2, -3, -2, -16, 2, -22, 3, -16, 2, -3]);
+      pixelShape(ctx, '#fff1ff', [0, -3, 0, -15, 2, -20, 2, -14, 1, -3]);
+      pixelRect(ctx, '#382456', -1, 0, 2, 5);
+      pixelRect(ctx, '#b97e58', -3, -2, 6, 2);
+      pixelRect(ctx, '#ffe7aa', -2, -2, 4, 1);
+      pixelRect(ctx, '#d49eff', -1, 4, 2, 1);
+    } else {
+      const wpn = actor.kind === 'player' ? this.getEquippedWeapon(actor.charItem) : ITEMS[actor.remote?.raidenWeapon] || ITEMS.black_tassel;
+      const sprite = getPixelSpriteCanvas(wpn.sprite, wpn);
+      ctx.rotate(-Math.PI / 4);
+      ctx.drawImage(sprite, -7, -15, 23, 23);
+    }
+    ctx.restore();
+  }
+
   drawEquippedWeapon(ctx, actor, dx, dy, dw, dh) {
     const wpn = this.getEquippedWeapon(actor.charItem);
     const wSpr = getPixelSpriteCanvas(wpn.sprite, wpn);
@@ -4421,8 +4772,6 @@ class StarterWorldMap {
 
       // Circular swirling Anemo vortex sphere
       ctx.save();
-      ctx.shadowColor = '#5cf2b8';
-      ctx.shadowBlur = 12;
 
       ctx.fillStyle = 'rgba(92, 242, 184, 0.35)';
       ctx.beginPath();
@@ -4505,7 +4854,7 @@ class StarterWorldMap {
       return;
     }
 
-    const isCatalyst = wpn.weaponType === 'catalyst' && !(actor.charItem.id === 'raiden' && this.player.musouTimer > 0);
+    const isCatalyst = wpn.weaponType === 'catalyst';
 
     // Catalysts float gracefully beside the character instead of being swung by hand
     if (isCatalyst) {
@@ -4513,23 +4862,18 @@ class StarterWorldMap {
       const catX = actor.x - dir * (dw * 0.56);
       const catY = dy + dh * 0.44 + floatY;
       ctx.save();
-      if (this.player.eTimer > 0) {
-        ctx.shadowColor = (ELEMENTS[actor.charItem.element] || ELEMENTS.dendro).color;
-        ctx.shadowBlur = 7;
-      }
       ctx.imageSmoothingEnabled = false;
       ctx.drawImage(wSpr, Math.round(catX - 6), Math.round(catY - 6), 12, 12);
       ctx.restore();
       return;
     }
 
-    const isMusouSword = actor.charItem.id === 'raiden' && this.player.musouTimer > 0;
-    const effType = isMusouSword ? 'sword' : wpn.weaponType;
+    const effType = wpn.weaponType;
     const shoulderX = actor.x + dir * (dw * 0.28);
     const shoulderY = dy + dh * 0.64;
     const walkBob = this.player.moving ? Math.sin(this.tick * 0.28) : Math.sin(this.tick * 0.08) * 0.3;
 
-    let angle = effType === 'bow' ? -0.22 : effType === 'polearm' ? 0.22 : isMusouSword ? 0.68 : 0.36;
+    let angle = effType === 'bow' ? -0.22 : effType === 'polearm' ? 0.22 : 0.36;
     let handX = actor.x + dir * (dw * (this.player.facingDir === 'up' ? 0.36 : 0.32));
     let handY = dy + dh * 0.66 + walkBob * 0.8;
 
@@ -4553,7 +4897,7 @@ class StarterWorldMap {
         const sweep = -1.1 + p * 2.45;
         handX = shoulderX + dir * (2 + Math.cos(sweep) * 4.2);
         handY = shoulderY + Math.sin(sweep) * 4.2;
-        angle = sweep + (isMusouSword ? 0.55 : 0.3);
+        angle = sweep + 0.3;
       }
     }
 
@@ -4575,24 +4919,8 @@ class StarterWorldMap {
     if (dir < 0) ctx.scale(-1, 1);
     ctx.rotate(angle);
 
-    if (actor.charItem.id === 'raiden' && this.player.musouTimer > 0) {
-      ctx.fillStyle = 'rgba(180, 102, 255, 0.5)';
-      ctx.fillRect(-1, -19, 5, 19);
-      ctx.fillStyle = '#c880ff';
-      ctx.fillRect(0, -18, 3, 17);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(1, -17, 1, 14);
-      ctx.fillStyle = '#ffd452';
-      ctx.fillRect(-1, -2, 5, 2);
-    } else {
-      if (this.player.eTimer > 0) {
-        ctx.shadowColor = (ELEMENTS[actor.charItem.element] || ELEMENTS.pyro).color;
-        ctx.shadowBlur = 7;
-      }
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(wSpr, -3, -wSize + 3, wSize, wSize);
-      ctx.shadowBlur = 0;
-    }
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(wSpr, -3, -wSize + 3, wSize, wSize);
     ctx.restore();
 
     // Small pixel hand grip over weapon hilt
@@ -4600,687 +4928,56 @@ class StarterWorldMap {
     ctx.fillRect(Math.round(handX - 1), Math.round(handY - 1), 2, 2);
   }
 
-  drawWorldLandmarks(ctx) {
-    if (this.currentMapId === 'mondstadt') {
-      // Eastward Warm Lantern Halos & Shop Signs on Mondstadt Landmarks
-      const lampTiles = [
-        { x: 14.5 * 16, y: 7.5 * 16 }, { x: 21.5 * 16, y: 7.5 * 16 },
-        { x: 5.5 * 16, y: 13.5 * 16 }, { x: 26.5 * 16, y: 13.5 * 16 },
-        { x: 5.5 * 16, y: 17.5 * 16 }, { x: 28.5 * 16, y: 17.5 * 16 }
-      ];
-      ctx.save();
-      for (const lp of lampTiles) {
-        const lg = ctx.createRadialGradient(lp.x, lp.y, 2, lp.x, lp.y, 26);
-        lg.addColorStop(0, 'rgba(255, 206, 110, 0.24)');
-        lg.addColorStop(1, 'rgba(255, 170, 70, 0)');
-        ctx.fillStyle = lg;
-        ctx.fillRect(lp.x - 26, lp.y - 26, 52, 52);
-      }
-      // Eastward-style vertical shop banners on HQ & Good Hunter
-      const signs = [
-        { x: 9.2 * 16, y: 11 * 16, bg: '#d9483b', txt: '#fff4c2' },
-        { x: 24.2 * 16, y: 15 * 16, bg: '#26699e', txt: '#ffffff' },
-        { x: 31.2 * 16, y: 5.5 * 16, bg: '#e6a832', txt: '#1c172b' }
-      ];
-      for (const sg of signs) {
-        ctx.fillStyle = '#1c172b';
-        ctx.fillRect(sg.x - 3, sg.y - 10, 6, 18);
-        ctx.fillStyle = sg.bg;
-        ctx.fillRect(sg.x - 2, sg.y - 9, 4, 16);
-        ctx.fillStyle = sg.txt;
-        ctx.fillRect(sg.x - 1, sg.y - 7, 2, 2);
-        ctx.fillRect(sg.x - 1, sg.y - 3, 2, 2);
-        ctx.fillRect(sg.x - 1, sg.y + 1, 2, 2);
-      }
-      ctx.restore();
-
-      // Cozy 3D Round Fountain in Central Plaza (cols 17..18, rows 12..13 -> center 18*16, 13*16)
-      const fnX = 18 * 16;
-      const fnY = 13 * 16;
-      ctx.save();
-      ctx.fillStyle = 'rgba(20, 28, 36, 0.25)';
-      ctx.beginPath();
-      ctx.ellipse(fnX, fnY + 13, 19, 7, 0, 0, Math.PI * 2);
-      ctx.fill();
-      // Stone outer rim
-      ctx.fillStyle = '#6c758a';
-      ctx.beginPath();
-      ctx.ellipse(fnX, fnY + 2, 17, 13, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#d4c9b4';
-      ctx.beginPath();
-      ctx.ellipse(fnX, fnY, 16, 12, 0, 0, Math.PI * 2);
-      ctx.fill();
-      // Sparkling turquoise fountain water
-      ctx.fillStyle = '#2d96e8';
-      ctx.beginPath();
-      ctx.ellipse(fnX, fnY, 13, 9.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#a8f2ff';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.ellipse(fnX, fnY, 8 + Math.sin(this.tick * 0.12) * 1.5, 5.5 + Math.sin(this.tick * 0.12) * 1, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      // Central tiered spire & water spray
-      ctx.fillStyle = '#9aa3b8';
-      ctx.fillRect(fnX - 3, fnY - 8, 6, 9);
-      ctx.fillStyle = '#ede3d1';
-      ctx.fillRect(fnX - 5, fnY - 5, 10, 3);
-      ctx.fillStyle = '#d8f7ff';
-      const spray = Math.floor(Math.sin(this.tick * 0.25) * 1.5);
-      ctx.fillRect(fnX - 1, fnY - 12 + spray, 2, 5);
-      ctx.fillRect(fnX - 3, fnY - 10 + spray, 1, 2);
-      ctx.fillRect(fnX + 2, fnY - 10 + spray, 1, 2);
-      ctx.restore();
-
-      // Cozy RPG Props around Mondstadt Plaza (Benches, Noticeboard, Barrels & Crates)
-      // 1) Wooden Noticeboard near Katheryne
-      const nbX = 23 * 16, nbY = 14.5 * 16;
-      ctx.fillStyle = '#5c381e';
-      ctx.fillRect(nbX - 8, nbY - 8, 2, 10);
-      ctx.fillRect(nbX + 6, nbY - 8, 2, 10);
-      ctx.fillStyle = '#8c5832';
-      ctx.fillRect(nbX - 9, nbY - 12, 18, 9);
-      ctx.fillStyle = '#f5ebd6';
-      ctx.fillRect(nbX - 7, nbY - 10, 5, 5);
-      ctx.fillRect(nbX + 1, nbY - 10, 6, 5);
-      // 2) Wooden Crates & Barrels near Knights HQ
-      const crX = 11.5 * 16, crY = 15.8 * 16;
-      ctx.fillStyle = '#6b4222';
-      ctx.fillRect(crX - 6, crY - 4, 7, 7);
-      ctx.fillStyle = '#b57b45';
-      ctx.fillRect(crX - 5, crY - 3, 5, 5);
-      ctx.fillStyle = '#855029';
-      ctx.fillRect(crX + 2, crY - 3, 6, 7);
-      ctx.fillStyle = '#404759';
-      ctx.fillRect(crX + 2, crY - 1, 6, 1);
-      ctx.fillRect(crX + 2, crY + 2, 6, 1);
-      // 3) Cozy Wooden Benches overlooking Cider Lake
-      for (const bx of [13.5 * 16, 22.5 * 16]) {
-        const by = 17.5 * 16;
-        ctx.fillStyle = '#5c381e';
-        ctx.fillRect(bx - 7, by - 3, 14, 5);
-        ctx.fillStyle = '#c4864d';
-        ctx.fillRect(bx - 6, by - 4, 12, 3);
-      }
-
-      // 1. Favonius Cathedral Gothic Rose Window & Twin Bell Spires (cols 13..22, rows 1..4)
-      const catX = 18 * 16;
-      const catY = 2.5 * 16;
-      ctx.save();
-      // Left & Right Bell Spires
-      for (const sx of [13.8 * 16, 22.2 * 16]) {
-        ctx.fillStyle = '#384666';
-        ctx.fillRect(sx - 6, 8, 12, 24);
-        ctx.fillStyle = '#d9cfbe';
-        ctx.fillRect(sx - 5, 18, 10, 14);
-        ctx.fillStyle = '#2d4e8c';
-        ctx.beginPath();
-        ctx.moveTo(sx, 0);
-        ctx.lineTo(sx - 8, 12);
-        ctx.lineTo(sx + 8, 12);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#ffd452';
-        ctx.fillRect(sx - 1, -2, 2, 4);
-      }
-      // Central Rose Stained-Glass Window
-      ctx.fillStyle = '#1b2640';
-      ctx.beginPath();
-      ctx.arc(catX, catY - 4, 10, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#ffd452';
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.fillStyle = '#63e2ff';
-      ctx.beginPath();
-      ctx.arc(catX, catY - 4, 6, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(catX - 1, catY - 9, 2, 10);
-      ctx.fillRect(catX - 5, catY - 5, 10, 2);
-      ctx.restore();
-
-      // 2. Anemo Archon Barbatos Statue (cols 17..18, rows 7..8 -> exact center 18*16, 8*16)
-      const stX = 18 * 16;
-      const stY = 8 * 16;
-      ctx.save();
-      ctx.fillStyle = 'rgba(10, 16, 28, 0.35)';
-      ctx.beginPath();
-      ctx.ellipse(stX, stY + 12, 18, 8, 0, 0, Math.PI * 2);
-      ctx.fill();
-      // Stone Pedestal Tiers
-      ctx.fillStyle = '#8b95ab';
-      ctx.fillRect(stX - 13, stY + 2, 26, 10);
-      ctx.fillStyle = '#b4bfd6';
-      ctx.fillRect(stX - 10, stY - 4, 20, 8);
-      // Stone Wings & Robed Figure
-      ctx.fillStyle = '#d4dceb';
-      ctx.beginPath();
-      ctx.moveTo(stX - 16, stY - 14);
-      ctx.lineTo(stX - 4, stY - 6);
-      ctx.lineTo(stX - 5, stY + 2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(stX + 16, stY - 14);
-      ctx.lineTo(stX + 4, stY - 6);
-      ctx.lineTo(stX + 5, stY + 2);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#eef4ff';
-      ctx.fillRect(stX - 4, stY - 16, 8, 14);
-      // Glowing Anemo Orb
-      const orbPulse = 0.7 + Math.sin(this.tick * 0.1) * 0.3;
-      ctx.fillStyle = `rgba(92, 242, 184, ${orbPulse})`;
-      ctx.beginPath();
-      ctx.arc(stX, stY - 19, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(stX - 1, stY - 20, 2, 2);
-      ctx.restore();
-
-      // 3. Two Cohesive 2.5D Mondstadt Windmills (West: 6.5*16, 5.5*16 | East: 28.5*16, 11.5*16)
-      const mills = [{ cx: 6.5 * 16, cy: 5.5 * 16 }, { cx: 28.5 * 16, cy: 11.5 * 16 }];
-      for (const m of mills) {
-        ctx.save();
-        // Ground drop shadow
-        ctx.fillStyle = 'rgba(10, 14, 24, 0.35)';
-        ctx.beginPath();
-        ctx.ellipse(m.cx + 4, m.cy + 20, 22, 10, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Cylindrical 3D Tower Body (stone base + timber-framed upper)
-        ctx.fillStyle = '#bfb49f';
-        ctx.fillRect(m.cx - 14, m.cy - 8, 28, 28);
-        ctx.fillStyle = '#e8dfd0';
-        ctx.fillRect(m.cx - 10, m.cy - 8, 16, 28);
-        ctx.fillStyle = '#8f8470';
-        ctx.fillRect(m.cx + 8, m.cy - 8, 6, 28);
-        // Wooden cross-beams & arched door
-        ctx.fillStyle = '#5c3a21';
-        ctx.fillRect(m.cx - 14, m.cy + 4, 28, 2);
-        ctx.fillRect(m.cx - 5, m.cy + 10, 10, 10);
-        ctx.fillStyle = '#ffd452';
-        ctx.fillRect(m.cx + 2, m.cy + 15, 2, 2);
-
-        // Conical Red Shingled Roof
-        ctx.fillStyle = '#a8342e';
-        ctx.beginPath();
-        ctx.moveTo(m.cx, m.cy - 26);
-        ctx.lineTo(m.cx - 18, m.cy - 6);
-        ctx.lineTo(m.cx + 18, m.cy - 6);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = '#d44c44';
-        ctx.beginPath();
-        ctx.moveTo(m.cx, m.cy - 26);
-        ctx.lineTo(m.cx - 14, m.cy - 6);
-        ctx.lineTo(m.cx - 2, m.cy - 6);
-        ctx.closePath();
-        ctx.fill();
-
-        // Rotating 4-Blade Lattice Sails mounted on front hub
-        ctx.save();
-        ctx.translate(m.cx, m.cy - 8);
-        ctx.rotate(this.tick * 0.018);
-        for (let b = 0; b < 4; b++) {
-          ctx.rotate(Math.PI / 2);
-          ctx.fillStyle = '#5c3a21';
-          ctx.fillRect(-1, -24, 2, 24);
-          ctx.fillStyle = 'rgba(248, 240, 220, 0.92)';
-          ctx.fillRect(1, -23, 5, 16);
-          ctx.strokeStyle = '#8c6239';
-          ctx.lineWidth = 0.8;
-          ctx.strokeRect(1, -23, 5, 16);
-        }
-        ctx.fillStyle = '#ffd452';
-        ctx.fillRect(-2.5, -2.5, 5, 5);
-        ctx.restore();
-        ctx.restore();
-      }
-
-      // 4. Mondstadt South City Gatehouse Archway & Towers flanking the Bridge (row 18, cols 15.5 & 20.5)
-      ctx.save();
-      ctx.fillStyle = 'rgba(8, 12, 22, 0.28)';
-      ctx.fillRect(16 * 16, 18 * 16 + 10, 4 * 16, 4);
-      ctx.fillStyle = '#5c657d';
-      ctx.fillRect(16 * 16, 18 * 16 - 10, 4 * 16, 8);
-      ctx.fillStyle = '#7c87a3';
-      ctx.fillRect(16 * 16, 18 * 16 - 12, 4 * 16, 3);
-      ctx.fillStyle = '#ffd452';
-      ctx.fillRect(18 * 16 - 8, 18 * 16 - 8, 16, 3);
-      ctx.restore();
-
-      for (const gx of [15.5 * 16, 20.5 * 16]) {
-        const gy = 18 * 16;
-        ctx.save();
-        ctx.fillStyle = '#47516b';
-        ctx.fillRect(gx - 8, gy - 16, 16, 30);
-        ctx.fillStyle = '#6c7899';
-        ctx.fillRect(gx - 6, gy - 16, 10, 28);
-        // Teal Mondstadt Gate Roof
-        ctx.fillStyle = '#246670';
-        ctx.beginPath();
-        ctx.moveTo(gx, gy - 28);
-        ctx.lineTo(gx - 10, gy - 14);
-        ctx.lineTo(gx + 10, gy - 14);
-        ctx.closePath();
-        ctx.fill();
-        // Hanging Mondstadt Banner
-        ctx.fillStyle = '#38a89d';
-        ctx.fillRect(gx - 3, gy - 6, 6, 12);
-        ctx.fillStyle = '#ffd452';
-        ctx.fillRect(gx - 2, gy - 4, 4, 2);
-        ctx.restore();
-      }
-
-      // 5. Cute animated Pigeons on Mondstadt Bridge near Timmie
-      const pigeons = [{ x: 18.2 * 16, y: 20.4 * 16 }, { x: 18.7 * 16, y: 21.1 * 16 }, { x: 17.9 * 16, y: 21.5 * 16 }];
-      pigeons.forEach((pg, i) => {
-        const hop = Math.abs(Math.sin(this.tick * 0.08 + i * 2)) > 0.85 ? -1 : 0;
-        ctx.fillStyle = '#dcdce6';
-        ctx.fillRect(Math.floor(pg.x), Math.floor(pg.y + hop), 4, 3);
-        ctx.fillStyle = '#ffd452';
-        ctx.fillRect(Math.floor(pg.x + 3), Math.floor(pg.y + 1 + hop), 1, 1);
-      });
-    }
-  }
-
-  drawTile(ctx, ch, px, py, tx, ty) {
-    const isDom = this.currentMapId === 'domain';
-    const hash = Math.abs((tx * 73856093) ^ (ty * 19349663)) % 100;
-    const isGrassLike = (c) => c === '.' || c === 'M' || c === 'f' || c === 'T';
-    const isBuilding = (c) => c === 'R' || c === 'B' || c === 'C' || c === 'D' || c === '#';
-
-    if (isDom) {
-      ctx.fillStyle = (tx + ty) % 2 === 0 ? '#181d33' : '#14192b';
-      ctx.fillRect(px, py, 16, 16);
-      if (hash < 18) {
-        ctx.fillStyle = '#222a47';
-        ctx.fillRect(px + (hash % 10), py + ((hash * 3) % 10), 3, 2);
-      }
-    } else {
-      // Eastward-inspired deep mossy green turf with organic sunlit patches
-      ctx.fillStyle = (tx + ty) % 2 === 0 ? '#4d8251' : '#46784a';
-      ctx.fillRect(px, py, 16, 16);
-      if (hash < 28) {
-        ctx.fillStyle = '#65a35c';
-        ctx.fillRect(px + 2 + (hash % 8), py + 3 + ((hash * 3) % 8), 3, 2);
-        ctx.fillRect(px + 5 + (hash % 6), py + 2 + ((hash * 5) % 9), 1, 1);
-      } else if (hash >= 78) {
-        ctx.fillStyle = '#36613b';
-        ctx.fillRect(px + 3 + (hash % 7), py + 6 + ((hash * 2) % 6), 2, 2);
-      }
-    }
-
-    if (ch === '.' || ch === 'M' || ch === 'A') {
-      if (ch === 'A') {
-        ctx.fillStyle = '#e8ba80';
-        ctx.fillRect(px, py, 16, 16);
-        ctx.fillStyle = '#f2cc96';
-        ctx.fillRect(px + 1, py + 1, 6, 6);
-        ctx.fillRect(px + 9, py + 9, 6, 6);
-      } else if (!isDom && hash < 18) {
-        ctx.fillStyle = '#2e5432';
-        ctx.fillRect(px + 6, py + 9, 4, 2);
-        ctx.fillStyle = hash < 9 ? '#ffe89e' : '#8fd46a';
-        ctx.fillRect(px + 7, py + 8, 2, 2);
-      }
-      return;
-    }
-
-    if (ch === 'f') {
-      ctx.fillStyle = '#335c36';
-      ctx.fillRect(px + 2, py + 4, 12, 9);
-      ctx.fillStyle = '#5da354';
-      ctx.fillRect(px + 3, py + 3, 10, 8);
-      const fc = hash < 33 ? '#ff6b8b' : hash < 66 ? '#ffe066' : '#7ac8ff';
-      ctx.fillStyle = fc;
-      ctx.fillRect(px + 4, py + 4, 3, 3);
-      ctx.fillRect(px + 9, py + 7, 3, 3);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(px + 5, py + 5, 1, 1);
-      ctx.fillRect(px + 10, py + 8, 1, 1);
-      return;
-    }
-
-    if (ch === 'p' || ch === 'S' || ch === 'G') {
-      if (ch === 'S') {
-        // Eastward timber-and-steel bridge planks
-        ctx.fillStyle = '#1b3e6b';
-        ctx.fillRect(px, py, 16, 16);
-        ctx.fillStyle = '#ba7c49';
-        ctx.fillRect(px, py, 16, 16);
-        ctx.fillStyle = '#d99b62';
-        ctx.fillRect(px + 1, py + 1, 14, 5);
-        ctx.fillRect(px + 1, py + 9, 14, 5);
-        ctx.fillStyle = '#472c24';
-        ctx.fillRect(px, py + 7, 16, 1.5);
-        ctx.fillRect(px, py + 15, 16, 1);
-        const leftN = tx > 0 ? this.mapGrid[ty][tx - 1] : '';
-        const rightN = tx < this.cols - 1 ? this.mapGrid[ty][tx + 1] : '';
-        if (leftN !== 'S') {
-          ctx.fillStyle = '#2d2238';
-          ctx.fillRect(px, py, 3, 16);
-          ctx.fillStyle = '#73513a';
-          ctx.fillRect(px + 1, py + 1, 1, 14);
-          ctx.fillStyle = '#ffd452';
-          ctx.fillRect(px, py + 2, 2, 2);
-        }
-        if (rightN !== 'S') {
-          ctx.fillStyle = '#2d2238';
-          ctx.fillRect(px + 13, py, 3, 16);
-          ctx.fillStyle = '#73513a';
-          ctx.fillRect(px + 14, py + 1, 1, 14);
-          ctx.fillStyle = '#ffd452';
-          ctx.fillRect(px + 14, py + 2, 2, 2);
-        }
-        return;
-      }
-
-      // Eastward warm golden-sandstone street & plaza with wall cast shadows & mossy curb
-      ctx.fillStyle = isDom ? '#2b3454' : '#e6b87d';
-      ctx.fillRect(px, py, 16, 16);
-      if (!isDom) {
-        ctx.fillStyle = '#f0ca95';
-        ctx.fillRect(px + 1, py + 1, 6, 6);
-        ctx.fillRect(px + 9, py + 9, 6, 6);
-        ctx.fillStyle = '#d19b60';
-        ctx.fillRect(px, py + 15, 16, 1);
-        if (hash < 14) {
-          ctx.fillStyle = '#c98e52';
-          ctx.fillRect(px + 4, py + 5, 3, 2);
-        }
-        const up = ty > 0 ? this.mapGrid[ty - 1][tx] : 'p';
-        const dn = ty < this.rows - 1 ? this.mapGrid[ty + 1][tx] : 'p';
-        const lf = tx > 0 ? this.mapGrid[ty][tx - 1] : 'p';
-        const rt = tx < this.cols - 1 ? this.mapGrid[ty][tx + 1] : 'p';
-        if (isBuilding(up)) {
-          ctx.fillStyle = 'rgba(28, 22, 42, 0.24)';
-          ctx.fillRect(px, py, 16, 5);
-        }
-        ctx.fillStyle = '#3c304a';
-        if (isGrassLike(up)) {
-          ctx.fillRect(px, py, 16, 1.5);
-          ctx.fillStyle = '#5eb856';
-          ctx.fillRect(px + 2, py + 1, 4, 1);
-        }
-        ctx.fillStyle = '#3c304a';
-        if (isGrassLike(dn)) ctx.fillRect(px, py + 14.5, 16, 1.5);
-        if (isGrassLike(lf)) ctx.fillRect(px, py, 1.5, 16);
-        if (isGrassLike(rt)) ctx.fillRect(px + 14.5, py, 1.5, 16);
-      } else {
-        ctx.fillStyle = '#39456e';
-        ctx.fillRect(px + 1, py + 1, 6, 6);
-        ctx.fillRect(px + 9, py + 9, 6, 6);
-        ctx.fillStyle = '#1c233b';
-        ctx.fillRect(px, py + 15, 16, 1);
-        ctx.fillRect(px + 7, py, 1, 16);
-      }
-
-      if (ch === 'G') {
-        ctx.fillStyle = '#ffd452';
-        ctx.fillRect(px, py, 16, 2);
-      }
-      return;
-    }
+  drawDomainTile(ctx, ch, px, py, tx, ty) {
+    const seed = (tx * 17 + ty * 23) % 29;
+    const rect = (color, x, y, w, h) => pixelRect(ctx, color, px + x, py + y, w, h);
+    rect((tx + ty) % 2 ? '#242a3b' : '#292e40', 0, 0, 16, 16);
 
     if (ch === '#') {
-      // Eastward 2.5D Retaining Wall / Rampart with Mossy Top Cap, Vertical Struts & Lifebuoy
-      const below = ty < this.rows - 1 ? this.mapGrid[ty + 1][tx] : '#';
-      const isFront = below !== '#';
-      if (isFront) {
-        ctx.fillStyle = 'rgba(18, 14, 28, 0.40)';
-        ctx.fillRect(px, py + 14, 16, 4);
-        ctx.fillStyle = '#5b5270';
-        ctx.fillRect(px, py, 16, 6);
-        ctx.fillStyle = '#8b82a3';
-        ctx.fillRect(px + 1, py + 1, 14, 3);
-        if (hash < 45) {
-          ctx.fillStyle = '#5cb856';
-          ctx.fillRect(px + (hash % 9), py + 4, 5, 2);
-        }
-        ctx.fillStyle = '#322945';
-        ctx.fillRect(px, py + 6, 16, 10);
-        ctx.fillStyle = '#211a30';
-        ctx.fillRect(px, py + 10, 16, 1);
-        ctx.fillRect(px + 7, py + 6, 1, 10);
-        if (tx % 3 === 0) {
-          ctx.fillStyle = '#4f4066';
-          ctx.fillRect(px + 1, py + 6, 3, 10);
-          ctx.fillStyle = '#1c1529';
-          ctx.fillRect(px + 2, py + 8, 1, 2);
-        }
-        if (tx % 7 === 2) {
-          ctx.fillStyle = '#e0483e';
-          ctx.fillRect(px + 10, py + 8, 4, 4);
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(px + 11, py + 8, 2, 1);
-          ctx.fillRect(px + 11, py + 11, 2, 1);
-          ctx.fillStyle = '#211a30';
-          ctx.fillRect(px + 11, py + 9, 2, 2);
-        }
-      } else {
-        ctx.fillStyle = '#473e59';
-        ctx.fillRect(px, py, 16, 16);
-        ctx.fillStyle = '#6c6282';
-        ctx.fillRect(px + 1, py + 1, 14, 6);
-        ctx.fillStyle = '#2c243b';
-        ctx.fillRect(px, py + 8, 16, 2);
-        ctx.fillRect(px + 7, py, 2, 16);
-      }
+      rect('#282639', 0, 0, 16, 16);
+      rect('#51465f', 0, 0, 16, 5);
+      rect('#74647b', 1, 0, 14, 1);
+      rect('#958088', 1, 2, 6, 1);
+      rect('#423d55', 0, 5, 16, 7);
+      rect('#57516b', tx % 2 ? 1 : 7, 6, 7, 2);
+      rect('#353345', 0, 10, 16, 1);
+      rect('#353345', 9, 6, 1, 4);
+      if (seed < 7) rect('#597d72', 3 + seed, 4, 3, 2);
       return;
     }
 
-    if (ch === 'R' || ch === 'B' || ch === 'D' || ch === 'C') {
-      // Eastward Detailed Shopfronts & Houses: Striped Awnings, Potted Plants, Warm Windows
-      const above = ty > 0 ? this.mapGrid[ty - 1][tx] : '#';
-      const below = ty < this.rows - 1 ? this.mapGrid[ty + 1][tx] : '#';
-      const isTopRoof = (above !== ch && above !== 'D' && !(ch === 'D' && (above === 'R' || above === 'B' || above === 'C'))) || (ch === 'C' && ty === 2);
-      const isBottomWall = (below !== ch && below !== 'D');
-
-      const roof = ch === 'B' ? '#246b78' : ch === 'C' ? '#36588f' : '#c74538';
-      const roofHi = ch === 'B' ? '#3da3a6' : ch === 'C' ? '#5885bf' : '#eb6b54';
-      const roofShade = ch === 'B' ? '#17434d' : ch === 'C' ? '#213659' : '#7d231d';
-
-      if (isTopRoof) {
-        ctx.fillStyle = '#1c172b';
-        ctx.fillRect(px, py + 1, 16, 15);
-        ctx.fillStyle = roof;
-        ctx.fillRect(px, py + 2, 16, 13);
-        ctx.fillStyle = roofHi;
-        ctx.fillRect(px, py + 2, 16, 5);
-        ctx.fillStyle = roofShade;
-        ctx.fillRect(px, py + 12, 16, 3);
-        ctx.fillRect(px + 2, py + 8, 5, 1);
-        ctx.fillRect(px + 9, py + 10, 5, 1);
-        if (ch === 'C') {
-          ctx.fillStyle = '#ffd452';
-          ctx.fillRect(px, py + 2, 16, 1);
-        } else if (hash < 25) {
-          ctx.fillStyle = '#9aa3b8';
-          ctx.fillRect(px + 5, py + 4, 6, 4);
-          ctx.fillStyle = '#3b4254';
-          ctx.fillRect(px + 6, py + 5, 4, 2);
-        }
-      } else {
-        if (isBottomWall) {
-          ctx.fillStyle = 'rgba(20, 14, 30, 0.35)';
-          ctx.fillRect(px, py + 14, 16, 4);
-        }
-        ctx.fillStyle = ch === 'C' ? '#f5efe4' : ch === 'B' ? '#f2d085' : '#f0dfbe';
-        ctx.fillRect(px, py, 16, 16);
-        ctx.fillStyle = 'rgba(28, 20, 38, 0.24)';
-        ctx.fillRect(px, py, 16, 3);
-        ctx.fillStyle = ch === 'C' ? '#b5a382' : '#4a2e25';
-        ctx.fillRect(px, py + 14, 16, 2);
-        ctx.fillRect(px, py, 2, 16);
-
-        if (ch === 'D') {
-          ctx.fillStyle = '#1c172b';
-          ctx.fillRect(px + 2, py + 1, 12, 15);
-          ctx.fillStyle = '#a83c32';
-          ctx.fillRect(px + 3, py + 2, 10, 13);
-          ctx.fillStyle = '#5c2220';
-          ctx.fillRect(px + 4, py + 5, 8, 10);
-          ctx.fillStyle = '#ffeeb8';
-          ctx.fillRect(px + 2, py + 1, 12, 3);
-          ctx.fillStyle = '#d9483b';
-          ctx.fillRect(px + 4, py + 1, 2, 3);
-          ctx.fillRect(px + 8, py + 1, 2, 3);
-          ctx.fillRect(px + 12, py + 1, 2, 3);
-          ctx.fillStyle = '#52ad4d';
-          ctx.fillRect(px + 1, py + 11, 3, 3);
-          ctx.fillRect(px + 12, py + 11, 3, 3);
-          ctx.fillStyle = '#b5683c';
-          ctx.fillRect(px + 1, py + 14, 3, 2);
-          ctx.fillRect(px + 12, py + 14, 3, 2);
-        } else if (tx % 2 === 0) {
-          ctx.fillStyle = '#332229';
-          ctx.fillRect(px + 4, py + 3, 8, 8);
-          ctx.fillStyle = ch === 'C' ? '#9eeeff' : '#ffe385';
-          ctx.fillRect(px + 5, py + 4, 6, 6);
-          ctx.fillStyle = '#332229';
-          ctx.fillRect(px + 7, py + 4, 2, 6);
-          ctx.fillRect(px + 5, py + 6, 6, 2);
-          ctx.fillStyle = '#593625';
-          ctx.fillRect(px + 3, py + 11, 10, 2);
-          ctx.fillStyle = '#5eb854';
-          ctx.fillRect(px + 4, py + 10, 8, 1);
-          ctx.fillStyle = '#ff6b8b';
-          ctx.fillRect(px + 5, py + 10, 2, 1);
-          ctx.fillRect(px + 9, py + 10, 2, 1);
-        } else if (hash < 28) {
-          ctx.fillStyle = '#4e9147';
-          ctx.fillRect(px + 5, py + 3, 4, 3);
-          ctx.fillRect(px + 7, py + 6, 3, 4);
-        }
-      }
-      return;
-    }
-
-    if (ch === '~') {
-      ctx.fillStyle = '#1e4b82';
-      ctx.fillRect(px, py, 16, 16);
-      const up = ty > 0 ? this.mapGrid[ty - 1][tx] : '~';
-      if (isGrassLike(up) || up === '#') {
-        ctx.fillStyle = '#132f54';
-        ctx.fillRect(px, py, 16, 3);
-        ctx.fillStyle = '#8ad4f5';
-        ctx.fillRect(px, py + 3, 16, 1);
-      }
-      const wave = (Math.floor(this.tick / 16) + tx + ty) % 3 === 0;
-      ctx.fillStyle = wave ? '#b8edff' : '#3b7fc4';
-      ctx.fillRect(px + 2, py + 6, 6, 1.5);
-      ctx.fillRect(px + 8, py + 11, 5, 1.5);
-      if (hash < 10) {
-        ctx.fillStyle = '#3b8c47';
-        ctx.fillRect(px + 5, py + 8, 5, 4);
-        ctx.fillStyle = '#62bd68';
-        ctx.fillRect(px + 6, py + 9, 3, 2);
-      }
-      return;
-    }
-
-    if (ch === 'W') {
-      // Cozy Stone Fountain Basin
-      ctx.fillStyle = '#9ca5bd';
-      ctx.fillRect(px, py, 16, 16);
-      ctx.fillStyle = '#cad3eb';
-      ctx.fillRect(px + 1, py + 1, 14, 2);
-      ctx.fillStyle = '#2d93e8';
-      ctx.fillRect(px + 2, py + 2, 12, 12);
-      const wave = (Math.floor(this.tick / 14) + tx + ty) % 2 === 0;
-      ctx.fillStyle = wave ? '#c2f5ff' : '#59c8ff';
-      ctx.fillRect(px + 4, py + 4, 5, 1.5);
-      ctx.fillRect(px + 7, py + 9, 5, 1.5);
-      return;
-    }
-
-    if (ch === 'T') {
-      // Cozy 2.5D Round-Canopy Trees with 4-tone Pixel Shading (Lush Green, Apple & Cherry Blossom)
-      ctx.fillStyle = 'rgba(18, 28, 22, 0.30)';
-      ctx.beginPath();
-      ctx.ellipse(px + 8, py + 14, 7.5, 3, 0, 0, Math.PI * 2);
-      ctx.fill();
-      // Trunk with bark highlight
-      ctx.fillStyle = '#4a2b16';
-      ctx.fillRect(px + 6, py + 9, 4, 6);
-      ctx.fillStyle = '#8c5832';
-      ctx.fillRect(px + 7, py + 9, 2, 5);
-
-      const isSakura = hash >= 82;
-      const hasApples = !isSakura && hash >= 62;
-      const cOut  = isSakura ? '#692241' : '#14381b';
-      const cDark = isSakura ? '#c44b7a' : '#21592c';
-      const cMid  = isSakura ? '#f57da8' : '#388f42';
-      const cHi   = isSakura ? '#ffbad4' : '#65c45c';
-      const cTop  = isSakura ? '#ffe6f0' : '#96eb81';
-
-      // Dark organic silhouette outline
-      ctx.fillStyle = cOut;
-      ctx.beginPath();
-      ctx.arc(px + 8, py + 5, 7.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(px + 4.5, py + 7.5, 5, 0, Math.PI * 2);
-      ctx.arc(px + 11.5, py + 7.5, 5, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Deep shadow base
-      ctx.fillStyle = cDark;
-      ctx.beginPath();
-      ctx.arc(px + 8, py + 5.5, 6.5, 0, Math.PI * 2);
-      ctx.arc(px + 4.8, py + 7.5, 4.2, 0, Math.PI * 2);
-      ctx.arc(px + 11.2, py + 7.5, 4.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Mid-tone foliage clusters
-      ctx.fillStyle = cMid;
-      ctx.beginPath();
-      ctx.arc(px + 7.6, py + 4.5, 5.6, 0, Math.PI * 2);
-      ctx.arc(px + 4.8, py + 6.8, 3.6, 0, Math.PI * 2);
-      ctx.arc(px + 11, py + 6.8, 3.4, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Sunlit top-left clusters
-      ctx.fillStyle = cHi;
-      ctx.beginPath();
-      ctx.arc(px + 6.5, py + 3.2, 4.0, 0, Math.PI * 2);
-      ctx.arc(px + 4.5, py + 5.5, 2.4, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = cTop;
-      ctx.fillRect(px + 5, py + 1, 3, 2);
-      ctx.fillRect(px + 3, py + 3, 2, 2);
-
-      if (hasApples) {
-        ctx.fillStyle = '#ff4d4d';
-        ctx.fillRect(px + 4, py + 6, 2, 2);
-        ctx.fillRect(px + 10, py + 4, 2, 2);
-        ctx.fillRect(px + 8, py + 8, 2, 2);
-        ctx.fillStyle = '#fff0f0';
-        ctx.fillRect(px + 4, py + 6, 1, 1);
+    if (ch === 'p') {
+      rect('#464054', 0, 0, 16, 16);
+      const topJoint = tx % 2 === 0 ? 6 : 11;
+      rect('#514b60', 1, 1, topJoint - 1, 6);
+      rect('#514b60', topJoint + 2, 1, 13 - topJoint, 6);
+      rect('#3c384f', 0, 7, 16, 1);
+      rect('#534b5f', 1, 9, 14, 6);
+      rect('#353346', 0, 15, 16, 1);
+      if (tx === 9 || tx === 14) {
+        rect('#657f78', 7, 3, 2, 3);
+        rect('#81a298', 6, 6, 4, 2);
+        rect('#657f78', 7, 8, 2, 3);
+      } else if (seed < 8) {
+        rect('#797080', 2 + seed, 11, 3, 1);
       }
       return;
     }
 
     if (ch === 'L') {
-      ctx.fillStyle = '#73798c';
-      ctx.fillRect(px, py, 16, 16);
-      const flicker = Math.sin(this.tick * 0.15 + tx) > 0;
-      ctx.fillStyle = 'rgba(255, 212, 90, 0.22)';
-      ctx.beginPath();
-      ctx.arc(px + 8, py + 6, 7, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#282d3d';
-      ctx.fillRect(px + 7, py + 6, 2, 9);
-      ctx.fillRect(px + 5, py + 14, 6, 2);
-      ctx.fillStyle = flicker ? '#ffe878' : '#ffb838';
-      ctx.fillRect(px + 5, py + 2, 6, 5);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(px + 7, py + 3, 2, 2);
+      const flame = Math.sin(this.tick * 0.15 + tx) > 0 ? 1 : 0;
+      rect('#3d4054', 3, 12, 10, 3);
+      rect('#5d5f73', 5, 9, 6, 3);
+      rect('#4c5269', 6, 3, 4, 7);
+      rect('#416262', 4, 3, 8, 5);
+      rect('#75ac9d', 6, 2 - flame, 4, 6 + flame);
+      rect('#bce6bd', 7, 2 - flame, 2, 3);
+      return;
+    }
+
+    if (seed < 11) {
+      rect('#3e4254', 3 + seed % 7, 10, 5, 1);
+      rect('#35394b', 4 + seed % 8, 11, 3, 1);
     }
   }
 }

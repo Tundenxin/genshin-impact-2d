@@ -10,8 +10,10 @@ class BannerSceneRenderer {
     this.canvas.height = this.vh;
     this.ctx = this.canvas.getContext('2d');
     this.ctx.imageSmoothingEnabled = false;
+    this.weaponArt = canvas.parentElement?.querySelector('.banner-weapon-art');
 
-    this.banner = BANNERS[0];
+    this.scenes = new Map();
+    this.setBanner(BANNERS[0]);
     this.tick = 0;
     this.stars = Array.from({ length: 42 }, () => ({
       x: Math.floor(Math.random() * this.vw),
@@ -30,7 +32,52 @@ class BannerSceneRenderer {
   }
 
   setBanner(banner) {
+    if (this.weaponArt && this.banner !== banner) this.renderWeaponArt(banner);
     this.banner = banner;
+    const scale = suppliedPortraits.has(ITEMS[banner.featured5[0]]?.sprite) ? 3 : 1;
+    if (this.canvas.width !== this.vw * scale) {
+      this.canvas.width = this.vw * scale;
+      this.canvas.height = this.vh * scale;
+      this.ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      this.ctx.imageSmoothingEnabled = false;
+    }
+    const theme = banner.bgTheme;
+    this.colors = this.getThemeColors(theme);
+    if (!this.scenes.has(theme)) {
+      const c = this.colors;
+      const canvas = makePixelCanvas(this.vw, this.vh);
+      drawPixelLandscape(canvas, {
+        sky: [c.skyTop, this.lerpHex(c.skyTop, c.skyBot, 0.35), this.lerpHex(c.skyTop, c.skyBot, 0.75), c.skyBot],
+        cloud: this.lerpHex(c.skyBot, c.glow, 0.32),
+        light: '#f7dca7',
+        far: c.hill1,
+        near: c.hill2,
+        water: this.lerpHex(c.hill2, c.skyBot, 0.4)
+      });
+      this.scenes.set(theme, canvas);
+    }
+    this.scenery = this.scenes.get(theme);
+  }
+
+  renderWeaponArt(banner) {
+    this.weaponArt.classList.toggle('hidden', banner.type !== 'weapon');
+    this.weaponArt.parentElement.classList.toggle('weapon-banner', banner.type === 'weapon');
+    this.weaponArt.replaceChildren();
+    if (banner.type !== 'weapon') return;
+
+    for (const [featured, tier] of [[banner.featured5, 'primary'], [banner.featured4.slice(0, 3), 'secondary']]) {
+      const row = document.createElement('div');
+      row.className = `banner-weapon-row ${tier}`;
+      for (const id of featured) {
+        const item = ITEMS[id];
+        if (!item) continue;
+        const icon = document.createElement('img');
+        icon.alt = '';
+        icon.src = getSpriteDataUrl(item.sprite, 2, item);
+        row.append(icon);
+      }
+      this.weaponArt.append(row);
+    }
   }
 
   getThemeColors(theme) {
@@ -38,6 +85,7 @@ class BannerSceneRenderer {
       pyro:    { skyTop: '#1c0f1d', skyBot: '#471a26', hill1: '#2d121d', hill2: '#1a0a12', glow: '#ff6b4a' },
       hydro:   { skyTop: '#0b1830', skyBot: '#1b3f66', hill1: '#142a4d', hill2: '#0b1930', glow: '#4cc2ff' },
       electro: { skyTop: '#160d2b', skyBot: '#381e5c', hill1: '#241340', hill2: '#130924', glow: '#c47dff' },
+      kakashi: { skyTop: '#151b2d', skyBot: '#25474e', hill1: '#203b45', hill2: '#122633', glow: '#5dcfff' },
       dendro:  { skyTop: '#0d1f18', skyBot: '#1d472b', hill1: '#14331f', hill2: '#0b1f13', glow: '#96e64a' },
       geo:     { skyTop: '#1f160d', skyBot: '#4a3217', hill1: '#2e200f', hill2: '#1a1208', glow: '#ffc64a' },
       anemo:   { skyTop: '#0d1b2e', skyBot: '#1b3d4f', hill1: '#122938', hill2: '#091721', glow: '#5cf2b8' }
@@ -48,57 +96,14 @@ class BannerSceneRenderer {
   render() {
     this.tick++;
     const ctx = this.ctx;
-    const c = this.getThemeColors(this.banner.bgTheme);
+    const c = this.colors;
 
-    // Banded pixel sky gradient
-    const bands = 6;
-    const bandH = Math.ceil(this.vh / bands);
-    for (let i = 0; i < bands; i++) {
-      ctx.fillStyle = i < 2 ? c.skyTop : i < 4 ? this.lerpHex(c.skyTop, c.skyBot, 0.5) : c.skyBot;
-      ctx.fillRect(0, i * bandH, this.vw, bandH);
-    }
-
-    // Pixel Moon / Celestia glow
-    ctx.fillStyle = c.glow;
-    ctx.globalAlpha = 0.14;
-    ctx.fillRect(142, 12, 24, 24);
-    ctx.fillRect(146, 8, 16, 32);
-    ctx.globalAlpha = 0.28;
-    ctx.fillRect(148, 16, 12, 12);
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = '#fff9e6';
-    ctx.fillRect(150, 18, 8, 8);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(151, 19, 4, 4);
-
-    // Twinkling pixel stars
-    for (const s of this.stars) {
-      const b = Math.sin(this.tick * s.speed + s.phase);
-      if (b > 0.2) {
-        ctx.fillStyle = b > 0.7 ? '#ffffff' : '#b8d8ff';
-        ctx.fillRect(s.x, s.y, 1, 1);
+    ctx.drawImage(this.scenery, 0, 0);
+    for (const star of this.stars) {
+      if (Math.sin(this.tick * star.speed + star.phase) > 0.62) {
+        pixelRect(ctx, '#f3dfbb', star.x, star.y, 1, 1);
       }
     }
-
-    // Distant Pixel Mountains (stepped pixel silhouette)
-    ctx.fillStyle = c.hill1;
-    for (let x = 0; x < this.vw; x += 2) {
-      const h = 24 + Math.floor(Math.sin(x * 0.04) * 10 + Math.cos(x * 0.09) * 6);
-      ctx.fillRect(x, this.vh - h - 14, 2, h + 14);
-    }
-
-    // Foreground Pixel Hills / Ruin Silhouette
-    ctx.fillStyle = c.hill2;
-    for (let x = 0; x < this.vw; x += 2) {
-      const h = 14 + Math.floor(Math.sin(x * 0.06 + 1.5) * 6);
-      ctx.fillRect(x, this.vh - h, 2, h);
-    }
-
-    // Pixel grass / rune floor highlight
-    ctx.fillStyle = c.glow;
-    ctx.globalAlpha = 0.3;
-    ctx.fillRect(0, this.vh - 12, this.vw, 1);
-    ctx.globalAlpha = 1;
 
     // Elemental floating pixel particles
     for (const p of this.particles) {
@@ -117,39 +122,19 @@ class BannerSceneRenderer {
     }
     ctx.globalAlpha = 1;
 
-    // Draw Featured Pixel Characters / Weapons right inside the pixel scene!
+    if (this.banner.type === 'weapon') return;
+
+    // Draw the featured characters into the pixel backdrop.
     const bob5 = Math.round(Math.sin(this.tick * 0.07) * 2);
     const bob4 = Math.round(Math.cos(this.tick * 0.08) * 1.5);
 
-    if (this.banner.type === 'weapon') {
-      // Featured 5* weapons floating with pixel pedestals (supports 2, 3, or 4 weapons)
-      const f5 = this.banner.featured5.slice(0, 4);
-      const startX = f5.length >= 4 ? 62 : f5.length >= 3 ? 74 : 96;
-      const stepX = f5.length >= 4 ? 32 : f5.length >= 3 ? 38 : 42;
-      const sz = f5.length >= 4 ? 30 : 36;
-      f5.forEach((id, i) => {
-        const w = ITEMS[id];
-        if (!w) return;
-        const s = getSpriteCanvas(w.sprite, w);
-        const yOff = i % 2 === 0 ? bob5 : -bob5;
-        ctx.imageSmoothingEnabled = !!s._isHd2D;
-        ctx.drawImage(s, startX + i * stepX, 26 + yOff, sz, sz);
-        ctx.imageSmoothingEnabled = false;
-      });
-      // Featured 4* small icons
-      this.banner.featured4.slice(0, 3).forEach((id, i) => {
-        const item = ITEMS[id];
-        if (!item) return;
-        const spr = getSpriteCanvas(item.sprite, item);
-        ctx.drawImage(spr, 88 + i * 24, 74 + (i % 2 === 0 ? bob4 : -bob4), 16, 16);
-      });
-    } else if (this.banner.type === 'standard') {
+    if (this.banner.type === 'standard') {
       // Three iconic standard 5* characters
       ['diluc', 'keqing', 'mona'].forEach((id, i) => {
         const item = ITEMS[id];
         const spr = getSpriteCanvas(item.sprite, item);
         const yOff = i === 1 ? bob5 : bob4;
-        ctx.drawImage(spr, 76 + i * 34, 34 + yOff, 30, 36);
+        ctx.drawImage(spr, 74 + i * 34, 46 + yOff, 25, 30);
       });
     } else {
       // Featured 5* Hero + 3 Featured 4* Companions
@@ -161,14 +146,23 @@ class BannerSceneRenderer {
         ctx.globalAlpha = 0.25;
         ctx.fillRect(108, 84, 36, 4);
         ctx.globalAlpha = 1;
-        const spr = getSpriteCanvas(mainItem.sprite, mainItem);
-        ctx.drawImage(spr, 106, 22 + bob5, 40, 48);
+        const portrait = suppliedPortraits.get(mainItem.sprite);
+        const spr = portrait?.naturalWidth ? portrait : getSpriteCanvas(mainItem.sprite, mainItem);
+        if (portrait) {
+          const height = 66;
+          const width = height * spr.width / spr.height;
+          ctx.drawImage(spr, 132 - width / 2, 14 + bob5, width, height);
+        } else if (mainId === 'kakashi') {
+          ctx.drawImage(spr, 110, 14 + bob5, 44, 66);
+        } else {
+          ctx.drawImage(spr, 106, 20 + bob5, 50, 60);
+        }
       }
       this.banner.featured4.slice(0, 3).forEach((id, i) => {
         const item = ITEMS[id];
         if (!item) return;
         const spr = getSpriteCanvas(item.sprite, item);
-        ctx.drawImage(spr, 72 + i * 36, 56 + (i % 2 === 0 ? bob4 : -bob4), 20, 24);
+        ctx.drawImage(spr, [51, 78, 161][i], 54 + (i % 2 === 0 ? bob4 : -bob4), 25, 30);
       });
     }
   }

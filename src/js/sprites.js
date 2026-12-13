@@ -1,4 +1,4 @@
-// Genshin Impact 2D Pixel Wish Simulator - Pure 2D Pixel Art Sprite Renderer
+// Shared sprite registry for the world, inventory, and Wish screens.
 
 const SpriteCache = new Map();
 
@@ -447,98 +447,6 @@ const UI_SPRITES = {
       '................'
     ]
   },
-  boo_tao: {
-    palette: { 'O': '#2e1118', 'W': '#fff9f5', 'L': '#f0dce8', 'P': '#ff8fa8', 'K': '#1c0d14', 'R': '#ff3b24' },
-    grid: [
-      '........OOOOOO..........',
-      '......OOWWWWWWO.........',
-      '.....OWWWWWWWWWOO.......',
-      '....OWWWWWWWWWWWWO......',
-      '...OWWWKWWWWWWKWWWO.....',
-      '..OWWWKKKWWWWKKKWWWO....',
-      '..OWWWKRKWWWWKRKWWWO....',
-      '..OWWPPKWWWWWWKPPWWO....',
-      '.OOWWWWWOOOOOOWWWWWOO...',
-      'OWWWWWWOKRRRRKOWWWWWWO..',
-      'OWWWLLWOKRRRRKOWWLLLWO..',
-      '.OOOWWWOKRRRRKOWWWOOO...',
-      '...OWWWLOOOOOOLWWWO.....',
-      '...OWWWLLLLLLLLWWWO.....',
-      '...OWWWLLLLLLLLWWWOO....',
-      '....OWWWLLLLLLLLWWWWO...',
-      '....OOWWWLLLLLLLLWWWWO..',
-      '.....OOWWWLLLLLLWWWWOO..',
-      '......OOWWWLLLLWWWWOO...',
-      '.......OOWWWWWWWWOOO....',
-      '........OOOWWWWOOO......',
-      '..........OOOOOO........',
-      '........................',
-      '........................'
-    ]
-  },
-  slime_hydro: {
-    palette: { 'O': '#0d2645', 'B': '#3b9eff', 'C': '#7ce0ff', 'W': '#ffffff', 'D': '#1c5eb8' },
-    grid: [
-      '.......OO.......',
-      '......OBBO......',
-      '.....OBCCBO.....',
-      '....OBBBBBBO....',
-      '...OBCWWWWCBO...',
-      '..OBBBBBBBBBBO..',
-      '.OBBBBBBBBBBBBO.',
-      '.OBBBWBBBBWBBBO.',
-      'OBBBWWBBBBWWBBBO',
-      'OBBBWBBBBBBWBBBO',
-      'OBBBBBBBBBBBBBBO',
-      'ODBBBBBBBBBBBBDO',
-      '.ODDDDDDDDDDDDO.',
-      '..OOOOOOOOOOOO..',
-      '................',
-      '................'
-    ]
-  },
-  slime_cryo: {
-    palette: { 'O': '#143347', 'B': '#8ce8ff', 'C': '#d9f9ff', 'W': '#ffffff', 'D': '#4cb5e0' },
-    grid: [
-      '......OOOO......',
-      '.....OCCCCO.....',
-      '....OCWWWWCO....',
-      '...OBBBBBBBBO...',
-      '..OBCBBBBBBCBO..',
-      '.OBBBBBBBBBBBBO.',
-      '.OBBBWBBBBWBBBO.',
-      'OBBBWWBBBBWWBBBO',
-      'OBBBWBBBBBBWBBBO',
-      'OBBBBBBBBBBBBBBO',
-      'ODBBBBBBBBBBBBDO',
-      '.ODDDDDDDDDDDDO.',
-      '..OOOOOOOOOOOO..',
-      '................',
-      '................',
-      '................'
-    ]
-  },
-  dummy_target: {
-    palette: { 'O': '#261810', 'W': '#d4a36a', 'L': '#f0cc97', 'B': '#87552b', 'R': '#c93838' },
-    grid: [
-      '......OOOO......',
-      '.....OLLLLOO....',
-      '....OLWWWWLO....',
-      '....OWWWWWWO....',
-      '.....OOWWOO.....',
-      '..OOOOOBBOOOOO..',
-      '.OWWWWBWWBWWWWO.',
-      '..OOOOBRRBBOOO..',
-      '.....OBRRBO.....',
-      '.....OBBBBO.....',
-      '.....OBBBBO.....',
-      '......OBBO......',
-      '......OBBO......',
-      '....OOOBBOOO....',
-      '....OOOOOOOO....',
-      '................'
-    ]
-  },
   butterfly_pyro: {
     palette: { 'O': '#330d0a', 'R': '#ff452b', 'Y': '#ffc247', 'W': '#fff5b8' },
     grid: [
@@ -558,148 +466,6 @@ const UI_SPRITES = {
       '................',
       '................',
       '................'
-    ]
-  },
-  singer_of_waters: {
-    palette: { 'O': '#14334d', 'W': '#ffffff', 'C': '#8ef2ff', 'B': '#4cc2ff', 'G': '#ffe270', 'E': '#3b82f6' },
-    grid: [
-      '.....OGGGGO.....',
-      '....OGWWWWGO....',
-      '.....OCCCCO.....',
-      '...OOCWWWWCOO...',
-      '..OCWWWEWEWWCO..',
-      '.OCBWWWWWWWWBCO.',
-      '.OCBWWCCCCWWBCO.',
-      '..OOCWWWWWWCOO..',
-      '....OBCCCCBO....',
-      '...OBCWWWWCBO...',
-      '...OCWWWWWWCO...',
-      '..OBCWWCCWWCBO..',
-      '..OOBBBBBBBBOO..',
-      '....OO.OO.OO....',
-      '................',
-      '................'
-    ]
-  },
-  salon_crab: {
-    palette: { 'O': '#142640', 'B': '#4cc2ff', 'L': '#a6ecff', 'G': '#ffd452', 'W': '#ffffff' },
-    grid: [
-      '......OOOO......',
-      '.....OGGGGO.....',
-      '.OO...OOOO...OO.',
-      'OGGO.OBBBBO.OGGO',
-      'OGBBOLLLLLLOBBGO',
-      '.OOBBLLLLLLBBOO.',
-      '...OBBWBWWBBO...',
-      '..OBBBBBBBBBBO..',
-      '..OBLLLLLLLLBO..',
-      '..OOBBBBBBBBOO..',
-      '..OBO.OBBO.OBO..',
-      '.OBO..OBBO..OBO.',
-      '.OO...OOOO...OO.',
-      '................',
-      '................',
-      '................'
-    ]
-  },
-  salon_octopus: {
-    palette: { 'O': '#191438', 'P': '#6e5cff', 'L': '#b8b0ff', 'D': '#28224a', 'B': '#4cc2ff', 'W': '#ffffff' },
-    grid: [
-      '.....OOOOOO.....',
-      '....ODDDDDDO....',
-      '....ODDDDDDO....',
-      '..OOOBBBBBBOOO..',
-      '....OPPPPPPO....',
-      '...OPPLLLLPPO...',
-      '..OPPLWLLWLPPO..',
-      '..OPPPPPPPPPPO..',
-      '..OPPPPPPPPPPO..',
-      '..OOPPPOOLPPOO..',
-      '.OPPO.OPPO.OPPO.',
-      '.OPO..OPPO..OPO.',
-      '..O...O..O...O..',
-      '................',
-      '................',
-      '................'
-    ]
-  },
-  salon_seahorse: {
-    palette: { 'O': '#0f2b3d', 'C': '#64e2ff', 'L': '#d4fbff', 'P': '#ff85c8', 'W': '#ffffff' },
-    grid: [
-      '......OOOO......',
-      '.....OCCCCO.....',
-      '....OCLLLLCO....',
-      '...OCCWWWWCCO...',
-      '...OCCWCCCCCCOO.',
-      '....OCCCCCCCCCO.',
-      '.....OCPPCCOOO..',
-      '....OCCPPCCO....',
-      '....OCLLLLCO....',
-      '....OCCCCCCO....',
-      '.....OCCCCO.....',
-      '.....OCCCOO.....',
-      '....OCCO........',
-      '.....OO.........',
-      '................',
-      '................'
-    ]
-  },
-  boss_ruin_guard: {
-    palette: { 'O': '#1b1821', 'B': '#6e6052', 'L': '#9c8b75', 'D': '#453b33', 'Y': '#ff9d2e', 'W': '#fff5a8', 'R': '#ff4a2e' },
-    grid: [
-      '........OOOOOOOO........',
-      '......OOBLLLLLLBOO......',
-      '.....OBLLDDDDDDLLBO.....',
-      '....OBLDDYYYYYYDDLBO....',
-      '....OBLDYYWWWWYYDLBO....',
-      '....OBLDYYWWWWYYDLBO....',
-      '....OBLDDYYYYYYDDLBO....',
-      '..OOOBLLDDDDDDDDLLBOOO..',
-      '.OBLLBBBBBBBBBBBBBBLLBO.',
-      'OBLLBDDDDDDDDDDDDDDBLLBO',
-      'OBBBDLLBBRRRRRRBBLLDBBBO',
-      'OBBBDLLBBRWWWWWRBLLDBBBO',
-      'OBBBDLLBBRRRRRRBBLLDBBBO',
-      'OBBBDLLLLBBBBBBLLLLDBBBO',
-      'OOBBDDDDDDDDDDDDDDDDDBOO',
-      '.OOBBBBBDDDDDDDDDDDDDOO.',
-      '...OBBBO..OOOO..OBBBO...',
-      '...OBBBO........OBBBO...',
-      '...ODDDO........ODDDO...',
-      '...OBBBO........OBBBO...',
-      '..OOBBBOO......OOBBBOO..',
-      '..ODDDDOO......OODDDDO..',
-      '..OOOOOO........OOOOOO..',
-      '........................'
-    ]
-  },
-  boss_geovishap: {
-    palette: { 'O': '#1e1612', 'G': '#d99e3b', 'L': '#ffe07d', 'D': '#5c3b1e', 'B': '#8f5e2e', 'R': '#ff6b3d', 'W': '#fff2c2' },
-    grid: [
-      '........................',
-      '..........OO....OO......',
-      '.........OGLO..OLGO.....',
-      '........OBGGOOOBGGO..OO.',
-      '......OOBBGGGGGGGGOOLGO.',
-      '.....OBBGGLLLLGGGGGBGBO.',
-      '....OBBGGBBBBBBBBGGGBBOO',
-      '...OBGGBBDDDDDDDDBBBRWBO',
-      '..OOGBGBDDDDDDDDDBBGGGG.',
-      '.OOBBGBBDDDDDDDDDBBBLLBO',
-      'OOGGBGBBDDDDDDDDDBBOOOO.',
-      'OGLLBGBBDDDDDDDDDBBGGBO.',
-      'OOBBBBBDDDDDDDDDDBBBBBBO',
-      '..OOOOOBBGGGGGGGGBBBBBO.',
-      '......OBBGGBBBBBBGGGBO..',
-      '.....OBBGBBO....OBBGBBO.',
-      '.....OBBDBO......OBBDBO.',
-      '....OOBBBO........OBBBOO',
-      '....ODDDDO........ODDDDO',
-      '...OOBBBBOO......OOBBBBO',
-      '...OLLLLLOO......OLLLLLO',
-      '...OOOOOOO........OOOOOO',
-      '........................',
-      '........................'
     ]
   },
   wpn_homa: {
@@ -1092,214 +858,9 @@ const UI_SPRITES = {
       '................'
     ]
   },
-  mob_hilichurl: {
-    palette: { 'O': '#1c1518', 'W': '#f2ede4', 'F': '#4a3c35', 'B': '#7a5236', 'R': '#d93829', 'L': '#ffd452' },
-    grid: [
-      '..OO........OO..',
-      '.OWWO......OWWO.',
-      '..OWWOOOOOOWWO..',
-      '...OWWWWWWWWO...',
-      '..OWWOOOOOOWWO..',
-      '..OWOOOWWOOOWO..',
-      '..OWWWWWWWWWWO..',
-      '...OOWWWRWWOO...',
-      '..OOFFFFFFFFOO..',
-      '.OBBFFFFFFFFBBO.',
-      '.OBOFFFFFFFFOBO.',
-      '.OOOFFFFFFFFOOO.',
-      '....OFFOOFFO....',
-      '....OFO..OFO....',
-      '....OOO..OOO....',
-      '................'
-    ]
-  },
-  mob_slime_electro: {
-    palette: { 'O': '#1e0e38', 'P': '#9c52f5', 'L': '#d4a6ff', 'W': '#ffffff', 'Y': '#ffe047' },
-    grid: [
-      '.......YY.......',
-      '......OYYO......',
-      '.....OPPPPO.....',
-      '....OPLLLLPO....',
-      '...OPLWWWWLPO...',
-      '..OPPPPPPPPPPO..',
-      '.OPPPPPPPPPPPPO.',
-      '.OPPPWPPPPWPPPO.',
-      'OPPPWWPPPPWWPPPO',
-      'OPPPWPPPPPPWPPPO',
-      'OPPPPPPPPPPPPPPO',
-      'OPPPPPPPPPPPPPPO',
-      '.OOOOOOOOOOOOOO.',
-      '................',
-      '................',
-      '................'
-    ]
-  },
-  mob_slime_pyro: {
-    palette: { 'O': '#2e0d08', 'R': '#ff4d2e', 'L': '#ff9e47', 'W': '#fff2b3', 'D': '#b82514' },
-    grid: [
-      '......L..L......',
-      '.....OLLLLO.....',
-      '....OLWWWWLO....',
-      '....ORRRRRRO....',
-      '...ORLLLLLLRO...',
-      '..ORRRRRRRRRRO..',
-      '.ORRRRRRRRRRRRO.',
-      '.ORRRWRRRRWRRRO.',
-      'ORRRWWRRRRWWRRRO',
-      'ORRRWRRRRRRWRRRO',
-      'ORRRRRRRRRRRRRRO',
-      'ODDDDDDDDDDDDDDO',
-      '.OOOOOOOOOOOOOO.',
-      '................',
-      '................',
-      '................'
-    ]
-  },
-  mob_abyss_mage: {
-    palette: { 'O': '#14182e', 'B': '#3d7be8', 'L': '#8ce8ff', 'W': '#ffffff', 'D': '#21366e', 'Y': '#ffd452' },
-    grid: [
-      '..OO........OO..',
-      '.OBBO......OBBO.',
-      '..OBBOOOOOOBBO..',
-      '...OBBBBBBBBO...',
-      '..OBBDDDDDDBBO..',
-      '..OBDYDDDDYDBO..',
-      '..OBDDDDDDDDBO..',
-      '...OOBBBBBBOO...',
-      '..OODDDDDDDDOO..',
-      '.OBBDDDDDDDDBBO.',
-      '.OBBDDDDDDDDBBO.',
-      '..OODDDDDDDDOO..',
-      '....ODDDDDDO....',
-      '.....OODDDO.....',
-      '......OOOO......',
-      '................'
-    ]
-  }
 };
 
 // === WEAPON PIXEL ART (16x16) ===
-const WEAPON_TEMPLATES = {
-  polearm: [
-    '............OOO.',
-    '...........OGGGO',
-    '..........OGWWGO',
-    '.........OGGGGO.',
-    '........OOGGOO..',
-    '.......OGGGO....',
-    '......OGHHO.....',
-    '.....OHHHO......',
-    '....OHHHO.......',
-    '...OHHHO........',
-    '..OHHHO.........',
-    '.OHHHO..........',
-    'OHHHO...........',
-    'OHHO............',
-    '.OO.............',
-    '................'
-  ],
-  sword: [
-    '............OOO.',
-    '...........OLLO.',
-    '..........OLWLO.',
-    '.........OLWLO..',
-    '........OLWLO...',
-    '.......OLWLO....',
-    '......OLWLO.....',
-    '.....OLWLO......',
-    '..OOOLWLO.......',
-    '.OGGGGGGO.......',
-    '..OOHHGG........',
-    '...OHHO.........',
-    '..OHHO..........',
-    '.OGGO...........',
-    '.OOO............',
-    '................'
-  ],
-  claymore: [
-    '...........OOOO.',
-    '..........OLLLL.',
-    '.........OLWWLLO',
-    '........OLWWLLO.',
-    '.......OLWWLLO..',
-    '......OLWWLLO...',
-    '.....OLWWLLO....',
-    '....OLWWLLO.....',
-    '.OOOOLWWLO......',
-    'OGGGGGGGGO......',
-    '.OOGHHGGGO......',
-    '...OHHO.........',
-    '..OHHO..........',
-    '.OGGGO..........',
-    '.OOOO...........',
-    '................'
-  ],
-  bow: [
-    '......OOOO......',
-    '....OOGGGGO.....',
-    '...OGGLLLLGO....',
-    '..OGGL....OHO...',
-    '.OGGL......OHO..',
-    '.OGL........OHO.',
-    'OGG.........OHHO',
-    'OGG...WWWW..OHHO',
-    'OGG.........OHHO',
-    '.OGL........OHO.',
-    '.OGGL......OHO..',
-    '..OGGL....OHO...',
-    '...OGGLLLLGO....',
-    '....OOGGGGO.....',
-    '......OOOO......',
-    '................'
-  ],
-  catalyst: [
-    '................',
-    '...OOOOOOOOOO...',
-    '..OGGGGGGGGGGO..',
-    '..OGLLLLLLLLGO..',
-    '..OGLWWGGWWLGO..',
-    '..OGLWWGGWWLGO..',
-    '..OGLLLLLLLLGO..',
-    '..OGGGGGGGGGGO..',
-    '..OGLLLLLLLLGO..',
-    '..OGLLWWWWLLGO..',
-    '..OGLLWWWWLLGO..',
-    '..OGLLLLLLLLGO..',
-    '..OGGGGGGGGGGO..',
-    '...OOOOOOOOOO...',
-    '................',
-    '................'
-  ]
-};
-
-const WEAPON_PALETTES = {
-  wpn_homa:         { 'O':'#2b0d10','G':'#ff4a3d','W':'#ffd6a8','H':'#591d24' },
-  wpn_splendor:     { 'O':'#12243b','L':'#7de8ff','W':'#ffffff','G':'#ffe885','H':'#2b609e' },
-  wpn_engulfing:    { 'O':'#230e36','G':'#c066ff','W':'#f4d9ff','H':'#4a2869' },
-  wpn_floating_dreams: { 'O':'#163022','G':'#e6b845','L':'#96e64a','W':'#ffffff' },
-  wpn_six_eyes:     { 'O':'#0f162b','G':'#7ce8ff','L':'#ffffff','W':'#b88cff','H':'#3498ff' },
-  wpn_wgs:          { 'O':'#261414','L':'#9e2d2d','W':'#e05a5a','G':'#5c3d3d','H':'#3b2424' },
-  wpn_harp:         { 'O':'#102b33','G':'#4de3c6','L':'#c2fff4','H':'#82f0ff','W':'#ffffff' },
-  wpn_amos:         { 'O':'#12263d','G':'#52a4e8','L':'#b8ecff','H':'#d4b46a','W':'#ffffff' },
-  wpn_aquila:       { 'O':'#1a2b3d','L':'#a8e4ff','W':'#ffffff','G':'#ffd966','H':'#4a7bb0' },
-  wpn_prayer:       { 'O':'#212b18','G':'#64e892','L':'#d9ffe6','W':'#ffffff' },
-  wpn_fav_sword:    { 'O':'#1d263b','L':'#c6d8f0','W':'#ffffff','G':'#e8be4a','H':'#3b5998' },
-  wpn_sac_sword:    { 'O':'#1c2142','L':'#8ba2e8','W':'#e0e9ff','G':'#5078c8','H':'#2b346b' },
-  wpn_dragons_bane: { 'O':'#2e130c','G':'#ff6622','W':'#ffcf70','H':'#662211' },
-  wpn_widsith:      { 'O':'#231b3d','G':'#d4a64a','L':'#99b8ff','W':'#ffffff' },
-  wpn_stringless:   { 'O':'#142436','G':'#5ab8e8','L':'#b0e8ff','H':'#2c5882','W':'#ffffff' },
-  wpn_rust:         { 'O':'#291616','G':'#b04030','L':'#e08060','H':'#59302a','W':'#ffd8c4' },
-  wpn_fav_lance:    { 'O':'#1e2638','G':'#d4e4fa','W':'#ffffff','H':'#4c6ca8' },
-  wpn_rainslasher:  { 'O':'#1a212b','L':'#5478a8','W':'#a8d4ff','G':'#3c5473','H':'#283647' },
-  wpn_3_sword:      { 'O':'#1f2833','L':'#8fb5cc','W':'#e0f4ff','G':'#4e6d82','H':'#334857' },
-  wpn_3_dawn:       { 'O':'#24242e','L':'#b8c8e0','W':'#fff5c0','G':'#c89c3e','H':'#4d5973' },
-  wpn_3_book:       { 'O':'#261822','G':'#c44d58','L':'#f2d8b8','W':'#ffffff' },
-  wpn_3_polearm:    { 'O':'#1c1c24','G':'#707a8a','W':'#d0dae8','H':'#333642' },
-  wpn_3_bow:        { 'O':'#2b1d14','G':'#9c663b','L':'#d49b6a','H':'#5c3c24','W':'#e8e0d0' },
-  wpn_3_club:       { 'O':'#291c12','L':'#9c6b42','W':'#cfa274','G':'#7a7e8a','H':'#4a3220' },
-  wpn_3_magic:      { 'O':'#172936','G':'#42a8cc','L':'#b3ecff','W':'#ffffff' },
-  wpn_3_raven:      { 'O':'#1c1724','G':'#54406e','L':'#a084cc','H':'#2e223d','W':'#e0d8ff' }
-};
 
 // === CHARACTER PIXEL ART GENERATOR (20x24 Chibi Pixel Sprites) ===
 // Generates distinct 20x24 pixel-art chibi sprites with custom hat, hair, eyes, outfit & accent!
@@ -1839,233 +1400,6 @@ const CUSTOM_CHAR_SPRITES = {
 // === FURINA HD PIXEL ART RPG ANIMATION SYSTEM (44x52, 6 States) ===
 const FURINA_FRAME_CACHE = {};
 
-function buildFurinaFrame(state, frameIdx) {
-  const w = 44;
-  const h = 52;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  ctx.imageSmoothingEnabled = false;
-
-  const px = (x, y, c) => {
-    const rx = Math.round(x), ry = Math.round(y);
-    if (rx < 0 || rx >= w || ry < 0 || ry >= h || !c) return;
-    ctx.fillStyle = c;
-    ctx.fillRect(rx, ry, 1, 1);
-  };
-  const rect = (x, y, rw, rh, c) => {
-    if (!c || rw <= 0 || rh <= 0) return;
-    ctx.fillStyle = c;
-    ctx.fillRect(Math.round(x), Math.round(y), Math.round(rw), Math.round(rh));
-  };
-
-  const O  = '#18142c'; // deep indigo outline
-  const N  = '#1d295e'; // navy hat & coat
-  const NH = '#2e408a'; // coat highlight
-  const ND = '#12183a'; // coat shadow
-  const B  = '#1c66ff'; // royal blue flower & ribbon
-  const BH = '#5eb0ff'; // blue highlight
-  const C  = '#74ebff'; // hydro cyan gem & tail glow
-  const G  = '#e8bf5a'; // gold crown & trim
-  const GD = '#b58932'; // gold shadow
-  const W  = '#f5f9ff'; // snow white hair
-  const H  = '#d4e4ff'; // ice-blue hair midtone
-  const HD = '#8fb3f2'; // blue-lavender hair shadow
-  const S  = '#ffe6da'; // skin
-  const SS = '#f0bfb0'; // skin shadow
-  const P  = '#f59ea0'; // blush
-  const E  = '#2478ff'; // hydro iris
-  const ED = '#113b8c'; // pupil
-  const V  = '#9eb5f5'; // inner vest
-  const K  = '#181a30'; // collar, thigh strap & boots
-
-  const isRun = state === 'run';
-  const isWalk = state === 'walk';
-  const isAtk = state === 'attack';
-  const isSkill = state === 'skill';
-  const isHit = state === 'hit';
-
-  // Offsets per state & frame for smooth body/hair/leg motion
-  const bob = state === 'idle' ? (frameIdx % 2 === 1 ? 1 : 0)
-    : isWalk ? (frameIdx % 2 === 1 ? -1 : 0)
-    : isRun ? (frameIdx % 2 === 1 ? -2 : 0)
-    : isSkill ? -1
-    : isHit ? 1 : 0;
-
-  const leanX = isRun ? 2 : isAtk ? 2 : isHit ? -2 : 0;
-  const hairFlow = isRun ? (frameIdx % 2 === 0 ? -4 : -3) : isWalk ? -1 : isSkill ? -2 : 0;
-  const bx = 22 + leanX; // horizontal center
-  const by = 24 + bob;   // torso/head pivot
-
-  // 1. Long Flowing White-Blue Back Hair & Coat Tails (Hydro gradient)
-  const hx = bx + hairFlow;
-  // Back hair mass
-  rect(hx - 12, by - 10, 22, 20, O);
-  rect(hx - 11, by - 9, 20, 18, HD);
-  rect(hx - 10, by - 9, 17, 15, H);
-  rect(hx - 9, by - 8, 12, 10, W);
-  // Flowing twin side hair locks
-  rect(hx - 14, by - 2, 6, 13, O);
-  rect(hx - 13, by - 1, 4, 11, H);
-  rect(hx - 13, by, 2, 8, W);
-  rect(hx - 15, by + 6, 4, 6, HD);
-
-  // Flowing Hydro Tailcoat behind legs
-  const tailShift = isRun ? -4 : isWalk ? -2 : 0;
-  rect(bx - 11 + tailShift, by + 11, 16, 14, O);
-  rect(bx - 10 + tailShift, by + 12, 14, 12, ND);
-  rect(bx - 9 + tailShift, by + 12, 10, 11, N);
-  rect(bx - 8 + tailShift, by + 15, 7, 7, BH);
-  rect(bx - 7 + tailShift, by + 17, 5, 4, C); // luminous cyan inner lining
-
-  // 2. Legs & X-Buckle Boots (6-state animated leg positions)
-  let lLegX = bx - 4, lLegY = by + 14;
-  let rLegX = bx + 2, rLegY = by + 14;
-  if (isWalk) {
-    if (frameIdx === 0) { lLegX -= 2; lLegY -= 1; rLegX += 2; }
-    else if (frameIdx === 2) { lLegX += 2; rLegX -= 2; rLegY -= 1; }
-  } else if (isRun) {
-    if (frameIdx === 0) { lLegX -= 4; lLegY -= 2; rLegX += 3; }
-    else if (frameIdx === 1) { lLegX -= 2; rLegX += 1; lLegY -= 1; }
-    else if (frameIdx === 2) { lLegX += 3; rLegX -= 4; rLegY -= 2; }
-    else { lLegX += 1; rLegX -= 2; rLegY -= 1; }
-  } else if (isAtk) {
-    lLegX -= 2; rLegX += 3;
-  } else if (isHit) {
-    lLegX -= 1; rLegX += 2;
-  }
-
-  const drawLeg = (lx, ly, isFront) => {
-    const sk = isFront ? S : SS;
-    rect(lx - 2, ly, 5, 12, O);
-    rect(lx - 1, ly, 3, 6, sk);        // thigh
-    rect(lx - 1, ly + 2, 3, 1, K);     // black thigh strap
-    rect(lx - 1, ly + 6, 3, 5, K);     // tall navy-black boot
-    px(lx, ly + 7, G); px(lx + 1, ly + 8, G); // gold X-buckle
-    rect(lx - 1, ly + 10, 4, 1, ND);
-  };
-  drawLeg(lLegX, lLegY, false);
-  drawLeg(rLegX, rLegY, true);
-
-  // 3. Torso: Tailcoat, Periwinkle Vest, Gold Buttons & Waist Bow
-  rect(bx - 6, by + 2, 13, 13, O);
-  rect(bx - 5, by + 3, 11, 11, N);
-  rect(bx - 5, by + 3, 5, 10, NH);
-  // Inner periwinkle vest & collar
-  rect(bx - 2, by + 3, 5, 9, V);
-  rect(bx - 2, by + 2, 5, 2, K);
-  px(bx, by + 3, C); // cyan collar gem
-  // Gold coat buttons
-  px(bx - 3, by + 6, G); px(bx + 3, by + 6, G);
-  px(bx - 3, by + 9, G); px(bx + 3, by + 9, G);
-  // Waist Hydro Bow (left hip)
-  rect(bx - 6, by + 10, 5, 4, O);
-  rect(bx - 5, by + 11, 3, 2, B);
-  px(bx - 4, by + 11, C);
-
-  // 4. Arms (Dynamic Pose per Animation State!)
-  if (isSkill) {
-    // Raised casting arm summoning Hydro crown & bubbles
-    rect(bx + 5, by - 3, 4, 8, O);
-    rect(bx + 6, by - 2, 2, 5, NH);
-    px(bx + 6, by - 1, G); // gold cuff
-    rect(bx + 6, by - 3, 2, 2, S);
-    rect(bx - 8, by + 4, 3, 6, O);
-    rect(bx - 7, by + 5, 1, 3, N);
-    px(bx - 7, by + 8, S);
-  } else if (isAtk) {
-    // Forward slashing arm
-    rect(bx + 5, by + 3, 7, 4, O);
-    rect(bx + 6, by + 4, 4, 2, NH);
-    px(bx + 9, by + 4, G);
-    rect(bx + 10, by + 4, 2, 2, S);
-    rect(bx - 8, by + 4, 3, 6, O);
-    rect(bx - 7, by + 5, 1, 3, N);
-    px(bx - 7, by + 8, S);
-  } else if (isRun) {
-    const sw = frameIdx % 2 === 0 ? 2 : -2;
-    rect(bx - 8, by + 3 + sw, 3, 6, O); rect(bx - 7, by + 4 + sw, 1, 3, N); px(bx - 7, by + 7 + sw, S);
-    rect(bx + 6, by + 3 - sw, 3, 6, O); rect(bx + 7, by + 4 - sw, 1, 3, NH); px(bx + 7, by + 7 - sw, S);
-  } else {
-    const sw = isWalk && frameIdx % 2 === 1 ? 1 : 0;
-    rect(bx - 8, by + 3 + sw, 3, 7, O); rect(bx - 7, by + 4 + sw, 1, 4, N); px(bx - 7, by + 7 + sw, G); px(bx - 7, by + 8 + sw, S);
-    rect(bx + 6, by + 3 - sw, 3, 7, O); rect(bx + 7, by + 4 - sw, 1, 4, NH); px(bx + 7, by + 7 - sw, G); px(bx + 7, by + 8 - sw, S);
-  }
-
-  // 5. Head, Expressive Face & Detailed Eyes
-  rect(bx - 7, by - 12, 15, 14, O);
-  rect(bx - 6, by - 11, 13, 12, W); // hair dome
-  rect(bx - 5, by - 7, 11, 8, S);  // face skin
-  rect(bx - 5, by - 7, 11, 2, SS); // bangs drop shadow
-  rect(bx - 4, by - 1, 9, 1, SS);  // chin shadow
-  px(bx - 4, by - 2, P); px(bx + 4, by - 2, P); // blush
-
-  // Eyes per state (Normal / Happy Wink / Hurt > <)
-  if (isHit) {
-    px(bx - 4, by - 4, O); px(bx - 3, by - 3, O); px(bx - 4, by - 2, O);
-    px(bx + 4, by - 4, O); px(bx + 3, by - 3, O); px(bx + 4, by - 2, O);
-  } else if (isAtk && frameIdx === 1) {
-    rect(bx - 4, by - 4, 3, 1, O); // confident wink
-    rect(bx + 2, by - 5, 3, 1, ED); rect(bx + 2, by - 4, 3, 2, E); px(bx + 2, by - 4, W);
-  } else {
-    rect(bx - 4, by - 5, 3, 1, ED); rect(bx - 4, by - 4, 3, 2, E); px(bx - 4, by - 4, W);
-    rect(bx + 2, by - 5, 3, 1, ED); rect(bx + 2, by - 4, 3, 2, E); px(bx + 2, by - 4, W);
-  }
-
-  // Front Hair Bangs & Long Side Strand
-  rect(bx - 7, by - 11, 15, 4, H);
-  rect(bx - 6, by - 12, 12, 3, W);
-  rect(bx - 6, by - 8, 3, 5, H);
-  rect(bx + 3, by - 8, 4, 6, W);
-  rect(bx + 1, by - 9, 2, 4, H);
-  px(bx + 5, by - 3, HD);
-
-  // Iconic Curved Ahoge Loop on top-left
-  const ahogeBob = (isWalk || isRun) && frameIdx % 2 === 1 ? 1 : 0;
-  rect(bx - 6, by - 17 + ahogeBob, 4, 1, O);
-  rect(bx - 7, by - 16 + ahogeBob, 1, 4, O);
-  rect(bx - 6, by - 16 + ahogeBob, 3, 1, W);
-  rect(bx - 6, by - 15 + ahogeBob, 1, 3, H);
-
-  // 6. Signature Tilted Top Hat with 3-Point Gold Crown, Blue Flower & Ribbon
-  const hatX = bx + 1;
-  const hatY = by - 18;
-  // Navy hat body
-  rect(hatX - 5, hatY + 2, 12, 5, O);
-  rect(hatX - 4, hatY + 3, 10, 3, N);
-  rect(hatX - 3, hatY + 3, 6, 2, NH);
-  // Tilted brim
-  rect(hatX - 7, hatY + 6, 15, 2, O);
-  rect(hatX - 6, hatY + 6, 13, 1, N);
-  // Gold 3-point Crown on top
-  px(hatX - 1, hatY, G); px(hatX + 2, hatY - 1, G); px(hatX + 5, hatY, G);
-  rect(hatX - 2, hatY + 1, 8, 2, GD);
-  rect(hatX - 1, hatY + 1, 6, 1, G);
-  px(hatX + 2, hatY + 1, C); // center cyan jewel
-  // Royal Blue 4-petal Flower & Long Ribbon on right side
-  rect(hatX + 4, hatY + 4, 4, 4, O);
-  rect(hatX + 5, hatY + 4, 2, 3, B);
-  px(hatX + 5, hatY + 5, C);
-  rect(hatX + 7, hatY + 7, 3, 6, O);
-  rect(hatX + 8, hatY + 8, 1, 4, B);
-
-  // 7. Skill / Hit Overlay FX
-  if (isSkill) {
-    // Floating Hydro bubble & sparkles around raised hand
-    const sp = frameIdx % 3;
-    rect(bx + 7, by - 9 - sp, 4, 4, BH);
-    px(bx + 8, by - 8 - sp, C); px(bx + 8, by - 9 - sp, W);
-    px(bx - 10, by - 4 + sp, C); px(bx + 12, by + 2 - sp, BH);
-  }
-  if (isHit && frameIdx === 0) {
-    // Crisp white impact flash outline tint
-    px(bx - 8, by - 10, W); px(bx + 8, by - 10, W);
-  }
-
-  return canvas;
-}
-
 const FURINA_BASE_GRID = [
   '............OO..........',
   '...........OGGO.........',
@@ -2463,120 +1797,6 @@ function buildCharacterCanvas(spriteKey) {
   return canvas;
 }
 
-const HD_2D_ASSETS = {
-  wpn_homa: 'assets/homa.png',
-  wpn_engulfing: 'assets/engulfing.png',
-  wpn_floating_dreams: 'assets/floating_dreams.png',
-  wpn_splendor: 'assets/splendor.png',
-  wpn_wgs: 'assets/wgs.png',
-  wpn_harp: 'assets/harp.png',
-  wpn_amos: 'assets/amos.png',
-  wpn_aquila: 'assets/aquila.png',
-  wpn_prayer: 'assets/prayer.png',
-  wpn_fav_sword: 'assets/fav_sword.png',
-  wpn_sac_sword: 'assets/sac_sword.png',
-  wpn_dragons_bane: 'assets/dragons_bane.png',
-  wpn_widsith: 'assets/widsith.png',
-  wpn_stringless: 'assets/stringless.png',
-  wpn_rust: 'assets/rust.png',
-  wpn_fav_lance: 'assets/fav_lance.png',
-  wpn_rainslasher: 'assets/rainslasher.png',
-  wpn_3_sword: 'assets/3_sword.png',
-  wpn_3_dawn: 'assets/3_dawn.png',
-  wpn_3_book: 'assets/3_book.png',
-  wpn_3_polearm: 'assets/3_polearm.png',
-  wpn_3_bow: 'assets/3_bow.png',
-  wpn_3_club: 'assets/3_club.png',
-  wpn_3_magic: 'assets/3_magic.png',
-  wpn_3_raven: 'assets/3_raven.png'
-};
-
-Object.entries(HD_2D_ASSETS).forEach(([key, path]) => {
-  const img = new Image();
-  img.onload = () => {
-    const c = document.createElement('canvas');
-    c.width = 64;
-    c.height = 64;
-    c._isHd2D = true;
-    const ctx = c.getContext('2d');
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, 0, 0, 64, 64);
-    SpriteCache.set(key, c);
-    window.dispatchEvent(new CustomEvent('hd2d-sprite-loaded', { detail: key }));
-  };
-  img.src = path;
-});
-
-const PixelSpriteCache = new Map();
-
-function getPixelSpriteCanvas(spriteKey, item = null) {
-  if (PixelSpriteCache.has(spriteKey)) return PixelSpriteCache.get(spriteKey);
-  let canvas = null;
-  if (UI_SPRITES[spriteKey]) {
-    canvas = compilePixelGrid(UI_SPRITES[spriteKey].grid, UI_SPRITES[spriteKey].palette);
-  } else if (spriteKey.startsWith('char_') || spriteKey.startsWith('npc_')) {
-    canvas = buildCharacterCanvas(spriteKey);
-  } else if (spriteKey.startsWith('wpn_')) {
-    const wpnType = item?.weaponType || 'sword';
-    const grid = WEAPON_TEMPLATES[wpnType] || WEAPON_TEMPLATES.sword;
-    const pal = WEAPON_PALETTES[spriteKey] || WEAPON_PALETTES.wpn_3_sword;
-    canvas = compilePixelGrid(grid, pal);
-  }
-  if (!canvas) {
-    canvas = compilePixelGrid(UI_SPRITES.primogem.grid, UI_SPRITES.primogem.palette);
-  }
-  PixelSpriteCache.set(spriteKey, canvas);
-  return canvas;
-}
-
-function getSpriteCanvas(spriteKey, item = null) {
-  if (SpriteCache.has(spriteKey)) return SpriteCache.get(spriteKey);
-
-  let canvas = null;
-  if (UI_SPRITES[spriteKey]) {
-    canvas = compilePixelGrid(UI_SPRITES[spriteKey].grid, UI_SPRITES[spriteKey].palette);
-  } else if (spriteKey.startsWith('char_') || spriteKey.startsWith('npc_')) {
-    canvas = buildCharacterCanvas(spriteKey);
-  } else if (spriteKey.startsWith('wpn_')) {
-    const wpnType = item?.weaponType || 'sword';
-    const grid = WEAPON_TEMPLATES[wpnType] || WEAPON_TEMPLATES.sword;
-    const pal = WEAPON_PALETTES[spriteKey] || WEAPON_PALETTES.wpn_3_sword;
-    canvas = compilePixelGrid(grid, pal);
-  }
-
-  if (!canvas) {
-    canvas = compilePixelGrid(UI_SPRITES.primogem.grid, UI_SPRITES.primogem.palette);
-  }
-  SpriteCache.set(spriteKey, canvas);
-  return canvas;
-}
-
-function getSpriteDataUrl(spriteKey, scale = 4, item = null) {
-  const src = getSpriteCanvas(spriteKey, item);
-  if (src._isHd2D) return src.toDataURL();
-  const out = document.createElement('canvas');
-  out.width = src.width * scale;
-  out.height = src.height * scale;
-  const ctx = out.getContext('2d');
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(src, 0, 0, out.width, out.height);
-  return out.toDataURL();
-}
-
-function drawSpriteToCanvas(targetCanvas, spriteKey, item = null, pixelScale = 4, bobOffset = 0) {
-  const src = getSpriteCanvas(spriteKey, item);
-  const ctx = targetCanvas.getContext('2d');
-  ctx.imageSmoothingEnabled = !!src._isHd2D;
-  const baseSize = src._isHd2D ? 24 : src.width;
-  const dw = src._isHd2D ? Math.min(targetCanvas.width - 8, baseSize * pixelScale) : src.width * pixelScale;
-  const dh = src._isHd2D ? Math.min(targetCanvas.height - 8, baseSize * pixelScale) : src.height * pixelScale;
-  const dx = Math.floor((targetCanvas.width - dw) / 2);
-  const dy = Math.floor((targetCanvas.height - dh) / 2) + bobOffset;
-  ctx.drawImage(src, dx, dy, dw, dh);
-  ctx.imageSmoothingEnabled = false;
-}
-
 // === UNIFIED 3-DIRECTION (DOWN / SIDE / UP) 6-FRAME CHARACTER ANIMATOR ===
 const CHAR_DIR_CACHE = {};
 const CHAR_STYLE_META = {
@@ -2744,10 +1964,97 @@ function buildDirectionalCharFrame(spriteKey, dir, state, frameIdx) {
   return out;
 }
 
-function getDirectionalCharFrame(spriteKey, dir = 'down', state = 'idle', tick = 0) {
-  // Furina uses her dedicated 6-state HD animator on front/attack/skill/hit, and directional animator for walk/run/up/side
-  if (spriteKey === 'char_furina' && (state === 'attack' || state === 'skill' || state === 'hit')) {
-    return getFurinaAnimFrame(state, tick);
+const suppliedPortraits = new Map();
+for (const id of ['raiden', 'nahida', 'furina']) {
+  const image = new Image();
+  image.src = `assets/sheets/${id}-portrait.png`;
+  suppliedPortraits.set(`char_${id}`, image);
+}
+
+// Both supplied sheets face left in the side rows. Mirror the last row for walking right.
+const raidenSheet = loadDirectionalSheet('assets/sheets/raiden.png', true);
+const nahidaSheet = loadDirectionalSheet('assets/sheets/nahida.png', true);
+const furinaSheet = loadDirectionalSheet('assets/sheets/furina.png', true);
+const RAIDEN_POSES = {
+  attack: [6, 1, 5, 0],
+  charged: [3, 4, 7, 0],
+  skill: [2, 5, 0],
+  burst: [4, 2, 6, 0],
+  hit: [7]
+};
+const NAHIDA_POSES = {
+  attack: [2, 3, 5, 0],
+  charged: [4, 3, 6, 0],
+  aim: [3],
+  skill: [3, 5, 1, 0],
+  burst: [4, 6, 5, 1, 0],
+  hit: [7]
+};
+const FURINA_POSES = {
+  attack: [1, 3, 5, 0],
+  charged: [3, 5, 6, 0],
+  skill: [2, 5, 7, 0],
+  burst: [1, 4, 6, 7, 0],
+  hit: [7]
+};
+const FURINA_PNEUMA_FRAMES = new WeakMap();
+
+function getSheetCharacterFrame(sheet, poses, direction, state, tick) {
+  if (state === 'walk' || state === 'run') {
+    return sheet(direction, Math.floor(tick / (state === 'run' ? 4 : 7)) % 8);
+  }
+  const frames = poses[state];
+  return sheet(direction, frames ? frames[Math.min(frames.length - 1, Math.floor(tick / 4))] : 0);
+}
+
+function getRaidenFrame(direction = 'down', state = 'idle', tick = 0) {
+  return getSheetCharacterFrame(raidenSheet, RAIDEN_POSES, direction, state, tick);
+}
+
+function getNahidaFrame(direction = 'down', state = 'idle', tick = 0) {
+  return getSheetCharacterFrame(nahidaSheet, NAHIDA_POSES, direction, state, tick);
+}
+
+function getFurinaFrame(direction = 'down', state = 'idle', tick = 0, pneuma = false) {
+  const source = getSheetCharacterFrame(furinaSheet, FURINA_POSES, direction, state, tick);
+  if (!source || !pneuma) return source;
+  if (!FURINA_PNEUMA_FRAMES.has(source)) {
+    const frame = makePixelCanvas(source.width, source.height);
+    const ctx = frame.getContext('2d');
+    ctx.drawImage(source, 0, 0);
+    const image = ctx.getImageData(0, 0, frame.width, frame.height);
+    const p = image.data;
+    for (let i = 0; i < p.length; i += 4) {
+      const r = p[i];
+      const g = p[i + 1];
+      const b = p[i + 2];
+      const y = Math.floor(i / (frame.width * 4));
+      const isBlueFabric = (y <= 29 || y >= 61) && b > 48 && b - g > 18 && g - r > 4 && r < 103;
+      if (!p[i + 3] || !isBlueFabric) continue;
+      p[i] = Math.min(235, 105 + r);
+      p[i + 1] = Math.min(240, 114 + g);
+      p[i + 2] = Math.min(248, 115 + Math.round(b * 0.64));
+    }
+    ctx.putImageData(image, 0, 0);
+    FURINA_PNEUMA_FRAMES.set(source, frame);
+  }
+  return FURINA_PNEUMA_FRAMES.get(source);
+}
+
+function getDirectionalCharFrame(spriteKey, dir = 'down', state = 'idle', tick = 0, pneuma = false) {
+  if (spriteKey === 'char_kakashi') return getKakashiFrame(dir, state, tick) || getSpriteCanvas('char_traveler');
+  if (spriteKey === 'char_raiden') {
+    const frame = getRaidenFrame(dir, state, tick);
+    if (frame) return frame;
+  }
+  if (spriteKey === 'char_nahida') {
+    const frame = getNahidaFrame(dir, state, tick);
+    if (frame) return frame;
+  }
+  if (spriteKey === 'char_furina') {
+    const frame = getFurinaFrame(dir, state, tick, pneuma);
+    if (frame) return frame;
+    if (state === 'attack' || state === 'skill' || state === 'hit') return getFurinaAnimFrame(state, tick);
   }
   const d = dir === 'up' ? 'up' : 'down';
   const s = (state === 'run' || state === 'walk') ? state : 'idle';
@@ -2758,4 +2065,310 @@ function getDirectionalCharFrame(spriteKey, dir = 'down', state = 'idle', tick =
     CHAR_DIR_CACHE[key] = buildDirectionalCharFrame(spriteKey, d, s, frameIdx);
   }
   return CHAR_DIR_CACHE[key];
+}
+
+const WEAPON_TEMPLATES = {
+  polearm: [
+    '............OOO.',
+    '...........OGGGO',
+    '..........OGWWGO',
+    '.........OGGGGO.',
+    '........OOGGOO..',
+    '.......OGGGO....',
+    '......OGHHO.....',
+    '.....OHHHO......',
+    '....OHHHO.......',
+    '...OHHHO........',
+    '..OHHHO.........',
+    '.OHHHO..........',
+    'OHHHO...........',
+    'OHHO............',
+    '.OO.............',
+    '................'
+  ],
+  sword: [
+    '............OOO.',
+    '...........OLLO.',
+    '..........OLWLO.',
+    '.........OLWLO..',
+    '........OLWLO...',
+    '.......OLWLO....',
+    '......OLWLO.....',
+    '.....OLWLO......',
+    '..OOOLWLO.......',
+    '.OGGGGGGO.......',
+    '..OOHHGG........',
+    '...OHHO.........',
+    '..OHHO..........',
+    '.OGGO...........',
+    '.OOO............',
+    '................'
+  ],
+  claymore: [
+    '...........OOOO.',
+    '..........OLLLL.',
+    '.........OLWWLLO',
+    '........OLWWLLO.',
+    '.......OLWWLLO..',
+    '......OLWWLLO...',
+    '.....OLWWLLO....',
+    '....OLWWLLO.....',
+    '.OOOOLWWLO......',
+    'OGGGGGGGGO......',
+    '.OOGHHGGGO......',
+    '...OHHO.........',
+    '..OHHO..........',
+    '.OGGGO..........',
+    '.OOOO...........',
+    '................'
+  ],
+  bow: [
+    '......OOOO......',
+    '....OOGGGGO.....',
+    '...OGGLLLLGO....',
+    '..OGGL....OHO...',
+    '.OGGL......OHO..',
+    '.OGL........OHO.',
+    'OGG.........OHHO',
+    'OGG...WWWW..OHHO',
+    'OGG.........OHHO',
+    '.OGL........OHO.',
+    '.OGGL......OHO..',
+    '..OGGL....OHO...',
+    '...OGGLLLLGO....',
+    '....OOGGGGO.....',
+    '......OOOO......',
+    '................'
+  ],
+  catalyst: [
+    '................',
+    '...OOOOOOOOOO...',
+    '..OGGGGGGGGGGO..',
+    '..OGLLLLLLLLGO..',
+    '..OGLWWGGWWLGO..',
+    '..OGLWWGGWWLGO..',
+    '..OGLLLLLLLLGO..',
+    '..OGGGGGGGGGGO..',
+    '..OGLLLLLLLLGO..',
+    '..OGLLWWWWLLGO..',
+    '..OGLLWWWWLLGO..',
+    '..OGLLLLLLLLGO..',
+    '..OGGGGGGGGGGO..',
+    '...OOOOOOOOOO...',
+    '................',
+    '................'
+  ]
+};
+
+const WEAPON_PALETTES = {
+  wpn_homa:         { 'O':'#2b0d10','G':'#ff4a3d','W':'#ffd6a8','H':'#591d24' },
+  wpn_splendor:     { 'O':'#12243b','L':'#7de8ff','W':'#ffffff','G':'#ffe885','H':'#2b609e' },
+  wpn_engulfing:    { 'O':'#230e36','G':'#c066ff','W':'#f4d9ff','H':'#4a2869' },
+  wpn_floating_dreams: { 'O':'#163022','G':'#e6b845','L':'#96e64a','W':'#ffffff' },
+  wpn_six_eyes:     { 'O':'#0f162b','G':'#7ce8ff','L':'#ffffff','W':'#b88cff','H':'#3498ff' },
+  wpn_wgs:          { 'O':'#261414','L':'#9e2d2d','W':'#e05a5a','G':'#5c3d3d','H':'#3b2424' },
+  wpn_harp:         { 'O':'#102b33','G':'#4de3c6','L':'#c2fff4','H':'#82f0ff','W':'#ffffff' },
+  wpn_amos:         { 'O':'#12263d','G':'#52a4e8','L':'#b8ecff','H':'#d4b46a','W':'#ffffff' },
+  wpn_aquila:       { 'O':'#1a2b3d','L':'#a8e4ff','W':'#ffffff','G':'#ffd966','H':'#4a7bb0' },
+  wpn_prayer:       { 'O':'#212b18','G':'#64e892','L':'#d9ffe6','W':'#ffffff' },
+  wpn_fav_sword:    { 'O':'#1d263b','L':'#c6d8f0','W':'#ffffff','G':'#e8be4a','H':'#3b5998' },
+  wpn_sac_sword:    { 'O':'#1c2142','L':'#8ba2e8','W':'#e0e9ff','G':'#5078c8','H':'#2b346b' },
+  wpn_dragons_bane: { 'O':'#2e130c','G':'#ff6622','W':'#ffcf70','H':'#662211' },
+  wpn_widsith:      { 'O':'#231b3d','G':'#d4a64a','L':'#99b8ff','W':'#ffffff' },
+  wpn_stringless:   { 'O':'#142436','G':'#5ab8e8','L':'#b0e8ff','H':'#2c5882','W':'#ffffff' },
+  wpn_rust:         { 'O':'#291616','G':'#b04030','L':'#e08060','H':'#59302a','W':'#ffd8c4' },
+  wpn_fav_lance:    { 'O':'#1e2638','G':'#d4e4fa','W':'#ffffff','H':'#4c6ca8' },
+  wpn_rainslasher:  { 'O':'#1a212b','L':'#5478a8','W':'#a8d4ff','G':'#3c5473','H':'#283647' },
+  wpn_3_sword:      { 'O':'#1f2833','L':'#8fb5cc','W':'#e0f4ff','G':'#4e6d82','H':'#334857' },
+  wpn_3_dawn:       { 'O':'#24242e','L':'#b8c8e0','W':'#fff5c0','G':'#c89c3e','H':'#4d5973' },
+  wpn_3_book:       { 'O':'#261822','G':'#c44d58','L':'#f2d8b8','W':'#ffffff' },
+  wpn_3_polearm:    { 'O':'#1c1c24','G':'#707a8a','W':'#d0dae8','H':'#333642' },
+  wpn_3_bow:        { 'O':'#2b1d14','G':'#9c663b','L':'#d49b6a','H':'#5c3c24','W':'#e8e0d0' },
+  wpn_3_club:       { 'O':'#291c12','L':'#9c6b42','W':'#cfa274','G':'#7a7e8a','H':'#4a3220' },
+  wpn_3_magic:      { 'O':'#172936','G':'#42a8cc','L':'#b3ecff','W':'#ffffff' },
+  wpn_3_raven:      { 'O':'#1c1724','G':'#54406e','L':'#a084cc','H':'#2e223d','W':'#e0d8ff' }
+};
+
+const WEAPON_IMAGE_PATHS = {
+  wpn_homa: 'assets/homa.png',
+  wpn_engulfing: 'assets/engulfing.png',
+  wpn_floating_dreams: 'assets/floating_dreams.png',
+  wpn_splendor: 'assets/splendor.png',
+  wpn_wgs: 'assets/wgs.png',
+  wpn_harp: 'assets/harp.png',
+  wpn_amos: 'assets/amos.png',
+  wpn_aquila: 'assets/aquila.png',
+  wpn_prayer: 'assets/prayer.png',
+  wpn_fav_sword: 'assets/fav_sword.png',
+  wpn_sac_sword: 'assets/sac_sword.png',
+  wpn_dragons_bane: 'assets/dragons_bane.png',
+  wpn_widsith: 'assets/widsith.png',
+  wpn_stringless: 'assets/stringless.png',
+  wpn_rust: 'assets/rust.png',
+  wpn_fav_lance: 'assets/fav_lance.png',
+  wpn_rainslasher: 'assets/rainslasher.png',
+  wpn_3_sword: 'assets/3_sword.png',
+  wpn_3_dawn: 'assets/3_dawn.png',
+  wpn_3_book: 'assets/3_book.png',
+  wpn_3_polearm: 'assets/3_polearm.png',
+  wpn_3_bow: 'assets/3_bow.png',
+  wpn_3_club: 'assets/3_club.png',
+  wpn_3_magic: 'assets/3_magic.png',
+  wpn_3_raven: 'assets/3_raven.png'
+};
+
+const WEAPON_CATEGORY_BY_SPRITE = Object.fromEntries(
+  Object.values(ITEMS).filter(item => item.type === 'weapon').map(item => [item.sprite, item.weaponType])
+);
+const SPRITE_URL_CACHE = new Map();
+const WEAPON_IMAGE_SPRITES = new Map();
+const UNAVAILABLE_WEAPON_IMAGES = new Set();
+
+for (const [spriteKey, path] of Object.entries(WEAPON_IMAGE_PATHS)) {
+  const image = new Image();
+  image.onload = () => {
+    const sprite = makePixelCanvas(64, 64);
+    const ctx = sprite.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(image, 0, 0, sprite.width, sprite.height);
+    WEAPON_IMAGE_SPRITES.set(spriteKey, sprite);
+  };
+  image.onerror = () => UNAVAILABLE_WEAPON_IMAGES.add(spriteKey);
+  image.src = path;
+}
+
+function getSpriteCanvas(spriteKey, item = null) {
+  return WEAPON_IMAGE_SPRITES.get(spriteKey) || getPixelSpriteCanvas(spriteKey, item);
+}
+
+const FURINA_GUEST_PALETTE = {
+  O: '#1c385e', D: '#256da9', B: '#50aeda', C: '#90e1ef',
+  W: '#f0fdff', G: '#efd790', P: '#adacff', E: '#102541'
+};
+const FURINA_GUEST_GRIDS = {
+  salon_crab: [
+    '.OO..........OO.',
+    'OBBO........OBBO',
+    'ODDO..OOOO..ODDO',
+    '.ODDOOCCCCOODDO.',
+    '..OOBBCCWBBBOO..',
+    '...OBECCECCDO...',
+    '..ODBBDDDDBBDO..',
+    '.ODOOODDDOOODO.',
+    '.O....OOOO....O.'
+  ],
+  salon_octopus: [
+    '....OOOO....',
+    '...OOBBOO...',
+    '...OGGGO....',
+    '..OOOOOOOO..',
+    '.OBCCWCBBDO.',
+    '.OCECCCEBDO.',
+    '.OBBBBDDDDO.',
+    'OCDOBDDOBDDO',
+    '.OO.OOOO.OO.'
+  ],
+  salon_seahorse: [
+    '....OO.....',
+    '...OCBO....',
+    '..OCBWOO...',
+    '..OCEDBOO..',
+    '...ODDOBO..',
+    '...OBOCO...',
+    '...OBCDO...',
+    '..ODBDO....',
+    '.ODDOO.O...',
+    '.OBO..ODO..',
+    '..OBDDDO...',
+    '...OOOO....'
+  ],
+  singer_of_waters: [
+    '.....OO.....',
+    '....OGGO....',
+    '...OOCCOO...',
+    '..OCCWWCCO..',
+    '..OCEWWEOO..',
+    '...OCWWCO...',
+    '..OCWGGWCO..',
+    '.OCWPCCPWCO.',
+    'OCWPWCCPWBCO',
+    'OBWCCWWCCWBO',
+    '.OOBCWWCBOO.',
+    '...OOOOOO...'
+  ]
+};
+
+function getPixelSpriteCanvas(spriteKey, item = null) {
+  if (spriteKey === 'char_kakashi') return getKakashiFrame() || getPixelSpriteCanvas('char_traveler');
+  if (spriteKey === 'char_raiden') {
+    const frame = getRaidenFrame();
+    if (frame) return frame;
+  }
+  if (spriteKey === 'char_nahida') {
+    const frame = getNahidaFrame();
+    if (frame) return frame;
+  }
+  if (spriteKey === 'char_furina') {
+    const frame = getFurinaFrame();
+    if (frame) return frame;
+  }
+  if (SpriteCache.has(spriteKey)) return SpriteCache.get(spriteKey);
+  let canvas;
+  if (HUD_PIXEL_MASKS[spriteKey]) {
+    canvas = buildHudPixelCanvas(spriteKey);
+  } else if (Object.hasOwn(FURINA_GUEST_GRIDS, spriteKey)) {
+    canvas = compilePixelGrid(FURINA_GUEST_GRIDS[spriteKey], FURINA_GUEST_PALETTE);
+  } else if (CREATURE_PIXELS.has(spriteKey)) {
+    canvas = buildCreaturePixelCanvas(spriteKey);
+  } else if (spriteKey.startsWith('char_') || spriteKey.startsWith('npc_')) {
+    canvas = buildCharacterCanvas(spriteKey);
+  } else if (UI_SPRITES[spriteKey]) {
+    const sprite = UI_SPRITES[spriteKey];
+    canvas = compilePixelGrid(sprite.grid, sprite.palette);
+  } else if (spriteKey.startsWith('wpn_')) {
+    const type = WEAPON_CATEGORY_BY_SPRITE[spriteKey] || item?.weaponType || 'sword';
+    const grid = WEAPON_TEMPLATES[type] || WEAPON_TEMPLATES.sword;
+    const palette = WEAPON_PALETTES[spriteKey] || WEAPON_PALETTES.wpn_3_sword;
+    canvas = compilePixelGrid(grid, palette);
+  } else {
+    const sprite = UI_SPRITES.primogem;
+    canvas = compilePixelGrid(sprite.grid, sprite.palette);
+  }
+  SpriteCache.set(spriteKey, canvas);
+  return canvas;
+}
+
+function getSpriteDataUrl(spriteKey, scale = 4, item = null) {
+  if (spriteKey === 'char_kakashi') return KAKASHI_PORTRAIT;
+  const portrait = suppliedPortraits.get(spriteKey);
+  if (portrait) return portrait.getAttribute('src');
+  const imagePath = WEAPON_IMAGE_PATHS[spriteKey];
+  if (imagePath && !UNAVAILABLE_WEAPON_IMAGES.has(spriteKey)) return imagePath;
+  const key = `${spriteKey}/${scale}`;
+  if (!SPRITE_URL_CACHE.has(key)) {
+    const src = getSpriteCanvas(spriteKey, item);
+    const out = makePixelCanvas(src.width * scale, src.height * scale);
+    out.getContext('2d').drawImage(src, 0, 0, out.width, out.height);
+    SPRITE_URL_CACHE.set(key, out.toDataURL());
+  }
+  return SPRITE_URL_CACHE.get(key);
+}
+
+function drawSpriteToCanvas(targetCanvas, spriteKey, item = null, pixelScale = 4, bobOffset = 0) {
+  const image = WEAPON_IMAGE_SPRITES.get(spriteKey);
+  const portrait = suppliedPortraits.get(spriteKey);
+  const src = portrait?.naturalWidth ? portrait : image || getPixelSpriteCanvas(spriteKey, item);
+  const ctx = targetCanvas.getContext('2d');
+  const fit = Math.min((targetCanvas.width - 8) / src.width, (targetCanvas.height - 12) / src.height);
+  const scale = image ? Math.min(pixelScale * 24 / src.width, fit)
+    : spriteKey === 'char_kakashi' || portrait ? fit
+    : Math.max(1, Math.min(pixelScale, Math.floor(fit)));
+  const width = Math.round(src.width * scale);
+  const height = Math.round(src.height * scale);
+  const x = Math.floor((targetCanvas.width - width) / 2);
+  const y = Math.floor((targetCanvas.height - height) / 2) + bobOffset;
+  ctx.imageSmoothingEnabled = !!image;
+  ctx.drawImage(src, x, y, width, height);
+  ctx.imageSmoothingEnabled = false;
 }

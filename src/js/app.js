@@ -32,11 +32,11 @@ const I18N = {
     fatePoints: 'Điểm Định Mệnh',
     enterTown: 'Mondstadt',
     enterWish: 'Cầu Nguyện',
-    townTitle: 'THÀNH MONDSTADT (2D MAP)',
+    townTitle: 'THÀNH MONDSTADT',
     townHint: 'WASD: Đi • Space/J: Đánh thường • K/Chuột phải: Trọng kích • E: Kỹ năng • Q: Nộ • F: Tương tác • 1-4: Đổi nhân vật',
     interact: 'F: Tương Tác',
-    attackBtn: '⚔ Đánh (J)',
-    chargedBtn: '⚡ Trọng Kích (K)',
+    attackBtn: 'Đánh (J)',
+    chargedBtn: 'Trọng Kích (K)',
     rolledRoster: 'NHÂN VẬT ĐÃ ROLL (Nhấn để chọn hoặc phím 1-4)',
     charDetailBtn: '★ Thông Tin Nhân Vật (C)',
     backToWish: '✦ Quay Lại Cầu Nguyện'
@@ -72,11 +72,11 @@ const I18N = {
     fatePoints: 'Fate Points',
     enterTown: 'Mondstadt',
     enterWish: 'Wish Screen',
-    townTitle: 'MONDSTADT CITY (2D MAP)',
+    townTitle: 'MONDSTADT CITY',
     townHint: 'WASD: Move • Space/J: Attack • K/Right-Click: Charged • E: Skill • Q: Burst • F: Interact • 1-4: Switch',
     interact: 'F: Interact',
-    attackBtn: '⚔ Attack (J)',
-    chargedBtn: '⚡ Charged (K)',
+    attackBtn: 'Attack (J)',
+    chargedBtn: 'Charged (K)',
     rolledRoster: 'ROLLED CHARACTERS (Click or press 1-4 to switch)',
     charDetailBtn: '★ Character Info (C)',
     baloBtn: 'Backpack (B)',
@@ -142,11 +142,6 @@ class App {
     this.updateAuthUI();
     this.updateCoopUI();
     this.startLoop();
-
-    window.addEventListener('hd2d-sprite-loaded', () => {
-      this.renderBannerTabs();
-      if (this.worldMap) this.updateCombatHud();
-    });
   }
 
   bindAuthAndCoopEvents() {
@@ -283,7 +278,7 @@ class App {
       if (this.worldMap) {
         this.worldMap.activeCharId = chosen;
         this.worldMap.syncRolledCharacters();
-        this.worldMap.loadMap('mondstadt', 18 * 16, 15.5 * 16);
+        this.worldMap.loadMap('mondstadt');
       }
       document.getElementById('traveler-select-backdrop')?.classList.add('hidden');
       document.getElementById('title-cover-screen')?.classList.add('hidden');
@@ -351,13 +346,13 @@ class App {
     document.getElementById('traveler-select-backdrop')?.classList.add('hidden');
     if (this.worldMap) {
       this.worldMap.syncRolledCharacters();
-      this.worldMap.loadMap('mondstadt', 18 * 16, 15.5 * 16);
+      this.worldMap.loadMap('mondstadt');
     }
     this.setMode('world');
   }
 
   isCharacterCompleted(id) {
-    return id === 'aether' || id === 'lumine' || id === 'hutao' || id === 'raiden' || id === 'furina' || id === 'nahida' || id === 'gojo';
+    return this.worldMap.isCompletedChar(id);
   }
 
   openTravelerSelectModal() {
@@ -481,6 +476,10 @@ class App {
   }
 
   initStaticIcons() {
+    drawPixelLandscape(document.getElementById('title-pixel-landscape'), TITLE_PIXEL_COLORS, 24);
+    for (const icon of document.querySelectorAll('img[data-pixel-sprite]')) {
+      icon.src = getSpriteDataUrl(icon.dataset.pixelSprite, 2);
+    }
     document.getElementById('icon-primo').src = getSpriteDataUrl('primogem', 2);
     document.getElementById('icon-intertwined').src = getSpriteDataUrl('intertwined', 2);
     document.getElementById('icon-acquaint').src = getSpriteDataUrl('acquaint', 2);
@@ -607,7 +606,37 @@ class App {
       this.worldMap.chargedAttack();
     });
 
-    document.getElementById('btn-world-skill-e').addEventListener('click', () => {
+    const skillE = document.getElementById('btn-world-skill-e');
+    let aimPointerId = null;
+    let handledNahidaPress = false;
+    skillE.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 || aimPointerId !== null) return;
+      handledNahidaPress = this.worldMap.startNahidaAim('pointer');
+      if (!handledNahidaPress) return;
+      aimPointerId = event.pointerId;
+      if (event.isTrusted) skillE.setPointerCapture(event.pointerId);
+    });
+    skillE.addEventListener('pointermove', (event) => {
+      if (event.pointerId !== aimPointerId || this.worldMap.player.nahidaAimInput !== 'pointer') return;
+      const r = skillE.getBoundingClientRect();
+      if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) {
+        this.worldMap.player.nahidaAimPointer = { clientX: event.clientX, clientY: event.clientY };
+      }
+    });
+    skillE.addEventListener('pointerup', (event) => {
+      if (event.pointerId !== aimPointerId) return;
+      aimPointerId = null;
+      if (this.worldMap.player.nahidaAimInput === 'pointer') this.worldMap.finishNahidaAim();
+    });
+    const cancelAimPress = (event) => {
+      if (event.pointerId !== aimPointerId) return;
+      aimPointerId = null;
+      if (this.worldMap.player.nahidaAimInput === 'pointer') this.worldMap.cancelNahidaAim();
+    };
+    skillE.addEventListener('pointercancel', cancelAimPress);
+    skillE.addEventListener('lostpointercapture', cancelAimPress);
+    skillE.addEventListener('click', (event) => {
+      if (handledNahidaPress && event.detail > 0) return;
       this.worldMap.castSkillE();
     });
 
@@ -634,17 +663,18 @@ class App {
     document.getElementById('btn-hud-char-quick')?.addEventListener('click', () => this.openCharacterDetailModal(this.worldMap.getActiveChar().id));
     document.getElementById('btn-hud-teleport')?.addEventListener('click', () => {
       if (this.worldMap.currentMapId === 'domain') {
-        this.worldMap.loadMap('mondstadt', 18.0 * 16, 26.8 * 16);
+        this.worldMap.loadMap('mondstadt', MONDSTADT_LANDING.x, MONDSTADT_LANDING.y);
         this.showWorldNotice('Đã rời Bí Cảnh về Mondstadt!');
         return;
       }
-      const inSouth = this.worldMap.player.y > 22 * 16;
-      const targetX = 18.0 * 16;
-      const targetY = inSouth ? 15.2 * 16 : 26.8 * 16;
-      this.worldMap.teleportThroughPortal({ targetMap: 'mondstadt', targetX, targetY });
+      const inSouth = this.worldMap.player.y >= MONDSTADT_SOUTH_SHORE;
+      const portal = this.worldMap.portals.find(p => p.id === (inSouth ? 'wp_south' : 'wp_plaza'));
+      if (portal) this.worldMap.teleportThroughPortal(portal);
     });
     document.getElementById('btn-hud-guide')?.addEventListener('click', () => {
-      this.showWorldNotice('Mục tiêu: Đánh Boss Thủ Vệ Di Tích ở phía Nam Mondstadt hoặc vào Bí Cảnh farm Thánh Di Vật!');
+      this.showWorldNotice(this.engine.state.lang === 'vi'
+        ? 'Qua hồ về phía nam. Bí Cảnh ở phía tây, Thủ Vệ Di Tích ở phía đông.'
+        : 'Cross the lake to the south. The domain is to the west and the Ruin Guard is to the east.');
     });
 
     this.bindAuthAndCoopEvents();
@@ -743,6 +773,7 @@ class App {
   setMode(mode) {
     this.mode = mode;
     const isWorld = mode === 'world';
+    if (!isWorld) this.worldMap?.cancelNahidaAim();
     document.getElementById('app').classList.toggle('world-active', isWorld);
     document.getElementById('wish-view').classList.toggle('hidden', isWorld);
     document.getElementById('world-view').classList.toggle('hidden', !isWorld);
@@ -818,81 +849,106 @@ class App {
 
     const wIcon = document.getElementById('hud-weapon-icon');
     const wSrc = getSpriteDataUrl(wpn.sprite, 2, wpn);
-    if (wIcon.src !== wSrc) wIcon.src = wSrc;
+    if (wIcon.getAttribute('src') !== wSrc) wIcon.src = wSrc;
     document.getElementById('hud-weapon-name').textContent = this.getItemName(wpn);
 
+    const elementSprite = `elem_${ch.element}`;
+    const skillSprite = ch.id === 'gojo' ? ['elem_pyro', 'elem_hydro', 'elem_electro'][p.gojoEStage || 0] : elementSprite;
+    const kakashi = ch.id === 'kakashi' ? this.worldMap.kakashi : null;
+    document.getElementById('skill-ca-label').textContent = kakashi
+      ? (lang === 'vi' ? 'Phi Tiêu (K)' : 'Shuriken (K)')
+      : this.t('chargedBtn');
+    for (const [id, sprite] of [['skill-e-icon', skillSprite], ['skill-q-icon', elementSprite]]) {
+      const icon = document.getElementById(id);
+      if (icon.dataset.pixelSprite !== sprite) {
+        icon.dataset.pixelSprite = sprite;
+        icon.src = getSpriteDataUrl(sprite, 2);
+      }
+    }
     const eBtn = document.getElementById('btn-world-skill-e');
     const eLbl = document.getElementById('skill-e-label');
-    const eActive = p.eTimer > 0 || p.salonTimer > 0 || p.singerTimer > 0 || p.raidenEyeTimer > 0;
+    const eActive = kakashi ? p.eTimer > 0 : ch.id === 'nahida' ? p.nahidaHoldE :
+      p.eTimer > 0 || p.salonTimer > 0 || p.singerTimer > 0 || p.raidenEyeTimer > 0;
     eBtn.classList.toggle('active-infusion', eActive);
-    if (p.singerTimer > 0 && (ch.id === 'furina' || p.eTimer === 0)) {
-      eLbl.textContent = `E: ${lang === 'vi' ? 'Ca Sĩ' : 'Singer'} ${(p.singerTimer / 60).toFixed(1)}s 💚`;
+    if (kakashi) {
+      eLbl.textContent = kakashi.skillCooldown > 0
+        ? `E: ${(kakashi.skillCooldown / 60).toFixed(1)}s`
+        : (lang === 'vi' ? 'E: Lôi Thiết' : 'E: Raikiri');
+    } else if (ch.id === 'nahida') {
+      eLbl.textContent = p.nahidaHoldE
+        ? `E: Akasha (${p.nahidaAimTargets.size}/8)`
+        : (lang === 'vi' ? 'E: Lắng Nghe' : 'E: Schemes');
+    } else if (p.singerTimer > 0 && (ch.id === 'furina' || p.eTimer === 0)) {
+      eLbl.textContent = `E: ${lang === 'vi' ? 'Ca Sĩ' : 'Singer'} ${(p.singerTimer / 60).toFixed(1)}s`;
     } else if (ch.id === 'furina' && p.salonTimer > 0) {
-      eLbl.textContent = `E: Salon ${(p.salonTimer / 60).toFixed(1)}s 💧`;
+      eLbl.textContent = `E: Salon ${(p.salonTimer / 60).toFixed(1)}s`;
     } else if (p.raidenEyeTimer > 0 && (ch.id === 'raiden' || p.eTimer === 0)) {
-      eLbl.textContent = `E: ${lang === 'vi' ? 'Lôi Nhãn' : 'Eye'} ${(p.raidenEyeTimer / 60).toFixed(1)}s ⚡`;
+      eLbl.textContent = `E: ${lang === 'vi' ? 'Lôi Nhãn' : 'Eye'} ${(p.raidenEyeTimer / 60).toFixed(1)}s`;
     } else if (p.eTimer > 0) {
-      eLbl.textContent = `E: ${(p.eTimer / 60).toFixed(1)}s ${ch.id === 'hutao' ? '🔥' : '✦'}`;
+      eLbl.textContent = `E: ${(p.eTimer / 60).toFixed(1)}s`;
     } else if (ch.id === 'hutao') {
       eLbl.textContent = lang === 'vi' ? 'E: Điệp Dẫn' : 'E: Papilio';
     } else if (ch.id === 'furina') {
       eLbl.textContent = lang === 'vi' ? 'E: Salon Cô Độc' : 'E: Salon';
     } else if (ch.id === 'raiden') {
-      eLbl.textContent = lang === 'vi' ? 'E: Ánh Chớp ⚡' : 'E: Baleful Omen ⚡';
-    } else if (ch.id === 'nahida') {
-      eLbl.textContent = lang === 'vi' ? 'E: Lắng Nghe 🌿' : 'E: Schemes 🌿';
+      eLbl.textContent = lang === 'vi' ? 'E: Ánh Chớp' : 'E: Baleful Omen';
     } else if (ch.id === 'aether' || ch.id === 'lumine') {
-      eLbl.textContent = lang === 'vi' ? 'E: Kiếm Gió 🌪' : 'E: Vortex 🌪';
+      eLbl.textContent = lang === 'vi' ? 'E: Kiếm Gió' : 'E: Vortex';
     } else if (ch.id === 'gojo') {
       if (p.eCooldown > 0) {
         eLbl.textContent = `E: ${(p.eCooldown / 60).toFixed(1)}s`;
       } else {
         const stg = p.gojoEStage || 0;
         eLbl.textContent = stg === 0
-          ? (lang === 'vi' ? 'E: Hách 🔴' : 'E: Red 🔴')
+          ? (lang === 'vi' ? 'E: Hách' : 'E: Red')
           : stg === 1
-            ? (lang === 'vi' ? 'E: Thương 🔵' : 'E: Blue 🔵')
-            : (lang === 'vi' ? 'E: Hư Thức Tử 🟣' : 'E: Purple 🟣');
+            ? (lang === 'vi' ? 'E: Thương' : 'E: Blue')
+            : (lang === 'vi' ? 'E: Hư Thức Tử' : 'E: Purple');
       }
     } else {
       eLbl.textContent = lang === 'vi' ? 'E: Kỹ Năng' : 'E: Skill';
     }
-    eBtn.disabled = (p.eCooldown || 0) > 0;
+    eBtn.disabled = (kakashi ? kakashi.skillCooldown : p.eCooldown) > 0;
 
     const qBtn = document.getElementById('btn-world-skill-q');
     const qLbl = document.getElementById('skill-q-label');
-    const qActive = p.fanfareTimer > 0 || (ch.id === 'raiden' && p.musouTimer > 0) || p.nahidaShrineTimer > 0 || (ch.id === 'gojo' && (p.infiniteVoidTimer || 0) > 0);
+    const qActive = kakashi ? kakashi.actions.some(action => action.type === 'kamui' && action.profile)
+      : ch.id === 'raiden' ? p.musouTimer > 0
+      : p.fanfareTimer > 0 || p.nahidaShrineTimer > 0 || (ch.id === 'gojo' && (p.infiniteVoidTimer || 0) > 0);
     qBtn.classList.toggle('active-infusion', qActive);
-    if (ch.id === 'gojo' && (p.infiniteVoidTimer || 0) > 0) {
+    if (kakashi) {
+      qLbl.textContent = kakashi.burstCooldown > 0 ? `Q: ${(kakashi.burstCooldown / 60).toFixed(1)}s` : 'Q: Kamui';
+    } else if (ch.id === 'gojo' && (p.infiniteVoidTimer || 0) > 0) {
       qLbl.textContent = `Q: Vô Lượng ${(p.infiniteVoidTimer / 60).toFixed(1)}s ∞`;
+    } else if (ch.id === 'raiden' && p.musouTimer > 0) {
+      qLbl.textContent = `Q: ${lang === 'vi' ? 'Nhất Tâm' : 'Musou'} ${(p.musouTimer / 60).toFixed(1)}s`;
     } else if (p.qCooldown > 0) {
       qLbl.textContent = `Q: ${(p.qCooldown / 60).toFixed(1)}s`;
     } else if (p.nahidaShrineTimer > 0 && ch.id === 'nahida') {
-      qLbl.textContent = `Q: ${lang === 'vi' ? 'Đền Maya' : 'Shrine'} ${(p.nahidaShrineTimer / 60).toFixed(1)}s 🌿`;
-    } else if (p.fanfareTimer > 0 && (ch.id === 'furina' || !(ch.id === 'raiden' && p.musouTimer > 0))) {
-      qLbl.textContent = `Q: Hoan Ca ${(p.fanfareTimer / 60).toFixed(1)}s (${p.fanfareStacks || 0}★)`;
-    } else if (ch.id === 'raiden' && p.musouTimer > 0) {
-      qLbl.textContent = `Q: ${lang === 'vi' ? 'Nhất Tâm' : 'Musou'} ${(p.musouTimer / 60).toFixed(1)}s ⚡`;
-    } else if (ch.id === 'hutao') {
-      qLbl.textContent = lang === 'vi' ? 'Q: An Thần 👻' : 'Q: Soother 👻';
-    } else if (ch.id === 'furina') {
-      qLbl.textContent = lang === 'vi' ? 'Q: Hoan Ca 💧' : 'Q: Rejoice 💧';
+      qLbl.textContent = `Q: ${lang === 'vi' ? 'Đền Maya' : 'Shrine'} ${(p.nahidaShrineTimer / 60).toFixed(1)}s`;
     } else if (ch.id === 'raiden') {
       const res = p.raidenResolve || 0;
       qLbl.textContent = lang === 'vi' ? `Q: Chân Thuyết (${res}/60)` : `Q: Shinsetsu (${res}/60)`;
+    } else if (p.fanfareTimer > 0) {
+      qLbl.textContent = `Q: Hoan Ca ${(p.fanfareTimer / 60).toFixed(1)}s (${p.fanfareStacks || 0}★)`;
+    } else if (ch.id === 'hutao') {
+      qLbl.textContent = lang === 'vi' ? 'Q: An Thần' : 'Q: Soother';
+    } else if (ch.id === 'furina') {
+      qLbl.textContent = lang === 'vi' ? 'Q: Hoan Ca' : 'Q: Rejoice';
     } else if (ch.id === 'nahida') {
-      qLbl.textContent = lang === 'vi' ? 'Q: Ảo Ảnh 🌿' : 'Q: Illusory 🌿';
+      qLbl.textContent = lang === 'vi' ? 'Q: Ảo Ảnh' : 'Q: Illusory';
     } else if (ch.id === 'aether' || ch.id === 'lumine') {
-      qLbl.textContent = lang === 'vi' ? 'Q: Gió Lốc 🌪' : 'Q: Gust Surge 🌪';
+      qLbl.textContent = lang === 'vi' ? 'Q: Gió Lốc' : 'Q: Gust Surge';
     } else if (ch.id === 'gojo') {
       const hasSixEyes = this.engine.getEquippedWeapon(ch)?.id === 'six_eyes';
       qLbl.textContent = hasSixEyes
         ? (lang === 'vi' ? 'Q: Vô Lượng ∞' : 'Q: Infinite Void ∞')
-        : (lang === 'vi' ? 'Q: Cần Lục Nhãn 🔒' : 'Q: Need Six Eyes 🔒');
+        : (lang === 'vi' ? 'Q: Cần Lục Nhãn' : 'Q: Need Six Eyes');
     } else {
       qLbl.textContent = lang === 'vi' ? 'Q: Nộ' : 'Q: Burst';
     }
-    qBtn.disabled = (p.qCooldown || 0) > 0 || (ch.id === 'gojo' && this.engine.getEquippedWeapon(ch)?.id !== 'six_eyes');
+    qBtn.disabled = (kakashi ? kakashi.burstCooldown : p.qCooldown) > 0 ||
+      (ch.id === 'gojo' && this.engine.getEquippedWeapon(ch)?.id !== 'six_eyes');
 
     const boss = this.worldMap.getActiveBoss();
     const bossHud = document.getElementById('boss-hud');
@@ -930,10 +986,10 @@ class App {
           ? `Bí Cảnh Vô Vọng Uyển • Ải ${this.worldMap.domainStage || 1}/3`
           : `Hidden Palace Domain • Stage ${this.worldMap.domainStage || 1}/3`;
       } else {
-        const inAdv = this.worldMap.player.y > 24 * 16;
+        const inAdv = this.worldMap.player.y >= MONDSTADT_SOUTH_SHORE;
         qText.textContent = lang === 'vi'
-          ? (inAdv ? 'Khu Phiêu Lưu: Đánh Boss / Vào Bí Cảnh (F)' : 'Thành Mondstadt: Tượng Thần • Katheryne • Khu Nam')
-          : (inAdv ? 'Adventure Zone: Defeat Boss or Domain (F)' : 'Mondstadt City: Statue • Katheryne • South Gate');
+          ? (inAdv ? 'Bí Cảnh phía tây • Boss phía đông' : 'Chợ trung tâm • Bến cảng phía đông')
+          : (inAdv ? 'Domain to the west • Boss to the east' : 'Central market • Harbor to the east');
       }
     }
     document.querySelectorAll('.hud-party-slot').forEach(slotEl => {
@@ -1106,7 +1162,6 @@ class App {
       stage.appendChild(ped);
     }
 
-    // Only the 4 allowed characters (Hu Tao, Raiden, Furina, Nahida)
     rosterGrid.innerHTML = '';
     const roster = this.worldMap.getPartyRoster();
     roster.forEach(ch => {
@@ -1819,15 +1874,22 @@ class App {
       slotBar.className = 'px-tabs';
       [
         { k: 'all', vi: 'Tất Cả', en: 'All' },
-        { k: 'flower', vi: '🌸 Hoa', en: '🌸 Flower' },
-        { k: 'plume', vi: '🪶 Lông', en: '🪶 Plume' },
-        { k: 'sands', vi: '⏳ Cát', en: '⏳ Sands' },
-        { k: 'goblet', vi: '🏺 Ly', en: '🏺 Goblet' },
-        { k: 'circlet', vi: '👑 Nón', en: '👑 Circlet' }
+        { k: 'flower', vi: 'Hoa', en: 'Flower' },
+        { k: 'plume', vi: 'Lông', en: 'Plume' },
+        { k: 'sands', vi: 'Cát', en: 'Sands' },
+        { k: 'goblet', vi: 'Ly', en: 'Goblet' },
+        { k: 'circlet', vi: 'Nón', en: 'Circlet' }
       ].forEach(sf => {
         const b = document.createElement('button');
         b.className = `px-btn px-btn-sm ${slotFilter === sf.k ? 'px-btn-accent' : ''}`;
         b.textContent = lang === 'vi' ? sf.vi : sf.en;
+        if (sf.k !== 'all') {
+          const icon = document.createElement('img');
+          icon.src = getSpriteDataUrl(`art_${sf.k}`, 2);
+          icon.alt = '';
+          icon.className = 'artifact-pixel-icon';
+          b.prepend(icon);
+        }
         b.onclick = () => { pixelAudio.click(); this.openInventoryModal('artifacts', sf.k); };
         slotBar.appendChild(b);
       });
@@ -1860,7 +1922,7 @@ class App {
           card.className = `art-card ${isEq ? 'equipped' : ''}`;
           card.innerHTML = `
             <div style="display:flex;justify-content:space-between;align-items:center">
-              <span class="gold" style="font-weight:700">${sl.icon} ${lang === 'vi' ? sl.nameVi : sl.nameEn}</span>
+              <span class="gold" style="font-weight:700"><img class="artifact-pixel-icon" src="${getSpriteDataUrl(`art_${piece.slot}`, 2)}" alt=""> ${lang === 'vi' ? sl.nameVi : sl.nameEn}</span>
               <span class="px-tag tag-const">+${piece.level}</span>
             </div>
             <div style="font-weight:700;color:#ffe27a">${lang === 'vi' ? mMeta.vi : mMeta.en}: +${mVal}${mMeta.pct ? '%' : ''}</div>
@@ -2483,7 +2545,7 @@ class App {
           card.className = `art-card ${isEq ? 'equipped' : ''}`;
           card.innerHTML = `
             <div style="display:flex;justify-content:space-between;align-items:center">
-              <span class="gold" style="font-weight:700">${sl.icon} ${lang === 'vi' ? sl.nameVi : sl.nameEn}</span>
+              <span class="gold" style="font-weight:700"><img class="artifact-pixel-icon" src="${getSpriteDataUrl(`art_${piece.slot}`, 2)}" alt=""> ${lang === 'vi' ? sl.nameVi : sl.nameEn}</span>
               <span class="px-tag tag-const">+${piece.level}</span>
             </div>
             <div style="font-weight:700;color:#ffe27a">${lang === 'vi' ? mMeta.vi : mMeta.en}: +${mVal}${mMeta.pct ? '%' : ''}</div>
@@ -2540,7 +2602,28 @@ class App {
         content.appendChild(artGrid);
       }
     } else if (activeTab === 'talents') {
-      const skills = ch.id === 'hutao' ? [
+      const skills = ch.id === 'kakashi' ? [
+        {
+          k: lang === 'vi' ? 'Đánh Thường (Space/J)' : 'Normal Attack (Space/J)',
+          n: lang === 'vi' ? 'Kunai Liên Kích' : 'Kunai Combo',
+          d: lang === 'vi' ? 'Ba nhát theo hướng đang nhìn. Nhát cuối có tầm đánh xa hơn và gây thêm 32% sát thương.' : 'Three strikes in the facing direction. The finisher reaches farther and deals 32% more damage.'
+        },
+        {
+          k: lang === 'vi' ? 'Trọng Kích (K)' : 'Charged Attack (K)',
+          n: lang === 'vi' ? 'Phi Tiêu' : 'Shuriken Throw',
+          d: lang === 'vi' ? 'Tốn 25 thể lực. Phi tiêu trúng kẻ địch đầu tiên và dừng khi gặp vật cản.' : 'Costs 25 stamina. The shuriken hits the first enemy and stops at obstacles.'
+        },
+        {
+          k: lang === 'vi' ? 'Kỹ Năng Nguyên Tố (E)' : 'Elemental Skill (E)',
+          n: lang === 'vi' ? 'Lôi Thiết' : 'Raikiri',
+          d: lang === 'vi' ? 'Lướt theo hướng nhìn, gây sát thương Lôi và đánh dấu địch trong 5 giây. Kunai và phi tiêu chuyển sang sát thương Lôi trong 4 giây. Hồi chiêu 9 giây.' : 'Dash forward, deal Electro damage and mark enemies for 5 seconds. Kunai and shuriken deal Electro damage for 4 seconds. Cooldown 9 seconds.'
+        },
+        {
+          k: lang === 'vi' ? 'Kỹ Năng Nộ (Q)' : 'Elemental Burst (Q)',
+          n: 'Kamui',
+          d: lang === 'vi' ? 'Ưu tiên địch đã bị đánh dấu. Vòng xoáy hút quái thường, gây sát thương Lôi và giữ chân địch. Tiêu dấu để tăng 35% sát thương Kamui. Hồi chiêu 18 giây.' : 'Prioritizes marked enemies. The vortex pulls regular enemies in, deals Electro damage, and immobilizes them. Consuming a mark increases Kamui damage by 35%. Cooldown 18 seconds.'
+        }
+      ] : ch.id === 'hutao' ? [
         { k: 'Đánh Thường (Space/J)', n: 'Bí Truyền Thương Pháp Vãng Sinh', d: 'Chuỗi đòn thương liên hoàn (10,000 ST cơ bản + Bạo Kích).' },
         { k: 'Kỹ Năng Nguyên Tố (E)', n: 'Điệp Dẫn Lai Sinh', d: 'Tiêu hao 30% HP hiện tại, truyền ấn Hỏa trong 9s và gắn Huyết Mai Hương.' },
         { k: 'Kỹ Năng Nộ (Q)', n: 'An Thần Bí Pháp', d: 'Triệu hồi hồn ma Boo Tao nổ ST Hỏa diện rộng và hồi máu theo số kẻ địch trúng đòn.' }
@@ -2549,14 +2632,14 @@ class App {
         { k: 'Kỹ Năng Nguyên Tố (E)', n: 'Salon Cô Độc / Ca Sĩ Nước Nguồn', d: 'Ở dạng Ousia triệu hồi 3 thú cưng Thủy tự động tấn công 12s; ở dạng Pneuma triệu hồi Ca Sĩ Nước Nguồn hồi 8% HP/giây trong 15s.' },
         { k: 'Kỹ Năng Nộ (Q)', n: 'Hãy Để Dân Chúng Hoan Ca', d: 'Mở Sân Khấu Hoan Ca với bong bóng & ánh đèn Fontaine 15s, hồi 25% HP và tích Điểm Náo Nhiệt (tối đa 300★, tăng tới +75% ST toàn đội).' }
       ] : ch.id === 'raiden' ? [
-        { k: 'Đánh Thường (Space/J)', n: 'Nguyên Tắc: Nguyên Thủy', d: 'Chuỗi thương pháp 5 nhịp (10,000 ST cơ bản + Bạo Kích). Khi bật Q sẽ chuyển sang kiếm thuật Mộng Tưởng Nhất Tâm.' },
-        { k: 'Kỹ Năng Nguyên Tố (E)', n: 'Thần Biến: Ánh Chớp Tà Ác', d: 'Mở Con Mắt Lôi Phạt trong 25s (theo cả đồng đội): mỗi 0.9s đánh trúng địch tự giáng sét AoE Lôi, tăng +25% ST Nộ (Q) và tích +2 Ước Nguyện.' },
-        { k: 'Kỹ Năng Nộ (Q)', n: 'Bí Kỹ: Mộng Tưởng Chân Thuyết', d: 'Tiêu hao toàn bộ Ước Nguyện (tối đa 60 tầng, +1.5% ST/tầng) tung Nhất Đao Tương Tư xé không gian, sau đó rút Tachi Lôi chiến đấu 7s (ST Nộ diện rộng + hồi HP).' },
+        { k: 'Đánh Thường (Space/J) / Trọng Kích (K)', n: 'Nguyên Tắc: Nguyên Thủy', d: 'Đánh 5 đòn theo hướng nhìn. Đòn cuối mạnh và rộng hơn. Trọng Kích tốn 25 thể lực để lao tới đâm thương hoặc chém hai nhát khi dùng kiếm Lôi.' },
+        { k: 'Kỹ Năng Nguyên Tố (E)', n: 'Thần Biến: Ánh Chớp Tà Ác', d: 'Gây sát thương Lôi và mở Lôi Nhãn trong 25 giây. Sau khi Raiden hoặc đồng đội đánh trúng địch, Lôi Nhãn giáng sét diện rộng và cho 2 tầng Ước Nguyện, tối đa một lần mỗi 0,9 giây. Khi Lôi Nhãn còn hiệu lực, sát thương Nộ tăng 25%.' },
+        { k: 'Kỹ Năng Nộ (Q)', n: 'Bí Kỹ: Mộng Tưởng Chân Thuyết', d: 'Dùng toàn bộ Ước Nguyện để tăng sát thương thêm 1,5% mỗi tầng. Tung Nhất Đao Tương Tư rồi rút kiếm Lôi trong 7 giây. Đòn kiếm tính là sát thương Nộ và có thể hồi HP tối đa 5 lần. Đổi nhân vật sẽ kết thúc trạng thái kiếm.' },
         { k: 'Thiên Phú Cố Định', n: 'Vòng Ý Chí (Chakra Desiderata)', d: 'Khi đồng đội khác tung Nộ Q (+15 tầng) hoặc Con Mắt Lôi Phạt kích hoạt (+2 tầng), vòng Lôi Luân sau lưng Raiden sẽ sáng dần đến tối đa 60 tầng.' }
       ] : ch.id === 'nahida' ? [
-        { k: 'Đánh Thường / Trọng Kích (K)', n: 'Akara (Pháp Khí Thảo)', d: 'Bắn phím ánh sáng Thảo (10,000 ST Thảo cơ bản + Bạo Kích). Trọng kích nổ vòng ấn Thảo diện rộng.' },
-        { k: 'Kỹ Năng Nguyên Tố (E)', n: 'Lắng Nghe Thế Gian', d: 'Quét khung ngắm Akasha gắn Hạt Giống Skandha (25s) và liên kết tối đa 8 kẻ địch. Khi đánh vào địch có ấn, kích hoạt Diệt Nghiệp Tam Nghiệp gây ST Thảo theo Tinh Thông lên toàn bộ địch liên kết.' },
-        { k: 'Kỹ Năng Nộ (Q)', n: 'Ảo Ảnh Tâm Can (Đền Thờ Maya)', d: 'Mở mái vòm Đền Thờ Maya (15s, +5s nếu có Thủy) tăng +20% ST Nguyên Tố trong vùng; có Hỏa tăng +35% ST Diệt Nghiệp Tam Nghiệp; có Lôi giảm hồi chiêu Tam Nghiệp còn 1.5s.' }
+        { k: 'Đánh Thường (Space/J) / Trọng Kích (K)', n: 'Akara (Pháp Khí Thảo)', d: 'Phóng bốn đòn Thảo liên tiếp, đòn thứ tư mạnh hơn. Trọng kích tốn 25 thể lực và làm nổ ấn Thảo diện rộng ở mục tiêu.' },
+        { k: 'Kỹ Năng Nguyên Tố (E)', n: 'Lắng Nghe Thế Gian', d: 'Bấm E để đánh dấu kẻ địch quanh Nahida. Giữ E rồi quét chuột, hoặc giữ và kéo nút E trên màn hình, để chọn tối đa 8 mục tiêu mỗi lần. Hạt Giống Skandha tồn tại 25 giây. Đánh trúng một mục tiêu có ấn kích hoạt Diệt Nghiệp Tam Nghiệp lên các mục tiêu liên kết.' },
+        { k: 'Kỹ Năng Nộ (Q)', n: 'Ảo Ảnh Tâm Can (Đền Maya)', d: 'Gây sát thương Thảo, gieo ấn và mở Đền Maya trong 15 giây. Đứng trong đền tăng 20% sát thương nguyên tố. Đồng đội hệ Hỏa tăng 35% sát thương Tam Nghiệp, hệ Lôi giảm khoảng cách giữa các lần kích hoạt xuống 1,5 giây và hệ Thủy kéo dài đền thêm 5 giây.' }
       ] : ch.id === 'gojo' ? [
         { k: 'Đánh Thường (Space/J)', n: 'Thuật Thức Thuận: Thương (Blue)', d: 'Bắn tia chú lực xanh lam tầm xa (13,500+ ST cơ bản + Bạo Kích).' },
         { k: 'Trọng Kích (K)', n: 'Thuật Thức Nghịch: Hách (Red)', d: 'Kích nổ quả cầu đỏ rực đẩy lùi mọi kẻ địch thường xung quanh và gây sát thương diện rộng.' },
@@ -2676,7 +2759,7 @@ class App {
       card.className = 'art-card equipped';
       card.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <span class="gold" style="font-weight:700">${sl.icon} ${lang === 'vi' ? sl.nameVi : sl.nameEn}</span>
+          <span class="gold" style="font-weight:700"><img class="artifact-pixel-icon" src="${getSpriteDataUrl(`art_${piece.slot}`, 2)}" alt=""> ${lang === 'vi' ? sl.nameVi : sl.nameEn}</span>
           <span class="px-tag tag-const">5★ +0</span>
         </div>
         <div style="font-weight:700;color:#ffe27a">${lang === 'vi' ? mMeta.vi : mMeta.en}: +${mVal}${mMeta.pct ? '%' : ''}</div>

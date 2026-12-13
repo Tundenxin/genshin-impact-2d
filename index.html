@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="src/css/styles.css?v=20261213i" />
+  <link rel="stylesheet" href="src/css/styles.css?v=20261214a" />
 </head>
 <body>
   <div id="app" class="pixel-app">
@@ -69,6 +69,7 @@
       <main class="stage-wrap">
         <section class="banner-frame">
           <canvas id="banner-canvas" class="banner-canvas"></canvas>
+          <div class="banner-weapon-art hidden" aria-hidden="true"></div>
 
           <!-- Pixel Overlay Info on Banner -->
           <div class="banner-overlay-left">
@@ -152,7 +153,7 @@
     <div id="world-view" class="view-section hidden">
       <div class="world-topbar">
         <div>
-          <span id="world-map-badge" class="type-badge" data-i18n="townTitle">THÀNH MONDSTADT (2D MAP)</span>
+          <span id="world-map-badge" class="type-badge" data-i18n="townTitle">THÀNH MONDSTADT</span>
           <span id="world-controls-hint" class="world-hint" data-i18n="townHint">WASD: Đi • Space/J: Đánh thường • E: Kỹ năng E • Q: Nộ Q • F: Tương tác • 1-4: Đổi nhân vật</span>
         </div>
       </div>
@@ -161,35 +162,35 @@
         <canvas id="world-canvas" class="world-canvas"></canvas>
         <div id="world-notice" class="world-notice"></div>
 
-        <!-- TOP-LEFT: Circular Minimap + Quick Map Icons + Quest Tracker -->
+        <!-- Map, quick actions, and quest tracker -->
         <div class="hud-top-left">
           <div class="minimap-row">
             <div class="minimap-wrap">
               <canvas id="world-minimap" width="92" height="92" class="world-minimap"></canvas>
-              <button id="btn-hud-paimon" class="minimap-paimon-btn" title="Cầu Nguyện / Menu">✦</button>
+              <button id="btn-hud-paimon" class="minimap-paimon-btn" title="Cầu Nguyện / Menu" aria-label="Cầu Nguyện / Menu"><img data-pixel-sprite="hud_wish" alt=""></button>
             </div>
             <div class="minimap-side-btns">
-              <button id="btn-hud-teleport" class="hud-round-btn" title="Dịch chuyển nhanh: Quảng Trường ↔ Khu Phiêu Lưu">🧭</button>
-              <button id="btn-hud-char-quick" class="hud-round-btn" title="Thông Tin Nhân Vật (C)">👤</button>
+              <button id="btn-hud-teleport" class="hud-round-btn" title="Dịch chuyển nhanh: Quảng Trường ↔ Khu Phiêu Lưu" aria-label="Dịch chuyển nhanh"><img data-pixel-sprite="map_compass" alt=""></button>
+              <button id="btn-hud-char-quick" class="hud-round-btn" title="Thông Tin Nhân Vật (C)" aria-label="Thông tin nhân vật"><img data-pixel-sprite="hud_profile" alt=""></button>
             </div>
           </div>
           <div id="hud-quest-box" class="hud-quest-box">
             <span class="quest-mark">!</span>
-            <span id="hud-quest-text">Thành Mondstadt: Tượng Thần • Katheryne • Khu Nam</span>
+            <span id="hud-quest-text">Chợ trung tâm • Bến cảng phía đông</span>
           </div>
         </div>
 
         <!-- TOP-RIGHT: Gacha, Quests/Map, Bag, Character Icons + Ping -->
         <div class="hud-top-right">
           <div class="hud-icon-bar">
-            <button id="btn-hud-wish" class="hud-round-btn hud-btn-wish" title="Cầu Nguyện (Gacha)">✦</button>
-            <button id="btn-hud-coop" class="hud-round-btn" title="Nhiều Người Chơi (Co-op)">🌐</button>
-            <button id="btn-hud-party" class="hud-round-btn" title="Thiết Lập Đội (L)">👥</button>
-            <button id="btn-hud-guide" class="hud-round-btn" title="Mục tiêu / Nhiệm vụ">📖</button>
-            <button id="btn-hud-bag" class="hud-round-btn" title="Balo (B)">🎒</button>
-            <button id="btn-hud-char" class="hud-round-btn" title="Nhân Vật (C)">⚔</button>
-            <button id="btn-hud-auth" class="hud-round-btn" title="Tài Khoản">👤</button>
-            <button id="btn-hud-fullscreen" class="hud-round-btn" title="Toàn màn hình">⛶</button>
+            <button id="btn-hud-wish" class="hud-round-btn hud-btn-wish" title="Cầu Nguyện (Gacha)" aria-label="Cầu nguyện"><img data-pixel-sprite="hud_wish" alt=""></button>
+            <button id="btn-hud-coop" class="hud-round-btn" title="Nhiều Người Chơi (Co-op)" aria-label="Nhiều người chơi"><img data-pixel-sprite="hud_coop" alt=""></button>
+            <button id="btn-hud-party" class="hud-round-btn" title="Thiết Lập Đội (L)" aria-label="Thiết lập đội"><img data-pixel-sprite="hud_party" alt=""></button>
+            <button id="btn-hud-guide" class="hud-round-btn" title="Mục tiêu / Nhiệm vụ" aria-label="Nhiệm vụ"><img data-pixel-sprite="hud_guide" alt=""></button>
+            <button id="btn-hud-bag" class="hud-round-btn" title="Balo (B)" aria-label="Balo"><img data-pixel-sprite="bag_icon" alt=""></button>
+            <button id="btn-hud-char" class="hud-round-btn" title="Nhân Vật (C)" aria-label="Nhân vật"><img data-pixel-sprite="wpn_3_sword" alt=""></button>
+            <button id="btn-hud-auth" class="hud-round-btn" title="Tài Khoản" aria-label="Tài khoản"><img data-pixel-sprite="hud_profile" alt=""></button>
+            <button id="btn-hud-fullscreen" class="hud-round-btn" title="Toàn màn hình" aria-label="Toàn màn hình"><img data-pixel-sprite="hud_fullscreen" alt=""></button>
           </div>
           <div id="hud-ping-text" class="hud-ping">● 18 ms</div>
         </div>
@@ -220,7 +221,7 @@
               <span id="hud-weapon-name">Trượng Hộ Ma</span>
             </div>
             <div class="stamina-mini-wrap">
-              <span style="color:#ffd452;font-size:11px">⚡</span>
+              <img class="hud-stamina-icon" data-pixel-sprite="elem_electro" alt="">
               <div class="stamina-track"><div id="hud-stamina-fill" class="stamina-fill"></div></div>
               <span id="hud-stamina-text" class="stamina-text">240/240</span>
             </div>
@@ -257,17 +258,19 @@
             </button>
             <div class="skill-sub-col">
               <button id="btn-world-charged" class="px-btn px-btn-sm skill-btn skill-ca">
-                <span id="skill-ca-label" data-i18n="chargedBtn">⚡ Trọng Kích (K)</span>
+                <img data-pixel-sprite="elem_electro" alt=""><span id="skill-ca-label" data-i18n="chargedBtn">Trọng Kích (K)</span>
               </button>
               <button id="btn-world-attack" class="px-btn px-btn-sm skill-btn">
-                <span data-i18n="attackBtn">⚔ Đánh (J)</span>
+                <img data-pixel-sprite="wpn_3_sword" alt=""><span data-i18n="attackBtn">Đánh (J)</span>
               </button>
             </div>
             <button id="btn-world-skill-q" class="genshin-circle-btn skill-q">
+              <img class="skill-element-icon" id="skill-q-icon" data-pixel-sprite="elem_anemo" alt="">
               <span id="skill-q-label" class="circle-lbl">Q: Nộ</span>
               <span class="circle-key">Q</span>
             </button>
             <button id="btn-world-skill-e" class="genshin-circle-btn skill-e">
+              <img class="skill-element-icon" id="skill-e-icon" data-pixel-sprite="elem_anemo" alt="">
               <span id="skill-e-label" class="circle-lbl">E: Kỹ Năng</span>
               <span class="circle-key">E</span>
             </button>
@@ -410,9 +413,9 @@
 
   <!-- Title Cover Screen -->
   <div id="title-cover-screen" class="title-cover-screen">
-    <div class="title-cover-stars"></div>
+    <canvas id="title-pixel-landscape" class="title-pixel-landscape" width="192" height="108" aria-hidden="true"></canvas>
     <div class="title-cover-card">
-      <div class="title-cover-badge">✦ TEYVAT PIXEL CHRONICLES ✦</div>
+      <img class="title-pixel-mark" data-pixel-sprite="hud_wish" alt="">
       <h1 class="title-cover-logo">GENSHIN IMPACT 2D</h1>
       <p class="title-cover-sub">Khám phá Thành Mondstadt • Chiến đấu • Cầu Nguyện (F3)</p>
       <div id="title-account-badge" class="title-account-badge">Chưa đăng nhập tài khoản</div>
@@ -467,13 +470,16 @@
   </div>
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script src="src/js/data.js?v=20261213al"></script>
-  <script src="src/js/sprites.js?v=20261213al"></script>
+  <script src="src/js/data.js?v=20261213ar"></script>
+  <script src="src/js/pixelArt.js?v=20261213as"></script>
+  <script src="src/js/kakashi.js?v=20261213as"></script>
+  <script src="src/js/sprites.js?v=20261214a"></script>
   <script src="src/js/audio.js?v=20261213h"></script>
   <script src="src/js/gacha.js?v=20261213h"></script>
   <script src="src/js/multiplayer.js?v=20261213h"></script>
-  <script src="src/js/wishAnim.js?v=20261213h"></script>
-  <script src="src/js/worldMap.js?v=20261213al"></script>
-  <script src="src/js/app.js?v=20261213al"></script>
+  <script src="src/js/wishAnim.js?v=20261214a"></script>
+  <script src="src/js/mondstadt.js?v=20261213ao"></script>
+  <script src="src/js/worldMap.js?v=20261214a"></script>
+  <script src="src/js/app.js?v=20261214a"></script>
 </body>
 </html>

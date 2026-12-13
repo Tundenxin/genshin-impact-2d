@@ -67,6 +67,12 @@ const ITEMS = {
     rarity: 5, type: 'character', element: 'electro', weaponType: 'catalyst', sprite: 'char_gojo',
     quoteVi: 'Trên trời dưới đất, chỉ mình ta là tôn quý.', quoteEn: 'Throughout Heaven and Earth, I alone am the honored one.'
   },
+  kakashi: {
+    id: 'kakashi', name: 'Kakashi Hatake', titleVi: 'Ninja Sao Chép', titleEn: 'Copy Ninja',
+    rarity: 5, type: 'character', element: 'electro', weaponType: 'sword', sprite: 'char_kakashi',
+    quoteVi: 'Quan sát trước. Ra tay đúng lúc. Luôn để ý đến đồng đội.',
+    quoteEn: 'Watch first. Strike at the right moment. Keep an eye on your team.'
+  },
 
   // === 5-STAR STANDARD CHARACTERS ===
   diluc: {
@@ -396,6 +402,20 @@ const BANNERS = [
     featured4: ['widsith', 'favonius_sword', 'sacrificial_sword'],
     accent: '#78d8ff',
     bgTheme: 'electro'
+  },
+  {
+    id: 'banner_kakashi',
+    pityGroup: 'char',
+    type: 'character',
+    fateType: 'intertwined',
+    titleVi: 'Lôi Thiết Làng Lá',
+    titleEn: 'Lightning of the Hidden Leaf',
+    subtitleVi: 'Cầu Nguyện Hợp Tác Đặc Biệt',
+    subtitleEn: 'Special Collab Wish',
+    featured5: ['kakashi'],
+    featured4: ['kuki', 'kujou_sara', 'bennett'],
+    accent: '#5dcfff',
+    bgTheme: 'kakashi'
   },
   {
     id: 'banner_standard',
