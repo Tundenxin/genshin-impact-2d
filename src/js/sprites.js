@@ -1975,6 +1975,17 @@ for (const id of ['raiden', 'nahida', 'furina']) {
 const raidenSheet = loadDirectionalSheet('assets/sheets/raiden.png', true);
 const nahidaSheet = loadDirectionalSheet('assets/sheets/nahida.png', true);
 const furinaSheet = loadDirectionalSheet('assets/sheets/furina.png', true);
+const gojoSheet = loadDirectionalSheet('assets/sheets/gojo.png', true, {
+  width: 64, height: 64, rows: 3, rowMap: { down: 0, right: 1, left: 1, up: 2 }, mirrorDir: 'left'
+});
+const GOJO_POSES = {
+  attack: [5, 6, 0],
+  charged: [6, 7, 0],
+  skill: [2, 4, 0],
+  burst: [3, 5, 0],
+  hit: [7]
+};
+const GOJO_UNMASKED_FRAMES = new WeakMap();
 const RAIDEN_POSES = {
   attack: [6, 1, 5, 0],
   charged: [3, 4, 7, 0],
@@ -2041,8 +2052,77 @@ function getFurinaFrame(direction = 'down', state = 'idle', tick = 0, pneuma = f
   return FURINA_PNEUMA_FRAMES.get(source);
 }
 
+function getGojoFrame(direction = 'down', state = 'idle', tick = 0, unmasked = false) {
+  const source = getSheetCharacterFrame(gojoSheet, GOJO_POSES, direction, state, tick);
+  if (!source || !unmasked) return source;
+  const cacheKey = `${direction}`;
+  let map = GOJO_UNMASKED_FRAMES.get(source);
+  if (!map) {
+    map = new Map();
+    GOJO_UNMASKED_FRAMES.set(source, map);
+  }
+  if (!map.has(cacheKey)) {
+    const frame = makePixelCanvas(source.width, source.height);
+    const ctx = frame.getContext('2d');
+    ctx.drawImage(source, 0, 0);
+    const img = ctx.getImageData(0, 0, frame.width, frame.height);
+    const p = img.data;
+    // Replace blindfold dark band (y=25..31) with skin (front/side) or silver hair (back)
+    for (let y = 25; y <= 31; y++) {
+      for (let x = 20; x <= 44; x++) {
+        const idx = (y * frame.width + x) * 4;
+        if (p[idx + 3] < 20) continue;
+        const r = p[idx], g = p[idx + 1], b = p[idx + 2];
+        if (r < 62 && g < 62 && b < 78) {
+          if (direction === 'up') {
+            p[idx] = 220; p[idx + 1] = 224; p[idx + 2] = 242; // silver-white hair
+          } else {
+            p[idx] = 255; p[idx + 1] = 224; p[idx + 2] = 204; // pale skin
+          }
+        }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    if (direction === 'down') {
+      // Sharp brows, glowing Six Eyes & slight smirk
+      ctx.fillStyle = '#383850';
+      ctx.fillRect(25, 26, 4, 1);
+      ctx.fillRect(35, 26, 4, 1);
+      ctx.fillStyle = '#102854';
+      ctx.fillRect(25, 27, 4, 1);
+      ctx.fillRect(35, 27, 4, 1);
+      ctx.fillStyle = '#4cc2ff';
+      ctx.fillRect(25, 28, 4, 3);
+      ctx.fillRect(35, 28, 4, 3);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(26, 28, 2, 2);
+      ctx.fillRect(36, 28, 2, 2);
+      ctx.fillStyle = '#b07266';
+      ctx.fillRect(30, 33, 4, 1);
+      ctx.fillRect(34, 32, 1, 1);
+    } else if (direction === 'right' || direction === 'left') {
+      const ex = direction === 'right' ? 35 : 25;
+      ctx.fillStyle = '#383850';
+      ctx.fillRect(ex, 26, 4, 1);
+      ctx.fillStyle = '#102854';
+      ctx.fillRect(ex, 27, 4, 1);
+      ctx.fillStyle = '#4cc2ff';
+      ctx.fillRect(ex, 28, 4, 3);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(ex + 1, 28, 2, 2);
+    }
+    map.set(cacheKey, frame);
+  }
+  return map.get(cacheKey);
+}
+
 function getDirectionalCharFrame(spriteKey, dir = 'down', state = 'idle', tick = 0, pneuma = false) {
   if (spriteKey === 'char_kakashi') return getKakashiFrame(dir, state, tick) || getSpriteCanvas('char_traveler');
+  if (spriteKey === 'char_gojo' || spriteKey === 'char_gojo_unmasked' || spriteKey === 'char_gojo_attack' || spriteKey === 'char_gojo_unmasked_attack') {
+    const unmasked = spriteKey.includes('unmasked');
+    const frame = getGojoFrame(dir, state, tick, unmasked);
+    if (frame) return frame;
+  }
   if (spriteKey === 'char_raiden') {
     const frame = getRaidenFrame(dir, state, tick);
     if (frame) return frame;

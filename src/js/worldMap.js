@@ -2668,7 +2668,7 @@ class StarterWorldMap {
 
       if (dx < -0.1) this.player.facingLeft = true;
       else if (dx > 0.1) this.player.facingLeft = false;
-      if (['kakashi', 'raiden', 'nahida', 'furina'].includes(activeChForMove.id) &&
+      if (['kakashi', 'raiden', 'nahida', 'furina', 'gojo'].includes(activeChForMove.id) &&
           Math.abs(dx) > Math.abs(dy)) {
         this.player.facingDir = dx < 0 ? 'left' : 'right';
       } else if (dy < -0.1) {
@@ -3790,7 +3790,7 @@ class StarterWorldMap {
       const musou = isRaiden && (own ? this.player.musouTimer > 0 : a.remote?.raidenMusou);
       let direction = a.facingDir;
       let spr = getSpriteCanvas(a.sprite);
-      if (isKakashi || isRaiden || isNahida || isFurina) {
+      if (isKakashi || isRaiden || isNahida || isFurina || isGojo) {
         const pose = isRaiden ? raidenPose : isNahida ? nahidaPose : isFurina ? furinaPose
           : own ? this.kakashi.pose : a.remote?.kakashiPose;
         const elapsed = pose ? this.tick - pose.start : Infinity;
@@ -3800,14 +3800,21 @@ class StarterWorldMap {
           state = 'hit';
         } else if (isNahida && own && this.player.nahidaHoldFrames >= NAHIDA_AIM_DELAY) {
           state = 'aim';
-        } else if (pose && elapsed < pose.duration) {
+        } else if (isGojo && own && this.player.attackTimer > 0) {
+          state = 'attack';
+          animTick = Math.max(0, (this.player.attackDuration || 12) - this.player.attackTimer);
+        } else if (!isGojo && pose && elapsed < pose.duration) {
           state = pose.state;
           animTick = elapsed;
           direction = pose.direction || direction;
         } else if (own ? this.player.moving : a.remote?.moving) {
           state = (own ? this.player.isRunning : !isKakashi && a.remote.running) ? 'run' : 'walk';
         }
-        spr = getDirectionalCharFrame(a.sprite, direction, state, animTick, pneuma);
+        let sprKey = a.sprite;
+        if (isGojo && own && this.engine.getEquippedWeapon(a.charItem)?.id === 'six_eyes') {
+          sprKey = 'char_gojo_unmasked';
+        }
+        spr = getDirectionalCharFrame(sprKey, direction, state, animTick, pneuma);
       } else if (isHumanActor) {
         let cState = 'idle';
         if (a.kind === 'player') {
@@ -3826,7 +3833,7 @@ class StarterWorldMap {
         }
         spr = getDirectionalCharFrame(sprKey, a.facingDir || 'down', cState, animTick);
       }
-      const dw = isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isKakashi || isFurina || isRaiden ? 24 : isGojo ? 20 : 22;
+      const dw = isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isKakashi || isFurina || isRaiden ? 24 : isGojo ? 30 : 22;
       const dh = isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 16 : isKakashi || isRaiden || isFurina ? 36 : isNahida ? 33 : isGojo ? 30 : 26;
       const dx = Math.floor(a.x - dw / 2);
       const dy = Math.floor(a.y - dh + 2 + a.bob);
@@ -3885,7 +3892,7 @@ class StarterWorldMap {
       if (isRaiden && a.facingDir === 'up') this.drawRaidenWeapon(ctx, a, raidenPose, musou);
       if (isFurina && direction === 'up') this.drawFurinaWeapon(ctx, a, direction, furinaPose, pneuma);
       ctx.save();
-      if (a.facingLeft && !isKakashi && !isRaiden && !isNahida && !isFurina) {
+      if (a.facingLeft && !isKakashi && !isRaiden && !isNahida && !isFurina && !isGojo) {
         ctx.translate(dx + dw, dy);
         ctx.scale(-1, 1);
       } else {
