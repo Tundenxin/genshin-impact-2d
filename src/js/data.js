@@ -62,16 +62,39 @@ const ITEMS = {
     rarity: 5, type: 'character', element: 'pyro', weaponType: 'polearm', sprite: 'char_arlecchino',
     quoteVi: 'Dưới ánh trăng đỏ, tro tàn sẽ lên tiếng.', quoteEn: 'Every debt must be repaid.'
   },
+  broly: {
+    id: 'broly', name: 'Broly', titleVi: 'Siêu Xayda Huyền Thoại', titleEn: 'The Legendary Super Saiyan',
+    rarity: 5, type: 'character', element: 'geo', weaponType: 'catalyst', sprite: 'char_broly', crossover: true,
+    quoteVi: 'Nguồn sức mạnh này chỉ mới bắt đầu.', quoteEn: 'This power is only the beginning.'
+  },
   gojo: {
     id: 'gojo', name: 'Gojo Satoru', titleVi: 'Chú Thuật Sư Mạnh Nhất', titleEn: 'The Honored One',
-    rarity: 5, type: 'character', element: 'electro', weaponType: 'catalyst', sprite: 'char_gojo',
+    rarity: 5, type: 'character', element: 'electro', weaponType: 'catalyst', sprite: 'char_gojo', crossover: true,
     quoteVi: 'Trên trời dưới đất, chỉ mình ta là tôn quý.', quoteEn: 'Throughout Heaven and Earth, I alone am the honored one.'
   },
   kakashi: {
     id: 'kakashi', name: 'Kakashi Hatake', titleVi: 'Ninja Sao Chép', titleEn: 'Copy Ninja',
-    rarity: 5, type: 'character', element: 'electro', weaponType: 'sword', sprite: 'char_kakashi',
+    rarity: 5, type: 'character', element: 'electro', weaponType: 'sword', sprite: 'char_kakashi', crossover: true,
     quoteVi: 'Quan sát trước. Ra tay đúng lúc. Luôn để ý đến đồng đội.',
     quoteEn: 'Watch first. Strike at the right moment. Keep an eye on your team.'
+  },
+  naruto: {
+    id: 'naruto', name: 'Naruto Uzumaki', titleVi: 'Ninja Của Làng Lá', titleEn: 'Shinobi of the Hidden Leaf',
+    rarity: 5, type: 'character', element: 'anemo', weaponType: 'catalyst', sprite: 'char_naruto', crossover: true,
+    quoteVi: 'Tớ sẽ tự chọn con đường ninja của mình!',
+    quoteEn: 'I’ll choose my own path as a shinobi!'
+  },
+  sukuna: {
+    id: 'sukuna', name: 'Ryomen Sukuna', titleVi: 'Vua Lời Nguyền', titleEn: 'King of Curses',
+    rarity: 5, type: 'character', element: 'pyro', weaponType: 'catalyst', sprite: 'char_sukuna', crossover: true,
+    quoteVi: 'Cứ thử bước vào lãnh địa của ta.',
+    quoteEn: 'Go ahead. Step into my domain.'
+  },
+  sasuke: {
+    id: 'sasuke', name: 'Sasuke Uchiha', titleVi: 'Người Kế Thừa Sharingan', titleEn: 'Heir of the Sharingan',
+    rarity: 5, type: 'character', element: 'electro', weaponType: 'sword', sprite: 'char_sasuke', crossover: true,
+    quoteVi: 'Ta sẽ tự chọn con đường của mình.',
+    quoteEn: 'I will choose my own path.'
   },
 
   // === 5-STAR STANDARD CHARACTERS ===
@@ -348,20 +371,6 @@ const BANNERS = [
     bgTheme: 'electro'
   },
   {
-    id: 'banner_gojo',
-    pityGroup: 'char',
-    type: 'character',
-    fateType: 'intertwined',
-    titleVi: 'Vô Hạ Hạn Tôn Quý',
-    titleEn: 'Limitless Honored One',
-    subtitleVi: 'Cầu Nguyện Hợp Tác Đặc Biệt',
-    subtitleEn: 'Special Collab Wish',
-    featured5: ['gojo'],
-    featured4: ['fischl', 'sucrose', 'kuki'],
-    accent: '#78b8ff',
-    bgTheme: 'electro'
-  },
-  {
     id: 'banner_nahida',
     pityGroup: 'char',
     type: 'character',
@@ -404,18 +413,18 @@ const BANNERS = [
     bgTheme: 'electro'
   },
   {
-    id: 'banner_kakashi',
-    pityGroup: 'char',
+    id: 'banner_multiverse',
+    pityGroup: 'multiverse',
     type: 'character',
     fateType: 'intertwined',
-    titleVi: 'Lôi Thiết Làng Lá',
-    titleEn: 'Lightning of the Hidden Leaf',
+    titleVi: 'Đa Vũ Trụ',
+    titleEn: 'Multiverse',
     subtitleVi: 'Cầu Nguyện Hợp Tác Đặc Biệt',
     subtitleEn: 'Special Collab Wish',
-    featured5: ['kakashi'],
-    featured4: ['kuki', 'kujou_sara', 'bennett'],
-    accent: '#5dcfff',
-    bgTheme: 'kakashi'
+    featured5: Object.values(ITEMS).filter(item => item.type === 'character' && item.rarity === 5 && item.crossover).map(item => item.id),
+    featured4: ['sucrose', 'bennett', 'kuki'],
+    accent: '#b2f67a',
+    bgTheme: 'multiverse'
   },
   {
     id: 'banner_standard',
@@ -434,17 +443,19 @@ const BANNERS = [
 ];
 
 // Official Genshin Impact Wish Rate Constants
+const CHARACTER_PITY_RATES = {
+  base5: 0.006,          // 0.6%
+  softPity5Start: 74,    // Pull 74 starts soft pity
+  softPity5Step: 0.06,   // +6% per pull from 74
+  hardPity5: 90,         // Guaranteed 5★ at 90
+  base4: 0.051,          // 5.1%
+  softPity4Start: 9,     // Pull 9 = 56.1%
+  softPity4Step: 0.51,   // +51% at pull 9
+  hardPity4: 10          // Guaranteed 4★ at 10 (unless 5★ triggers)
+};
 const RATE_CONFIG = {
-  char: {
-    base5: 0.006,          // 0.6%
-    softPity5Start: 74,    // Pull 74 starts soft pity
-    softPity5Step: 0.06,   // +6% per pull from 74
-    hardPity5: 90,         // Guaranteed 5★ at 90
-    base4: 0.051,          // 5.1%
-    softPity4Start: 9,     // Pull 9 = 56.1%
-    softPity4Step: 0.51,   // +51% at pull 9
-    hardPity4: 10          // Guaranteed 4★ at 10 (unless 5★ triggers)
-  },
+  char: CHARACTER_PITY_RATES,
+  multiverse: CHARACTER_PITY_RATES,
   weapon: {
     base5: 0.007,          // 0.7%
     softPity5Start: 63,    // Pull 63 starts soft pity

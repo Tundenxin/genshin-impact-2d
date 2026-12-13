@@ -161,9 +161,20 @@ function buildCreaturePixelCanvas(key) {
     return monster;
   }
 
-  const spirit = key === 'boo_tao' || key === 'singer_of_waters' || key.startsWith('salon_');
-  const cloak = PIXEL_RAMPS[key === 'mob_hilichurl' ? 'moss' : key === 'boo_tao' ? 'ember' : key === 'mob_abyss_mage' ? 'violet' : 'blue'];
-  const accent = PIXEL_RAMPS[key === 'mob_hilichurl' ? 'cream' : key === 'boo_tao' ? 'cream' : 'silver'];
+  if (key === 'boo_tao') {
+    pixelShape(ctx, '#5c2630', [0,14, 4,12, 4,8, 7,4, 11,3, 15,1, 16,5, 20,8, 20,12, 24,14, 21,17, 16,18, 13,20, 13,23, 9,23, 6,20, 5,17, 2,17]);
+    pixelShape(ctx, '#eb7853', [1,14, 5,13, 5,8, 7,5, 11,4, 14,3, 15,6, 19,8, 19,13, 22,14, 20,16, 16,17, 11,20, 11,22, 9,21, 7,18, 6,16, 3,16]);
+    pixelShape(ctx, '#fdd6a7', [3,14, 6,13, 6,8, 8,6, 12,5, 15,5, 18,9, 18,13, 20,14, 17,16, 12,17, 10,20, 8,18, 7,15, 4,15]);
+    pixelShape(ctx, '#fff2d8', [7,9, 9,6, 14,5, 17,8, 17,12, 14,15, 8,14]);
+    pixelRect(ctx, '#602b37', 9, 10, 2, 3);
+    pixelRect(ctx, '#602b37', 14, 9, 2, 3);
+    pixelRect(ctx, '#d65549', 12, 13, 2, 1);
+    return monster;
+  }
+
+  const spirit = key === 'singer_of_waters' || key.startsWith('salon_');
+  const cloak = PIXEL_RAMPS[key === 'mob_hilichurl' ? 'moss' : key === 'mob_abyss_mage' ? 'violet' : 'blue'];
+  const accent = PIXEL_RAMPS[key === 'mob_hilichurl' ? 'cream' : 'silver'];
   pixelShape(ctx, PIXEL_INK, [3,17, 5,10, 4,6, 8,5, 12,2, 17,4, 21,7, 19,11, 22,19, 19,22, 6,22]);
   pixelShape(ctx, cloak[0], [4,17, 6,10, 6,6, 9,6, 12,3, 16,5, 20,7, 18,11, 21,19, 18,21, 6,21]);
   pixelShape(ctx, cloak[1], [5,17, 7,11, 11,9, 15,12, 17,20, 7,21]);

@@ -855,8 +855,18 @@ class App {
     const elementSprite = `elem_${ch.element}`;
     const skillSprite = ch.id === 'gojo' ? ['elem_pyro', 'elem_hydro', 'elem_electro'][p.gojoEStage || 0] : elementSprite;
     const kakashi = ch.id === 'kakashi' ? this.worldMap.kakashi : null;
+    const naruto = ch.id === 'naruto' ? this.worldMap.naruto : null;
+    const broly = ch.id === 'broly' ? this.worldMap.broly : null;
+    const sukuna = ch.id === 'sukuna' ? this.worldMap.sukuna : null;
+    const sasuke = ch.id === 'sasuke' ? this.worldMap.sasuke : null;
     document.getElementById('skill-ca-label').textContent = kakashi
       ? (lang === 'vi' ? 'Phi Tiêu (K)' : 'Shuriken (K)')
+      : naruto ? (lang === 'vi' ? 'Phân Thân (K)' : 'Clones (K)')
+      : broly ? (lang === 'vi' ? 'Chấn Địa (K)' : 'Ground Slam (K)')
+      : sukuna ? (lang === 'vi' ? 'Bát (K)' : 'Cleave (K)')
+      : sasuke ? (sasuke.showSusanoo ? (lang === 'vi' ? 'Trảm Kích (K)' : 'Sweep (K)') : (lang === 'vi' ? 'Hào Hỏa Cầu (K)' : 'Fireball (K)'))
+      : ch.id === 'furina' ? `${lang === 'vi' ? 'Đổi' : 'Switch to'} ${p.furinaPneuma ? 'Ousia' : 'Pneuma'} (K)`
+      : ch.id === 'hutao' && p.eTimer > 0 ? (lang === 'vi' ? 'Thương Hỏa (K)' : 'Pyro Thrust (K)')
       : this.t('chargedBtn');
     for (const [id, sprite] of [['skill-e-icon', skillSprite], ['skill-q-icon', elementSprite]]) {
       const icon = document.getElementById(id);
@@ -867,63 +877,88 @@ class App {
     }
     const eBtn = document.getElementById('btn-world-skill-e');
     const eLbl = document.getElementById('skill-e-label');
-    const eActive = kakashi ? p.eTimer > 0 : ch.id === 'nahida' ? p.nahidaHoldE :
+    const eActive = sasuke ? sasuke.showSusanoo
+      : sukuna ? sukuna.effects.some(effect => effect.action === 'skillE' && effect.profile)
+      : kakashi ? p.eTimer > 0 : naruto ? naruto.showSage : broly ? broly.showSuper : ch.id === 'nahida' ? p.nahidaHoldE :
       p.eTimer > 0 || p.salonTimer > 0 || p.singerTimer > 0 || p.raidenEyeTimer > 0;
     eBtn.classList.toggle('active-infusion', eActive);
-    if (kakashi) {
-      eLbl.textContent = kakashi.skillCooldown > 0
-        ? `E: ${(kakashi.skillCooldown / 60).toFixed(1)}s`
-        : (lang === 'vi' ? 'E: Lôi Thiết' : 'E: Raikiri');
+    if (sasuke) {
+      const label = sasuke.showSusanoo ? (lang === 'vi' ? 'Mũi Tên' : 'Arrow') : 'Chidori';
+      eLbl.textContent = `E: ${label}`;
+    } else if (sukuna) {
+      eLbl.textContent = lang === 'vi' ? 'E: Giải' : 'E: Dismantle';
+    } else if (kakashi) {
+      eLbl.textContent = lang === 'vi' ? 'E: Lôi Thiết' : 'E: Raikiri';
+    } else if (naruto) {
+      const label = naruto.showSage ? (lang === 'vi' ? 'Thủ Lý Kiếm' : 'Rasenshuriken')
+        : (lang === 'vi' ? 'Loa Toàn Hoàn' : 'Rasengan');
+      eLbl.textContent = `E: ${label}`;
+    } else if (broly) {
+      const label = broly.showSuper ? (lang === 'vi' ? 'Sao Băng' : 'Meteor') : 'Eraser Cannon';
+      eLbl.textContent = `E: ${label}`;
     } else if (ch.id === 'nahida') {
       eLbl.textContent = p.nahidaHoldE
         ? `E: Akasha (${p.nahidaAimTargets.size}/8)`
         : (lang === 'vi' ? 'E: Lắng Nghe' : 'E: Schemes');
-    } else if (p.singerTimer > 0 && (ch.id === 'furina' || p.eTimer === 0)) {
+    } else if (ch.id === 'furina') {
+      const time = p.furinaPneuma ? p.singerTimer : p.salonTimer;
+      const mode = p.furinaPneuma ? 'Pneuma' : 'Ousia';
+      eLbl.textContent = `E: ${mode}${time > 0 ? ` ${(time / 60).toFixed(1)}s` : ''}`;
+    } else if (ch.id === 'hutao') {
+      const name = lang === 'vi' ? 'Điệp Dẫn' : 'Papilio';
+      eLbl.textContent = `E: ${name}${p.eTimer > 0 ? ` ${(p.eTimer / 60).toFixed(1)}s` : ''}`;
+    } else if (p.singerTimer > 0 && p.eTimer === 0) {
       eLbl.textContent = `E: ${lang === 'vi' ? 'Ca Sĩ' : 'Singer'} ${(p.singerTimer / 60).toFixed(1)}s`;
-    } else if (ch.id === 'furina' && p.salonTimer > 0) {
-      eLbl.textContent = `E: Salon ${(p.salonTimer / 60).toFixed(1)}s`;
     } else if (p.raidenEyeTimer > 0 && (ch.id === 'raiden' || p.eTimer === 0)) {
       eLbl.textContent = `E: ${lang === 'vi' ? 'Lôi Nhãn' : 'Eye'} ${(p.raidenEyeTimer / 60).toFixed(1)}s`;
     } else if (p.eTimer > 0) {
       eLbl.textContent = `E: ${(p.eTimer / 60).toFixed(1)}s`;
-    } else if (ch.id === 'hutao') {
-      eLbl.textContent = lang === 'vi' ? 'E: Điệp Dẫn' : 'E: Papilio';
-    } else if (ch.id === 'furina') {
-      eLbl.textContent = lang === 'vi' ? 'E: Salon Cô Độc' : 'E: Salon';
     } else if (ch.id === 'raiden') {
       eLbl.textContent = lang === 'vi' ? 'E: Ánh Chớp' : 'E: Baleful Omen';
     } else if (ch.id === 'aether' || ch.id === 'lumine') {
       eLbl.textContent = lang === 'vi' ? 'E: Kiếm Gió' : 'E: Vortex';
     } else if (ch.id === 'gojo') {
-      if (p.eCooldown > 0) {
-        eLbl.textContent = `E: ${(p.eCooldown / 60).toFixed(1)}s`;
-      } else {
-        const stg = p.gojoEStage || 0;
-        eLbl.textContent = stg === 0
-          ? (lang === 'vi' ? 'E: Hách' : 'E: Red')
-          : stg === 1
-            ? (lang === 'vi' ? 'E: Thương' : 'E: Blue')
-            : (lang === 'vi' ? 'E: Hư Thức Tử' : 'E: Purple');
-      }
+      const stages = lang === 'vi' ? ['Hách', 'Thương', 'Hư Thức Tử'] : ['Red', 'Blue', 'Purple'];
+      eLbl.textContent = `E: ${stages[p.gojoEStage || 0]}`;
     } else {
       eLbl.textContent = lang === 'vi' ? 'E: Kỹ Năng' : 'E: Skill';
     }
-    eBtn.disabled = (kakashi ? kakashi.skillCooldown : p.eCooldown) > 0;
+    const transforming = (naruto?.sageTimer > 0 && !naruto.showSage) ||
+      (broly?.superTimer > 0 && !broly.showSuper) || !!sasuke?.transforming;
+    eBtn.disabled = transforming;
 
     const qBtn = document.getElementById('btn-world-skill-q');
     const qLbl = document.getElementById('skill-q-label');
     const qActive = kakashi ? kakashi.actions.some(action => action.type === 'kamui' && action.profile)
+      : naruto ? naruto.sageTimer > 0
+      : broly ? broly.superTimer > 0
+      : sukuna ? sukuna.domainTimer > 0
+      : sasuke ? sasuke.susanooTimer > 0
       : ch.id === 'raiden' ? p.musouTimer > 0
       : p.fanfareTimer > 0 || p.nahidaShrineTimer > 0 || (ch.id === 'gojo' && (p.infiniteVoidTimer || 0) > 0);
     qBtn.classList.toggle('active-infusion', qActive);
-    if (kakashi) {
-      qLbl.textContent = kakashi.burstCooldown > 0 ? `Q: ${(kakashi.burstCooldown / 60).toFixed(1)}s` : 'Q: Kamui';
+    if (sasuke) {
+      qLbl.textContent = sasuke.transforming ? 'Q: Susanoo…'
+        : sasuke.showSusanoo ? `Q: Susanoo ${(sasuke.susanooTimer / 60).toFixed(1)}s`
+        : 'Q: Susanoo';
+    } else if (sukuna) {
+      const label = lang === 'vi' ? 'Phục Ma' : 'Shrine';
+      qLbl.textContent = sukuna.domainTimer > 0 ? `Q: ${label} ${(sukuna.domainTimer / 60).toFixed(1)}s`
+        : `Q: ${label}`;
+    } else if (kakashi) {
+      qLbl.textContent = 'Q: Kamui';
+    } else if (naruto) {
+      const label = lang === 'vi' ? 'Lục Đạo' : 'Six Paths';
+      qLbl.textContent = naruto.sageTimer > 0 ? `Q: ${label} ${(naruto.sageTimer / 60).toFixed(1)}s`
+        : `Q: ${label}`;
+    } else if (broly) {
+      const label = lang === 'vi' ? 'Siêu Xayda' : 'Super Saiyan';
+      qLbl.textContent = broly.superTimer > 0 ? `Q: ${label} ${(broly.superTimer / 60).toFixed(1)}s`
+        : `Q: ${label}`;
     } else if (ch.id === 'gojo' && (p.infiniteVoidTimer || 0) > 0) {
       qLbl.textContent = `Q: Vô Lượng ${(p.infiniteVoidTimer / 60).toFixed(1)}s ∞`;
     } else if (ch.id === 'raiden' && p.musouTimer > 0) {
       qLbl.textContent = `Q: ${lang === 'vi' ? 'Nhất Tâm' : 'Musou'} ${(p.musouTimer / 60).toFixed(1)}s`;
-    } else if (p.qCooldown > 0) {
-      qLbl.textContent = `Q: ${(p.qCooldown / 60).toFixed(1)}s`;
     } else if (p.nahidaShrineTimer > 0 && ch.id === 'nahida') {
       qLbl.textContent = `Q: ${lang === 'vi' ? 'Đền Maya' : 'Shrine'} ${(p.nahidaShrineTimer / 60).toFixed(1)}s`;
     } else if (ch.id === 'raiden') {
@@ -947,7 +982,7 @@ class App {
     } else {
       qLbl.textContent = lang === 'vi' ? 'Q: Nộ' : 'Q: Burst';
     }
-    qBtn.disabled = (kakashi ? kakashi.burstCooldown : p.qCooldown) > 0 ||
+    qBtn.disabled = transforming ||
       (ch.id === 'gojo' && this.engine.getEquippedWeapon(ch)?.id !== 'six_eyes');
 
     const boss = this.worldMap.getActiveBoss();
@@ -1004,6 +1039,16 @@ class App {
     });
   }
 
+  getCharacterPortrait(character, scale) {
+    const unmasked = character.id === 'gojo' && this.engine.getEquippedWeapon(character)?.id === 'six_eyes';
+    const sage = character.id === 'naruto' && this.worldMap.naruto.showSage;
+    const superMode = character.id === 'broly' && this.worldMap.broly.showSuper;
+    const susanoo = character.id === 'sasuke' && this.worldMap.sasuke.showSusanoo;
+    const sprite = susanoo ? 'char_sasuke_susanoo'
+      : unmasked ? 'char_gojo_unmasked' : sage ? 'char_naruto_sage' : superMode ? 'char_broly_super' : character.sprite;
+    return getSpriteDataUrl(sprite, scale, character);
+  }
+
   renderWorldPartyList() {
     const container = document.getElementById('world-party-list');
     container.innerHTML = '';
@@ -1049,7 +1094,7 @@ class App {
       card.className = `party-card r${ch.rarity} ${isActive ? 'active' : ''}`;
       card.innerHTML = `
         ${slotBadge}
-        <img src="${getSpriteDataUrl(ch.sprite, 3, ch)}" />
+        <img src="${this.getCharacterPortrait(ch, 3)}" />
         <div class="party-name" style="color:${isActive ? 'var(--gold)' : '#fff'}">${this.getItemName(ch)}</div>
         <div style="font-size:11px;color:${elColor}">★${ch.rarity} • C${con}${shardTxt}</div>
       `;
@@ -1080,7 +1125,7 @@ class App {
           <div class="slot-name">${this.getItemName(ch)}</div>
           <div class="slot-hp-track"><div class="slot-hp-fill ${pct <= 50 ? 'low' : ''}" style="width:${pct}%"></div></div>
         </div>
-        <img class="slot-avatar" src="${getSpriteDataUrl(ch.sprite, 2, ch)}" alt="" />
+        <img class="slot-avatar" src="${this.getCharacterPortrait(ch, 2)}" alt="" />
         <span class="slot-num">${idx + 1}</span>
       `;
       btn.addEventListener('click', () => this.worldMap.selectCharacter(ch.id));
@@ -1128,7 +1173,7 @@ class App {
           <span class="pedestal-slot-tag">${i + 1}</span>
           <div style="font-size:12px;font-weight:700;color:${elInfo.color}">✦ ${this.getItemName(ch)}</div>
           <div style="font-size:11px;color:#b8d0f2">Lv.90</div>
-          <img class="pedestal-sprite" src="${getSpriteDataUrl(ch.sprite, 3, ch)}" alt="" />
+          <img class="pedestal-sprite" src="${this.getCharacterPortrait(ch, 3)}" alt="" />
           <div class="pedestal-plate"></div>
           <div class="pedestal-arrows">
             <button class="px-btn px-btn-sm" data-move="-1" ${i === 0 ? 'disabled' : ''}>◀</button>
@@ -1171,7 +1216,7 @@ class App {
       const card = document.createElement('button');
       card.className = `party-roster-card ${inIdx >= 0 ? 'in-party' : ''} ${completed ? '' : 'locked-wip'}`;
       card.innerHTML = `
-        <img src="${getSpriteDataUrl(ch.sprite, 2, ch)}" alt="" />
+        <img src="${this.getCharacterPortrait(ch, 2)}" alt="" />
         <div>
           <div style="font-size:12px;font-weight:700;color:${elInfo.color}">${this.getItemName(ch)}</div>
           <div style="font-size:11px;color:${completed ? '#c9dbf5' : '#ff8585'}">${completed ? (inIdx >= 0 ? `Ô ${inIdx + 1}` : 'Lv.90') : '⊘ Chưa hoàn thiện'}</div>
@@ -1206,6 +1251,7 @@ class App {
 
   renderBannerTabs() {
     const container = document.getElementById('banner-tabs');
+    const scrollLeft = container.scrollLeft;
     container.innerHTML = '';
     BANNERS.forEach((b, idx) => {
       const btn = document.createElement('button');
@@ -1227,12 +1273,14 @@ class App {
       });
       container.appendChild(btn);
     });
+    container.scrollLeft = scrollLeft;
   }
 
   updateUI() {
     const s = this.engine.state;
     const b = this.getActiveBanner();
-    this.bannerRenderer.setBanner(b);
+    const multiverse = b.pityGroup === 'multiverse';
+    this.bannerRenderer.setBanner(b, multiverse ? s.chartedCrossover : null);
 
     // Top HUD
     document.getElementById('val-primo').textContent = s.primogems.toLocaleString();
@@ -1248,7 +1296,9 @@ class App {
 
     // Banner Overlay Info
     const badgeMap = { character: 'charWishBadge', weapon: 'wpnWishBadge', standard: 'stdWishBadge' };
-    document.getElementById('banner-type-badge').textContent = this.t(badgeMap[b.type]);
+    document.getElementById('banner-type-badge').textContent = multiverse
+      ? (s.lang === 'vi' ? b.subtitleVi : b.subtitleEn).toUpperCase()
+      : this.t(badgeMap[b.type]);
     document.getElementById('banner-title').textContent = s.lang === 'vi' ? b.titleVi : b.titleEn;
 
     // Rate-up chips
@@ -1280,11 +1330,14 @@ class App {
 
     // Epitomized Path
     const epBtn = document.getElementById('btn-epitomized');
-    if (b.type === 'weapon') {
+    if (b.type === 'weapon' || multiverse) {
       epBtn.classList.remove('hidden');
-      const chartedItem = ITEMS[s.chartedWeapon] || ITEMS[b.featured5[0]];
-      document.getElementById('ep-target-name').textContent = this.getItemName(chartedItem);
-      document.getElementById('ep-points').textContent = `${this.t('fatePoints')}: ${s.pity.weapon.fatePoints} / 1`;
+      const chartedItem = multiverse ? ITEMS[s.chartedCrossover] : ITEMS[s.chartedWeapon] || ITEMS[b.featured5[0]];
+      epBtn.querySelector('.ep-title').textContent = multiverse
+        ? (s.lang === 'vi' ? 'ĐỊNH CHUẨN NHÂN VẬT' : 'CHARACTER PATH') : this.t('epitomized');
+      document.getElementById('ep-target-name').textContent = chartedItem ? this.getItemName(chartedItem)
+        : (s.lang === 'vi' ? 'Chọn nhân vật' : 'Select a character');
+      document.getElementById('ep-points').textContent = `${this.t('fatePoints')}: ${s.pity[b.pityGroup].fatePoints} / 1`;
     } else {
       epBtn.classList.add('hidden');
     }
@@ -1309,6 +1362,9 @@ class App {
     if (group === 'standard') {
       gEl.textContent = 'Standard';
       gEl.className = 'pity-val blue';
+    } else if (multiverse) {
+      gEl.textContent = pityState.fatePoints === 1 ? this.t('guaranteed') : (s.lang === 'vi' ? 'Đa Vũ Trụ' : 'Multiverse');
+      gEl.className = pityState.fatePoints === 1 ? 'pity-val green' : 'pity-val';
     } else if (pityState.guaranteed5) {
       gEl.textContent = this.t('guaranteed');
       gEl.className = 'pity-val green';
@@ -1611,17 +1667,27 @@ class App {
 
   openEpitomizedModal() {
     const lang = this.engine.state.lang;
-    const b = BANNERS.find(x => x.type === 'weapon');
+    const b = this.getActiveBanner();
+    const multiverse = b.pityGroup === 'multiverse';
+    if (b.type !== 'weapon' && !multiverse) return;
+    const selected = multiverse ? this.engine.state.chartedCrossover : this.engine.state.chartedWeapon;
     const wrap = document.createElement('div');
-    wrap.innerHTML = `<p>${lang === 'vi'
+    const help = multiverse ? (lang === 'vi'
+      ? 'Chọn một nhân vật 5★. Khi ra nhân vật 5★ khác, bạn nhận 1 Điểm Định Mệnh và lần 5★ tiếp theo chắc chắn là nhân vật đã chọn. Đổi hoặc hủy mục tiêu sẽ xóa điểm. Pity Đa Vũ Trụ được tính riêng.'
+      : 'Choose a 5★ character. Pulling a different 5★ grants 1 Fate Point and guarantees your choice on the next 5★. Changing or clearing a target resets the point. Multiverse has its own pity.')
+      : (lang === 'vi'
       ? 'Chọn vũ khí 5★ mục tiêu. Nếu bạn nhận được vũ khí 5★ không phải mục tiêu đã chọn, bạn sẽ nhận 1 Điểm Định Mệnh (tối đa 1/1), đảm bảo vũ khí 5★ tiếp theo là món bạn đã chọn!'
-      : 'Chart a course for a featured 5★ weapon. Reaching 1/1 Fate Points guarantees your next 5★ weapon is the charted one!'}</p>`;
+      : 'Chart a course for a featured 5★ weapon. Reaching 1/1 Fate Points guarantees your next 5★ weapon is the charted one!');
+    const explanation = document.createElement('p');
+    explanation.textContent = help;
+    if (multiverse) explanation.className = 'path-help';
+    wrap.appendChild(explanation);
 
     const grid = document.createElement('div');
-    grid.className = 'shop-grid';
+    grid.className = multiverse ? 'shop-grid multiverse-path-grid' : 'shop-grid';
     b.featured5.forEach(id => {
       const item = ITEMS[id];
-      const active = this.engine.state.chartedWeapon === id;
+      const active = selected === id;
       const card = document.createElement('div');
       card.className = 'shop-card';
       if (active) card.style.borderColor = 'var(--gold)';
@@ -1630,7 +1696,7 @@ class App {
           <img src="${getSpriteDataUrl(item.sprite, 3, item)}" style="width:48px;height:48px;" />
           <div>
             <div class="gold" style="font-weight:700">${this.getItemName(item)}</div>
-            <div style="font-size:12px;color:var(--text-muted)">${item.weaponType.toUpperCase()} ★5</div>
+            <div style="font-size:12px;color:var(--text-muted)">${multiverse ? (lang === 'vi' ? item.titleVi : item.titleEn) : item.weaponType.toUpperCase()} ★5</div>
           </div>
         </div>
       `;
@@ -1639,19 +1705,35 @@ class App {
       btn.textContent = active ? (lang === 'vi' ? '✓ Đang Chọn' : '✓ Selected') : (lang === 'vi' ? 'Chọn Định Chuẩn' : 'Select');
       btn.onclick = () => {
         pixelAudio.click();
-        if (this.engine.state.chartedWeapon !== id) {
+        if (multiverse) {
+          this.engine.setCrossoverTarget(id);
+        } else if (selected !== id) {
           this.engine.state.chartedWeapon = id;
           this.engine.state.pity.weapon.fatePoints = 0;
           this.engine.save();
-          this.updateUI();
         }
+        this.updateUI();
         this.closeModal();
       };
       card.appendChild(btn);
       grid.appendChild(card);
     });
     wrap.appendChild(grid);
-    this.openModal(this.t('epitomized'), wrap);
+    if (multiverse && selected) {
+      const clear = document.createElement('button');
+      clear.className = 'px-btn';
+      clear.style.marginTop = '12px';
+      clear.textContent = lang === 'vi' ? 'Hủy định chuẩn' : 'Clear target';
+      clear.onclick = () => {
+        pixelAudio.click();
+        this.engine.setCrossoverTarget(null);
+        this.updateUI();
+        this.closeModal();
+      };
+      wrap.appendChild(clear);
+    }
+    const title = multiverse ? (lang === 'vi' ? 'Định Chuẩn Đa Vũ Trụ' : 'Multiverse Path') : this.t('epitomized');
+    this.openModal(title, wrap);
   }
 
   openDetailsModal() {
@@ -1700,6 +1782,13 @@ class App {
         <span style="color:var(--text-muted);font-size:12px"> (${lang === 'vi' ? 'Tỉ lệ lượt tiếp theo của bạn' : 'Your next pull rate'}: <b class="green">${nextRate5}%</b>)</span>
       </div>
     `;
+    if (b.pityGroup === 'multiverse') {
+      const summary = document.createElement('p');
+      summary.textContent = lang === 'vi'
+        ? 'Mỗi lượt ra 5★ luôn cho một nhân vật crossover trong danh sách. Điểm Định Mệnh bảo đảm mục tiêu 5★ tiếp theo khi đạt 1/1.'
+        : 'Each 5★ drop is a featured crossover character. At 1/1 Fate Points, the next 5★ is your selected target.';
+      wrap.prepend(summary);
+    }
 
     // Soft Pity Pixel Bar Chart
     const chart = document.createElement('div');
@@ -1753,6 +1842,7 @@ class App {
     tabs.className = 'px-tabs';
     [
       { g: 'char', vi: 'Nhân Vật UP', en: 'Character Event' },
+      { g: 'multiverse', vi: 'Đa Vũ Trụ', en: 'Multiverse' },
       { g: 'weapon', vi: 'Vũ Khí UP', en: 'Weapon Event' },
       { g: 'standard', vi: 'Thường', en: 'Standard' }
     ].forEach(t => {
@@ -2039,7 +2129,8 @@ class App {
         const count = s.inventory[it.id] || 0;
         const card = document.createElement('div');
         card.className = `inv-card r${it.rarity} ${count === 0 ? 'locked' : ''}`;
-        const imgUrl = getSpriteDataUrl(it.sprite, 3, it);
+        const imgUrl = it.type === 'character' && count > 0
+          ? this.getCharacterPortrait(it, 3) : getSpriteDataUrl(it.sprite, 3, it);
         let badge = `<span style="font-size:11px;color:var(--text-muted)">${lang === 'vi' ? 'Chưa có' : 'Locked'}</span>`;
         if (count > 0) {
           if (it.type === 'character') {
@@ -2410,7 +2501,7 @@ class App {
     const left = document.createElement('div');
     left.className = 'char-sheet-left';
     left.innerHTML = `
-      <img src="${getSpriteDataUrl(ch.sprite, 4, ch)}" />
+      <img src="${this.getCharacterPortrait(ch, 4)}" />
       <div class="${ch.rarity === 5 ? 'gold' : 'purple'}" style="font-size:16px">${'★'.repeat(ch.rarity)}</div>
       <div style="font-size:20px;font-weight:700">${this.getItemName(ch)}</div>
       <div style="font-size:13px;color:${elInfo.color}">${lang === 'vi' ? elInfo.nameVi : elInfo.nameEn} • ${(ch.weaponType || 'sword').toUpperCase()}</div>
@@ -2490,6 +2581,7 @@ class App {
             pixelAudio.click();
             this.engine.setEquippedWeapon(ch.id, ow.id);
             if (this.worldMap.activeCharId === ch.id) this.worldMap.syncActiveStats();
+            if (ch.id === 'gojo' && this.mode === 'world') this.renderWorldPartyList();
             this.openCharacterDetailModal(ch.id, 'weapon');
           };
           wGrid.appendChild(card);
@@ -2616,21 +2708,41 @@ class App {
         {
           k: lang === 'vi' ? 'Kỹ Năng Nguyên Tố (E)' : 'Elemental Skill (E)',
           n: lang === 'vi' ? 'Lôi Thiết' : 'Raikiri',
-          d: lang === 'vi' ? 'Lướt theo hướng nhìn, gây sát thương Lôi và đánh dấu địch trong 5 giây. Kunai và phi tiêu chuyển sang sát thương Lôi trong 4 giây. Hồi chiêu 9 giây.' : 'Dash forward, deal Electro damage and mark enemies for 5 seconds. Kunai and shuriken deal Electro damage for 4 seconds. Cooldown 9 seconds.'
+          d: lang === 'vi' ? 'Lướt theo hướng nhìn, gây sát thương Lôi và đánh dấu địch trong 5 giây. Kunai và phi tiêu chuyển sang sát thương Lôi trong 4 giây.' : 'Dash forward, deal Electro damage and mark enemies for 5 seconds. Kunai and shuriken deal Electro damage for 4 seconds.'
         },
         {
           k: lang === 'vi' ? 'Kỹ Năng Nộ (Q)' : 'Elemental Burst (Q)',
           n: 'Kamui',
-          d: lang === 'vi' ? 'Ưu tiên địch đã bị đánh dấu. Vòng xoáy hút quái thường, gây sát thương Lôi và giữ chân địch. Tiêu dấu để tăng 35% sát thương Kamui. Hồi chiêu 18 giây.' : 'Prioritizes marked enemies. The vortex pulls regular enemies in, deals Electro damage, and immobilizes them. Consuming a mark increases Kamui damage by 35%. Cooldown 18 seconds.'
+          d: lang === 'vi' ? 'Ưu tiên địch đã bị đánh dấu. Vòng xoáy hút quái thường, gây sát thương Lôi và giữ chân địch. Tiêu dấu để tăng 35% sát thương Kamui.' : 'Prioritizes marked enemies. The vortex pulls regular enemies in, deals Electro damage, and immobilizes them. Consuming a mark increases Kamui damage by 35%.'
         }
+      ] : ch.id === 'sasuke' ? [
+        { k: lang === 'vi' ? 'Đánh Thường (Space/J)' : 'Normal Attack (Space/J)', n: lang === 'vi' ? 'Kiếm Thuật Uchiha' : 'Uchiha Swordsmanship', d: lang === 'vi' ? 'Vung kiếm ba đòn theo hướng nhìn. Susanoo tăng tầm đánh và chuyển chuỗi đòn sang sát thương Lôi.' : 'Strike three times in the facing direction. Susanoo increases reach and converts the combo to Electro.' },
+        { k: lang === 'vi' ? 'Trọng Kích (K)' : 'Charged Attack (K)', n: lang === 'vi' ? 'Hào Hỏa Cầu' : 'Fireball Jutsu', d: lang === 'vi' ? 'Tốn 25 thể lực để phóng cầu lửa. Khi có Susanoo, dùng Trảm Kích gây sát thương Lôi diện rộng phía trước.' : 'Spend 25 stamina to launch a fireball. While armored, sweep the area ahead for Electro damage instead.' },
+        { k: lang === 'vi' ? 'Kỹ Năng (E)' : 'Skill (E)', n: 'Chidori', d: lang === 'vi' ? 'Lao theo hướng nhìn với Chidori, dừng trước địa hình chắn. Khi có Susanoo, phóng mũi tên chakra tầm xa gây sát thương Lôi.' : 'Rush forward with Chidori, stopping at solid terrain. While armored, fire a long-range Electro chakra arrow.' },
+        { k: lang === 'vi' ? 'Kỹ Năng Nộ (Q)' : 'Burst (Q)', n: 'Susanoo', d: lang === 'vi' ? 'Dựng giáp chakra tím và tạo sóng xung kích Lôi. Dạng Susanoo tồn tại 12 giây, giảm 25% sát thương nhận vào và kết thúc khi đổi nhân vật. Bấm Q lần nữa để làm mới thời gian giáp.' : 'Form violet chakra armor and unleash an Electro shockwave. Susanoo lasts 12 seconds, reduces incoming damage by 25%, and ends on character switch. Cast again to refresh the armor.' }
+      ] : ch.id === 'sukuna' ? [
+        { k: lang === 'vi' ? 'Đánh Thường (Space/J)' : 'Normal Attack (Space/J)', n: lang === 'vi' ? 'Liên Kích Chú Lực' : 'Cursed Combo', d: lang === 'vi' ? 'Đánh ba đòn sát thương vật lý theo hướng nhìn. Đòn cuối mạnh hơn và quét xa hơn.' : 'Land three directional physical strikes. The finisher hits harder and reaches farther.' },
+        { k: lang === 'vi' ? 'Trọng Kích (K)' : 'Charged Attack (K)', n: lang === 'vi' ? 'Bát' : 'Cleave', d: lang === 'vi' ? 'Tốn 25 thể lực để tung hai vệt chém giao nhau, gây một đợt sát thương Hỏa diện rộng phía trước.' : 'Spend 25 stamina on two crossing slashes that deal a single wide hit of Pyro damage in front.' },
+        { k: lang === 'vi' ? 'Kỹ Năng (E)' : 'Skill (E)', n: lang === 'vi' ? 'Giải' : 'Dismantle', d: lang === 'vi' ? 'Phóng vệt chém theo hướng nhìn, xuyên qua nhiều địch và dừng khi gặp địa hình chắn.' : 'Send a slash in the facing direction. It pierces enemies and stops at solid terrain.' },
+        { k: lang === 'vi' ? 'Kỹ Năng Nộ (Q)' : 'Burst (Q)', n: lang === 'vi' ? 'Phục Ma Ngự Trù Tử' : 'Malevolent Shrine', d: lang === 'vi' ? 'Mở lãnh địa tại chỗ trong 6 giây, gây 6 đợt sát thương Hỏa lên địch trong vùng. Lãnh địa tiếp tục hoạt động khi đổi nhân vật.' : 'Open a shrine at your location for 6 seconds and deal six pulses of Pyro damage to enemies in range. The shrine persists when switching characters.' }
+      ] : ch.id === 'broly' ? [
+        { k: lang === 'vi' ? 'Đánh Thường (Space/J)' : 'Normal Attack (Space/J)', n: lang === 'vi' ? 'Quyền Cước Xayda' : 'Saiyan Brawler', d: lang === 'vi' ? 'Đánh ba đòn theo hướng nhìn, với đòn cuối mạnh và rộng hơn. Dạng Siêu Xayda cường hóa chuỗi đòn.' : 'Land three directional strikes with a heavier finisher. Super Saiyan empowers the combo.' },
+        { k: lang === 'vi' ? 'Trọng Kích (K)' : 'Charged Attack (K)', n: lang === 'vi' ? 'Chấn Địa' : 'Ground Slam', d: lang === 'vi' ? 'Tốn 25 thể lực để nện xuống đất, gây sát thương quanh Broly. Khi biến hình, sóng chấn động rộng và mạnh hơn.' : 'Spend 25 stamina to slam the ground. The shockwave grows wider and stronger while transformed.' },
+        { k: lang === 'vi' ? 'Kỹ Năng (E)' : 'Skill (E)', n: 'Eraser Cannon', d: lang === 'vi' ? 'Phóng cầu khí xanh theo hướng nhìn. Khi biến hình, chiêu trở thành Sao Băng Khổng Lồ với vụ nổ rộng hơn.' : 'Fire a green ki sphere in the facing direction. The transformed version, Gigantic Meteor, has a wider blast.' },
+        { k: lang === 'vi' ? 'Kỹ Năng Nộ (Q)' : 'Burst (Q)', n: lang === 'vi' ? 'Siêu Xayda Huyền Thoại' : 'Legendary Super Saiyan', d: lang === 'vi' ? 'Bùng khí xanh, đẩy sóng năng lượng ra xung quanh và biến hình trong 14 giây. Đổi nhân vật kết thúc trạng thái.' : 'Unleash a green shockwave and transform for 14 seconds. Switching characters ends the form.' }
+      ] : ch.id === 'naruto' ? [
+        { k: lang === 'vi' ? 'Đánh Thường (Space/J)' : 'Normal Attack (Space/J)', n: lang === 'vi' ? 'Thể Thuật Làng Lá' : 'Leaf Taijutsu', d: lang === 'vi' ? 'Đánh bốn đòn theo hướng nhìn. Đòn cuối quét rộng và mạnh hơn. Dạng Lục Đạo cường hóa đòn đánh và chuyển sát thương sang Phong.' : 'Strike four times in the facing direction. The last strike hits a wider area. Six Paths empowers the hits and converts them to Anemo.' },
+        { k: lang === 'vi' ? 'Trọng Kích (K)' : 'Charged Attack (K)', n: lang === 'vi' ? 'Ảnh Phân Thân' : 'Shadow Clone Jutsu', d: lang === 'vi' ? 'Tốn 25 thể lực để gọi hai phân thân xông lên từ hai bên.' : 'Spend 25 stamina to send two shadow clones forward on either side.' },
+        { k: lang === 'vi' ? 'Kỹ Năng (E)' : 'Skill (E)', n: lang === 'vi' ? 'Loa Toàn Hoàn' : 'Rasengan', d: lang === 'vi' ? 'Phóng Loa Toàn Hoàn theo hướng nhìn. Khi ở dạng Lục Đạo, chiêu trở thành Loa Toàn Thủ Lý Kiếm gây sát thương Phong diện rộng khi trúng địch.' : 'Fire a Rasengan in the facing direction. In Six Paths mode it becomes Rasenshuriken, dealing splash Anemo damage on impact.' },
+        { k: lang === 'vi' ? 'Kỹ Năng Nộ (Q)' : 'Burst (Q)', n: lang === 'vi' ? 'Tiên Nhân Lục Đạo' : 'Six Paths Sage Mode', d: lang === 'vi' ? 'Bùng chakra và biến đổi trong 12 giây, tăng tốc di chuyển và cường hóa đòn đánh. Đổi nhân vật kết thúc trạng thái.' : 'Release a chakra surge and transform for 12 seconds, increasing movement speed and empowering attacks. Switching characters ends the form.' }
       ] : ch.id === 'hutao' ? [
-        { k: 'Đánh Thường (Space/J)', n: 'Bí Truyền Thương Pháp Vãng Sinh', d: 'Chuỗi đòn thương liên hoàn (10,000 ST cơ bản + Bạo Kích).' },
-        { k: 'Kỹ Năng Nguyên Tố (E)', n: 'Điệp Dẫn Lai Sinh', d: 'Tiêu hao 30% HP hiện tại, truyền ấn Hỏa trong 9s và gắn Huyết Mai Hương.' },
-        { k: 'Kỹ Năng Nộ (Q)', n: 'An Thần Bí Pháp', d: 'Triệu hồi hồn ma Boo Tao nổ ST Hỏa diện rộng và hồi máu theo số kẻ địch trúng đòn.' }
+        { k: 'Đánh Thường (Space/J) / Trọng Kích (K)', n: 'Bí Truyền Thương Pháp Vãng Sinh', d: 'Đánh sáu đòn thương theo hướng nhìn. Đòn cuối mạnh và quét rộng hơn. Trọng kích tốn 25 thể lực để lao tới đâm thương.' },
+        { k: 'Kỹ Năng Nguyên Tố (E)', n: 'Điệp Dẫn Lai Sinh', d: 'Tiêu hao 30% HP hiện tại, truyền Hỏa vào thương trong 9 giây. Trọng kích để lại đường bướm lửa và gắn Huyết Mai Hương, gây sát thương Hỏa theo thời gian trong 4 giây.' },
+        { k: 'Kỹ Năng Nộ (Q)', n: 'An Thần Bí Pháp', d: 'Gọi Boo Tao gây sát thương Hỏa diện rộng và hồi máu theo số địch trúng chiêu. Sát thương tăng khi Hu Tao còn tối đa 50% HP.' }
       ] : ch.id === 'furina' ? [
-        { k: 'Đánh Thường / Trọng Kích (K)', n: 'Độc Diễn Sân Khấu (Ousia ⇄ Pneuma)', d: 'Đánh thường kiếm thuật thanh lịch. Trọng Kích chuyển đổi giữa Ousia (3 pet tấn công) và Pneuma (Ca Sĩ Nước Nguồn hồi máu).' },
-        { k: 'Kỹ Năng Nguyên Tố (E)', n: 'Salon Cô Độc / Ca Sĩ Nước Nguồn', d: 'Ở dạng Ousia triệu hồi 3 thú cưng Thủy tự động tấn công 12s; ở dạng Pneuma triệu hồi Ca Sĩ Nước Nguồn hồi 8% HP/giây trong 15s.' },
-        { k: 'Kỹ Năng Nộ (Q)', n: 'Hãy Để Dân Chúng Hoan Ca', d: 'Mở Sân Khấu Hoan Ca với bong bóng & ánh đèn Fontaine 15s, hồi 25% HP và tích Điểm Náo Nhiệt (tối đa 300★, tăng tới +75% ST toàn đội).' }
+        { k: 'Đánh Thường (Space/J) / Trọng Kích (K)', n: 'Độc Diễn Sân Khấu (Ousia ⇄ Pneuma)', d: 'Đánh chuỗi bốn nhát kiếm theo hướng nhìn. Trọng kích tốn 25 thể lực để đổi Arkhe và đổi loại triệu hồi đang hoạt động trong phần thời gian còn lại.' },
+        { k: 'Kỹ Năng Nguyên Tố (E)', n: 'Salon Cô Độc / Ca Sĩ Nước Nguồn', d: 'Ousia gọi ba thành viên Salon tự đánh trong 12 giây. Pneuma gọi Ca Sĩ Nước Nguồn hồi máu cho nhân vật đang đứng sân trong 15 giây.' },
+        { k: 'Kỹ Năng Nộ (Q)', n: 'Hãy Để Dân Chúng Hoan Ca', d: 'Mở sân khấu Fontaine trong 15 giây, gây sát thương Thủy và hồi tối đa 25% HP. Điểm Náo Nhiệt tích đến 300 và tăng tối đa 75% sát thương.' }
       ] : ch.id === 'raiden' ? [
         { k: 'Đánh Thường (Space/J) / Trọng Kích (K)', n: 'Nguyên Tắc: Nguyên Thủy', d: 'Đánh 5 đòn theo hướng nhìn. Đòn cuối mạnh và rộng hơn. Trọng Kích tốn 25 thể lực để lao tới đâm thương hoặc chém hai nhát khi dùng kiếm Lôi.' },
         { k: 'Kỹ Năng Nguyên Tố (E)', n: 'Thần Biến: Ánh Chớp Tà Ác', d: 'Gây sát thương Lôi và mở Lôi Nhãn trong 25 giây. Sau khi Raiden hoặc đồng đội đánh trúng địch, Lôi Nhãn giáng sét diện rộng và cho 2 tầng Ước Nguyện, tối đa một lần mỗi 0,9 giây. Khi Lôi Nhãn còn hiệu lực, sát thương Nộ tăng 25%.' },
@@ -2654,6 +2766,9 @@ class App {
         { k: 'Kỹ Năng Nguyên Tố (E)', n: `Kỹ Năng ${elInfo.nameVi}`, d: `Gây ST nguyên tố ${elInfo.nameVi} xung quanh và truyền nguyên tố cho vũ khí.` },
         { k: 'Kỹ Năng Nộ (Q)', n: `Bí Pháp ${elInfo.nameVi}`, d: `Bùng nổ năng lượng ${elInfo.nameVi} diện rộng gây sát thương cực lớn.` }
       ];
+      const cooldownNote = document.createElement('p');
+      cooldownNote.textContent = lang === 'vi' ? 'Kỹ năng E và Q có hồi chiêu 0 giây.' : 'E and Q have a 0-second cooldown.';
+      content.appendChild(cooldownNote);
       skills.forEach(sk => {
         const card = document.createElement('div');
         card.className = 'talent-card';

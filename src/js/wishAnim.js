@@ -31,9 +31,10 @@ class BannerSceneRenderer {
     }));
   }
 
-  setBanner(banner) {
+  setBanner(banner, selected = null) {
     if (this.weaponArt && this.banner !== banner) this.renderWeaponArt(banner);
     this.banner = banner;
+    this.mainId = banner.featured5.includes(selected) ? selected : banner.featured5[0];
     const scale = suppliedPortraits.has(ITEMS[banner.featured5[0]]?.sprite) ? 3 : 1;
     if (this.canvas.width !== this.vw * scale) {
       this.canvas.width = this.vw * scale;
@@ -85,7 +86,7 @@ class BannerSceneRenderer {
       pyro:    { skyTop: '#1c0f1d', skyBot: '#471a26', hill1: '#2d121d', hill2: '#1a0a12', glow: '#ff6b4a' },
       hydro:   { skyTop: '#0b1830', skyBot: '#1b3f66', hill1: '#142a4d', hill2: '#0b1930', glow: '#4cc2ff' },
       electro: { skyTop: '#160d2b', skyBot: '#381e5c', hill1: '#241340', hill2: '#130924', glow: '#c47dff' },
-      kakashi: { skyTop: '#151b2d', skyBot: '#25474e', hill1: '#203b45', hill2: '#122633', glow: '#5dcfff' },
+      multiverse: { skyTop: '#16152c', skyBot: '#263b4b', hill1: '#252648', hill2: '#14182e', glow: '#b2f67a' },
       dendro:  { skyTop: '#0d1f18', skyBot: '#1d472b', hill1: '#14331f', hill2: '#0b1f13', glow: '#96e64a' },
       geo:     { skyTop: '#1f160d', skyBot: '#4a3217', hill1: '#2e200f', hill2: '#1a1208', glow: '#ffc64a' },
       anemo:   { skyTop: '#0d1b2e', skyBot: '#1b3d4f', hill1: '#122938', hill2: '#091721', glow: '#5cf2b8' }
@@ -138,7 +139,7 @@ class BannerSceneRenderer {
       });
     } else {
       // Featured 5* Hero + 3 Featured 4* Companions
-      const mainId = this.banner.featured5[0];
+      const mainId = this.mainId;
       const mainItem = ITEMS[mainId];
       if (mainItem) {
         // Pixel glow pedestal under hero
@@ -158,11 +159,20 @@ class BannerSceneRenderer {
           ctx.drawImage(spr, 106, 20 + bob5, 50, 60);
         }
       }
-      this.banner.featured4.slice(0, 3).forEach((id, i) => {
+      const multiverse = this.banner.pityGroup === 'multiverse';
+      const companions = multiverse
+        ? this.banner.featured5.filter(id => id !== mainId).slice(0, 5) : this.banner.featured4.slice(0, 3);
+      companions.forEach((id, i) => {
         const item = ITEMS[id];
         if (!item) return;
         const spr = getSpriteCanvas(item.sprite, item);
-        ctx.drawImage(spr, [51, 78, 161][i], 54 + (i % 2 === 0 ? bob4 : -bob4), 25, 30);
+        const bob = i % 2 === 0 ? bob4 : -bob4;
+        if (multiverse) {
+          const width = 30 * spr.width / spr.height;
+          ctx.drawImage(spr, [43, 68, 92, 161, 181][i] - width / 2, 54 + bob, width, 30);
+        } else {
+          ctx.drawImage(spr, [51, 78, 161][i], 54 + bob, 25, 30);
+        }
       });
     }
   }

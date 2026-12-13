@@ -1,6 +1,7 @@
 // Genshin Impact 2D Pixel Wish Simulator - Exact Wish RNG & Persistence Engine
 
 const SAVE_KEY = 'genshin_2d_pixel_wish_save_v1';
+const LEGACY_CROSSOVER_BANNERS = new Set(['banner_gojo', 'banner_kakashi', 'banner_naruto']);
 
 function createDefaultSave() {
   return {
@@ -14,8 +15,10 @@ function createDefaultSave() {
     stardust: 0,
     topUpUsed: {},
     chartedWeapon: 'homa',
+    chartedCrossover: null,
     pity: {
       char:     { pity5: 0, pity4: 0, guaranteed5: false, guaranteed4: false, lossStreak5: 0 },
+      multiverse: { pity5: 0, pity4: 0, guaranteed4: false, fatePoints: 0 },
       weapon:   { pity5: 0, pity4: 0, guaranteed5: false, guaranteed4: false, fatePoints: 0 },
       standard: { pity5: 0, pity4: 0 }
     },
@@ -73,13 +76,20 @@ class GachaEngine {
         artifacts: Array.isArray(parsed.artifacts) ? parsed.artifacts : [],
         equippedArtifactPieces: parsed.equippedArtifactPieces || {},
         materials: { ...def.materials, ...(parsed.materials || {}) },
+        history: Array.isArray(parsed.history) ? parsed.history.map(row =>
+          LEGACY_CROSSOVER_BANNERS.has(row?.bannerId) ? { ...row, pityGroup: 'multiverse' } : row) : [],
         pity: {
           char: { ...def.pity.char, ...(parsed.pity?.char || {}) },
+          multiverse: { ...def.pity.multiverse, ...(parsed.pity?.multiverse || {}) },
           weapon: { ...def.pity.weapon, ...(parsed.pity?.weapon || {}) },
           standard: { ...def.pity.standard, ...(parsed.pity?.standard || {}) },
         },
         stats: { ...def.stats, ...(parsed.stats || {}) }
       };
+      const multiverse = BANNERS.find(banner => banner.pityGroup === 'multiverse');
+      if (!multiverse.featured5.includes(merged.chartedCrossover)) merged.chartedCrossover = null;
+      merged.pity.multiverse.fatePoints =
+        merged.chartedCrossover && Number(merged.pity.multiverse.fatePoints) >= 1 ? 1 : 0;
       // Migrate older saves: convert duplicate inventory counts into selectable Constellation Shards
       if (!parsed.constellations && !parsed.constellationShards && merged.inventory) {
         for (const [id, count] of Object.entries(merged.inventory)) {
@@ -166,6 +176,16 @@ class GachaEngine {
     return arr[Math.floor(Math.random() * arr.length)];
   }
 
+  setCrossoverTarget(itemId) {
+    const banner = BANNERS.find(b => b.pityGroup === 'multiverse');
+    if (itemId !== null && !banner.featured5.includes(itemId)) return false;
+    if (this.state.chartedCrossover === itemId) return false;
+    this.state.chartedCrossover = itemId;
+    this.state.pity.multiverse.fatePoints = 0;
+    this.save();
+    return true;
+  }
+
   rollOnce(banner) {
     const group = banner.pityGroup;
     const pityState = this.state.pity[group];
@@ -224,6 +244,13 @@ class GachaEngine {
             }
           }
         }
+      } else if (group === 'multiverse') {
+        const selected = this.state.chartedCrossover;
+        const target = banner.featured5.includes(selected) ? selected : null;
+        const guaranteed = target !== null && pityState.fatePoints >= 1;
+        itemId = guaranteed ? target : this.pickRandom(banner.featured5);
+        pityState.fatePoints = target && itemId !== target ? 1 : 0;
+        resultTag = guaranteed ? 'epitomized' : 'featured';
       } else if (group === 'weapon') {
         const charted = this.state.chartedWeapon;
         if (charted && pityState.fatePoints >= 1) {
@@ -263,7 +290,7 @@ class GachaEngine {
       pityState.pity5 = pityState.pity5 + 1;
       pityState.pity4 = 0;
 
-      if (group === 'char') {
+      if (group === 'char' || group === 'multiverse') {
         if (pityState.guaranteed4 || Math.random() < 0.5) {
           itemId = this.pickRandom(banner.featured4);
           pityState.guaranteed4 = false;

@@ -11,8 +11,6 @@ function getKakashiFrame(direction = 'down', state = 'idle', tick = 0) {
 }
 
 const KAKASHI_TIMING = {
-  skillCooldown: 9 * 60,
-  burstCooldown: 18 * 60,
   infusion: 4 * 60,
   mark: 5 * 60,
   warpCharge: 20,
@@ -25,8 +23,6 @@ const KAKASHI_VIOLET = '#b28bf7';
 class KakashiCombat {
   constructor(world) {
     this.world = world;
-    this.skillCooldown = 0;
-    this.burstCooldown = 0;
     this.combo = 0;
     this.comboExpires = 0;
     this.pose = null;
@@ -127,7 +123,6 @@ class KakashiCombat {
   }
 
   raikiri() {
-    if (this.skillCooldown > 0) return;
     const { player, enemies, engine } = this.world;
     const dir = getFacingAxis(player.facingDir);
     const startX = player.x;
@@ -147,7 +142,6 @@ class KakashiCombat {
     player.eTimer = KAKASHI_TIMING.infusion;
     player.attackTimer = Math.max(player.attackTimer, 13);
     player.shakeTimer = Math.max(player.shakeTimer, 7);
-    this.skillCooldown = KAKASHI_TIMING.skillCooldown;
     this.setPose('skill', 18);
     this.addAction('lightning', startX, startY, dir, 15, { targetX: player.x, targetY: player.y });
     const profile = this.damageProfile();
@@ -170,7 +164,6 @@ class KakashiCombat {
   }
 
   kamui() {
-    if (this.burstCooldown > 0) return false;
     const { player, enemies } = this.world;
     const dir = getFacingAxis(player.facingDir);
     let target = null;
@@ -197,7 +190,6 @@ class KakashiCombat {
         y = nextY;
       }
     }
-    this.burstCooldown = KAKASHI_TIMING.burstCooldown;
     player.attackTimer = Math.max(player.attackTimer, 18);
     this.setPose('skill', 22);
     this.addAction('kamui', x, y, dir, 34, { profile: this.damageProfile() });
@@ -237,8 +229,6 @@ class KakashiCombat {
   }
 
   update() {
-    if (this.skillCooldown > 0) this.skillCooldown--;
-    if (this.burstCooldown > 0) this.burstCooldown--;
     for (let i = this.actions.length - 1; i >= 0; i--) {
       const action = this.actions[i];
       if (action.type === 'shuriken') this.updateShuriken(action);

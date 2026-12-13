@@ -184,8 +184,6 @@ class StarterWorldMap {
       attackDuration: 12,
       attackCombo: 0,
       eTimer: 0,       // Active E infusion frames (540 = 9s)
-      eCooldown: 0,    // 0s cooldown
-      qCooldown: 0,    // 0s cooldown
       salonTimer: 0,   // Furina E Salon Solitaire active frames (720 = 12s)
       singerTimer: 0,  // Furina Pneuma Singer of Many Waters healing pet (900 = 15s)
       furinaPneuma: false, // Furina Arkhe state (false = Ousia, true = Pneuma)
@@ -221,12 +219,15 @@ class StarterWorldMap {
       infiniteVoidTimer: 0,    // 5s (300 frames) Domain Expansion
       infiniteVoidDomain: null,// Fixed { x, y, r } circle in world space
       gojoPunchStyle: 'two_hand',
+      gojoPose: null,
       gojoBlackFlashCharges: null,
       gojoBlackFlashCd: 0,
       gojoLastWpnId: null,
       blackFlashDimTimer: 0,
       mousePointer: null,
       hutaoDashHideTimer: 0,   // Hide Hu Tao sprite during Charged Attack butterfly dash
+      hutaoPose: null,
+      hutaoComboEnd: -1,
       shakeTimer: 0
     };
 
@@ -240,6 +241,10 @@ class StarterWorldMap {
     this.mapStateCache = {};
     this.portalCooldown = 0;
     this.kakashi = new KakashiCombat(this);
+    this.naruto = new NarutoCombat(this);
+    this.broly = new BrolyCombat(this);
+    this.sukuna = new SukunaCombat(this);
+    this.sasuke = new SasukeCombat(this);
 
     // Flying Miniature Paimon Companion!
     this.paimon = {
@@ -376,10 +381,18 @@ class StarterWorldMap {
     this.effects = [];
     this.floatingTexts = [];
     this.kakashi.clearActions();
+    this.naruto.clearActions();
+    this.broly.clearActions();
+    this.sukuna.clearActions();
+    this.sasuke.clearActions();
     this.player.raidenPose = null;
     this.player.raidenComboEnd = -1;
     this.player.furinaPose = null;
     this.player.furinaComboEnd = -1;
+    this.player.gojoPose = null;
+    this.player.hutaoPose = null;
+    this.player.hutaoComboEnd = -1;
+    this.player.hutaoDashHideTimer = 0;
     this.cancelNahidaAim();
     this.player.nahidaPose = null;
     this.player.nahidaComboEnd = -1;
@@ -400,7 +413,8 @@ class StarterWorldMap {
 
   isCompletedChar(id) {
     return id === 'aether' || id === 'lumine' || id === 'hutao' || id === 'raiden' ||
-      id === 'furina' || id === 'nahida' || id === 'gojo' || id === 'kakashi';
+      id === 'furina' || id === 'nahida' || id === 'gojo' || id === 'kakashi' || id === 'naruto' ||
+      id === 'broly' || id === 'sukuna' || id === 'sasuke';
   }
 
   getPartyRoster() {
@@ -498,19 +512,28 @@ class StarterWorldMap {
       this.partyHp[this.activeCharId] = this.player.hp;
     }
     const ch = ITEMS[charId] || STARTER_TRAVELER;
-    if (this.activeCharId !== ch.id) {
+    const switched = this.activeCharId !== ch.id;
+    if (switched) {
+      this.naruto.clearPose();
+      this.broly.clearPose();
+      this.sukuna.clearPose();
+      this.sasuke.clearPose();
       this.player.musouTimer = 0;
       this.player.raidenPose = null;
       this.player.raidenComboEnd = -1;
       this.player.furinaPose = null;
       this.player.furinaComboEnd = -1;
+      this.player.gojoPose = null;
+      this.player.hutaoPose = null;
+      this.player.hutaoComboEnd = -1;
+      this.player.hutaoDashHideTimer = 0;
       this.cancelNahidaAim();
       this.player.nahidaPose = null;
       this.player.nahidaComboEnd = -1;
     }
     this.activeCharId = ch.id;
     this.kakashi.clearPose();
-    this.player.eTimer = 0;
+    if (switched || ch.id !== 'hutao') this.player.eTimer = 0;
     const st = this.engine.getCharacterStats(ch);
     this.player.maxHp = st.hp;
     this.player.hp = this.partyHp[ch.id] !== undefined ? Math.max(1, Math.min(st.hp, this.partyHp[ch.id])) : st.hp;
@@ -548,7 +571,7 @@ class StarterWorldMap {
           }
         }
       } else if (e.code === 'KeyQ') {
-        this.castBurstQ();
+        if (!e.repeat) this.castBurstQ();
       } else if (e.code === 'KeyF') {
         this.interact();
       } else if (['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(e.code)) {
@@ -587,6 +610,11 @@ class StarterWorldMap {
       const clickedEnemy = this.enemies.find(en => en.respawnTimer === 0 && Math.hypot(en.x - wx, (en.y - 6) - wy) < 22);
       if (clickedEnemy && Math.hypot(clickedEnemy.x - this.player.x, clickedEnemy.y - this.player.y) < 42) {
         this.player.facingLeft = clickedEnemy.x < this.player.x;
+        if (['naruto', 'broly', 'sukuna', 'sasuke'].includes(this.activeCharId)) {
+          const dx = clickedEnemy.x - this.player.x;
+          const dy = clickedEnemy.y - this.player.y;
+          this.player.facingDir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+        }
         this.normalAttack();
         return;
       }
@@ -609,7 +637,7 @@ class StarterWorldMap {
 
   startNahidaAim(input) {
     const p = this.player;
-    if (!this.isVisible() || this.getActiveChar().id !== 'nahida' || p.nahidaHoldE || p.eCooldown > 0) return false;
+    if (!this.isVisible() || this.getActiveChar().id !== 'nahida' || p.nahidaHoldE) return false;
     p.nahidaHoldE = true;
     p.nahidaHoldFrames = 0;
     p.nahidaAimInput = input;
@@ -629,7 +657,7 @@ class StarterWorldMap {
 
   finishNahidaAim() {
     if (!this.player.nahidaHoldE) return;
-    if (this.getActiveChar().id === 'nahida' && this.isVisible() && !this.player.eCooldown) {
+    if (this.getActiveChar().id === 'nahida' && this.isVisible()) {
       if (this.player.nahidaHoldFrames >= NAHIDA_AIM_DELAY) {
         this.updateNahidaAim();
         this.releaseNahidaHoldE();
@@ -696,12 +724,24 @@ class StarterWorldMap {
       furinaGuest: msg.furinaGuest === 'salon' || msg.furinaGuest === 'singer' ? msg.furinaGuest : '',
       furinaFanfare: Math.max(0, Math.min(300, Number(msg.furinaFanfare) || 0))
     };
+    const gojoUnmasked = msg.charId === 'gojo' && !!msg.gojoUnmasked;
+    const hutaoInfused = msg.charId === 'hutao' && !!msg.hutaoInfused;
+    const hutaoWeapon = msg.charId === 'hutao' && ITEMS[msg.hutaoWeapon]?.weaponType === 'polearm' ? msg.hutaoWeapon : 'homa';
     const existing = this.remotePlayers.get(msg.senderId);
     if (existing) {
       if (existing.charId !== msg.charId) {
+        existing.sasukePose = null;
+        existing.sukunaPose = null;
+        existing.brolyPose = null;
+        existing.brolyRevealAt = 0;
+        existing.narutoPose = null;
+        existing.narutoRevealAt = 0;
         existing.raidenPose = null;
         existing.nahidaPose = null;
         existing.furinaPose = null;
+        existing.gojoPose = null;
+        existing.hutaoPose = null;
+        existing.hutaoHideUntil = 0;
       }
       existing.tx = msg.x;
       existing.ty = msg.y;
@@ -713,6 +753,12 @@ class StarterWorldMap {
       existing.facingDir = msg.facingDir || 'down';
       existing.moving = !!msg.moving;
       existing.running = !!msg.running;
+      existing.narutoSage = msg.charId === 'naruto' && !!msg.narutoSage;
+      existing.brolySuper = msg.charId === 'broly' && !!msg.brolySuper;
+      existing.sasukeSusanoo = msg.charId === 'sasuke' && msg.sasukeSusanoo === true;
+      existing.gojoUnmasked = gojoUnmasked;
+      existing.hutaoInfused = hutaoInfused;
+      existing.hutaoWeapon = hutaoWeapon;
       Object.assign(existing, raidenVisuals, furinaVisuals);
       existing.lastSeen = Date.now();
     } else {
@@ -730,6 +776,12 @@ class StarterWorldMap {
         facingDir: msg.facingDir || 'down',
         moving: !!msg.moving,
         running: !!msg.running,
+        narutoSage: msg.charId === 'naruto' && !!msg.narutoSage,
+        brolySuper: msg.charId === 'broly' && !!msg.brolySuper,
+        sasukeSusanoo: msg.charId === 'sasuke' && msg.sasukeSusanoo === true,
+        gojoUnmasked,
+        hutaoInfused,
+        hutaoWeapon,
         ...raidenVisuals,
         ...furinaVisuals,
         chatText: '',
@@ -757,6 +809,22 @@ class StarterWorldMap {
       this.kakashi.receive(msg);
       return;
     }
+    if (msg.charId === 'naruto') {
+      this.naruto.receive(msg);
+      return;
+    }
+    if (msg.charId === 'broly') {
+      this.broly.receive(msg);
+      return;
+    }
+    if (msg.charId === 'sukuna') {
+      this.sukuna.receive(msg);
+      return;
+    }
+    if (msg.charId === 'sasuke') {
+      this.sasuke.receive(msg);
+      return;
+    }
     if (msg.charId === 'raiden') {
       this.renderRemoteRaidenAction(msg);
       return;
@@ -768,6 +836,29 @@ class StarterWorldMap {
     if (msg.charId === 'furina') {
       this.renderRemoteFurinaAction(msg);
       return;
+    }
+    if (msg.charId === 'hutao') {
+      this.renderRemoteHuTaoAction(msg);
+      return;
+    }
+    if (msg.charId === 'gojo') {
+      if (!Number.isFinite(msg.x) || !Number.isFinite(msg.y)) return;
+      const remote = this.remotePlayers.get(msg.senderId);
+      const state = { attack: 'attack', charged: 'charged', skillE: 'skill', burstQ: 'burst' }[msg.action];
+      if (remote && typeof state === 'string') {
+        remote.gojoPose = {
+          state, start: this.tick, duration: state === 'burst' ? 26 : state === 'skill' ? 18 : 12,
+          direction: msg.facingDir || (msg.facingLeft ? 'left' : 'right')
+        };
+      }
+      if (state === 'attack' || state === 'charged') {
+        const dir = msg.facingLeft ? -1 : 1;
+        this.effects.push({
+          type: 'ring', x: msg.x + dir * 15, y: msg.y - 8, r: 2, maxR: 18,
+          color: state === 'charged' ? '#ff2e4c' : '#58d8ff', life: 12, maxLife: 12
+        });
+        return;
+      }
     }
     const ch = ITEMS[msg.charId] || ITEMS.hutao;
     const el = ch.element || 'anemo';
@@ -946,6 +1037,51 @@ class StarterWorldMap {
     }
   }
 
+  renderRemoteHuTaoAction(msg) {
+    if (!Number.isFinite(msg.x) || !Number.isFinite(msg.y)) return;
+    const direction = msg.facingDir || (msg.facingLeft ? 'left' : 'right');
+    const axis = getFacingAxis(direction);
+    const remote = this.remotePlayers.get(msg.senderId);
+    const combo = Math.max(0, Math.min(5, Math.floor(Number(msg.combo) || 0)));
+    let state;
+    let duration;
+    switch (msg.action) {
+      case 'attack':
+      case 'charged': {
+        state = msg.action;
+        const charged = state === 'charged';
+        const infused = typeof msg.infused === 'boolean' ? msg.infused : !!remote?.hutaoInfused;
+        duration = charged ? 16 : combo === 5 ? 14 : 12;
+        if (charged && infused) {
+          const startX = Number.isFinite(msg.startX) ? msg.startX : msg.x;
+          const startY = Number.isFinite(msg.startY) ? msg.startY : msg.y;
+          this.spawnHuTaoThrust(startX, startY, msg.x, msg.y, direction);
+          if (remote && (startX !== msg.x || startY !== msg.y)) remote.hutaoHideUntil = this.tick + 6;
+        } else {
+          this.slashes.push({
+            x: msg.x + axis.x * 14, y: msg.y - 8 + axis.y * 14, angle: Math.atan2(axis.y, axis.x), combo,
+            color: infused ? '#ff6b4a' : '#e8f4ff', infused, charged, life: 12, maxLife: 12
+          });
+        }
+        break;
+      }
+      case 'skillE':
+        state = 'skill';
+        duration = 20;
+        this.spawnHuTaoSkillVisuals(msg.x, msg.y);
+        if (remote) remote.hutaoInfused = true;
+        break;
+      case 'burstQ':
+        state = 'burst';
+        duration = 28;
+        this.spawnHuTaoBurstVisuals(msg.x, msg.y, direction);
+        break;
+      default:
+        return;
+    }
+    if (remote) remote.hutaoPose = { state, start: this.tick, duration, direction, combo };
+  }
+
   setDpad(dx, dy) {
     this.dpadDir.dx = dx;
     this.dpadDir.dy = dy;
@@ -997,21 +1133,40 @@ class StarterWorldMap {
       this.kakashi.normal();
       return;
     }
+    if (ch.id === 'naruto') {
+      this.naruto.normal();
+      return;
+    }
+    if (ch.id === 'broly') {
+      this.broly.normal();
+      return;
+    }
+    if (ch.id === 'sukuna') {
+      this.sukuna.normal();
+      return;
+    }
+    if (ch.id === 'sasuke') {
+      this.sasuke.normal();
+      return;
+    }
     const isNahida = ch.id === 'nahida';
     if (isNahida && this.player.nahidaHoldE) return;
     if ((this.player.anemoPalmTimer || 0) > 0 && (ch.id === 'aether' || ch.id === 'lumine')) return;
     const isRaiden = ch.id === 'raiden';
     const isFurina = ch.id === 'furina';
-    const directionalMelee = isRaiden || isFurina;
+    const isHuTao = ch.id === 'hutao';
+    const directionalMelee = isRaiden || isFurina || isHuTao;
     const isMusou = isRaiden && this.player.musouTimer > 0;
     const isInfused = this.player.eTimer > 0 || isMusou || ch.weaponType === 'catalyst';
     const elColor = isInfused ? (ELEMENTS[ch.element]?.color || '#ff5733') : '#e8f4ff';
 
     if ((isRaiden && this.tick > this.player.raidenComboEnd) ||
         (isFurina && this.tick > this.player.furinaComboEnd) ||
+        (isHuTao && this.tick > this.player.hutaoComboEnd) ||
         (isNahida && this.tick > this.player.nahidaComboEnd)) this.player.attackCombo = -1;
-    this.player.attackCombo = (this.player.attackCombo + 1) % (isRaiden ? 5 : isNahida || isFurina ? 4 : 3);
-    const finisher = (isRaiden && this.player.attackCombo === 4) || (isFurina && this.player.attackCombo === 3);
+    const comboLength = isHuTao ? 6 : isRaiden ? 5 : isNahida || isFurina ? 4 : 3;
+    this.player.attackCombo = (this.player.attackCombo + 1) % comboLength;
+    const finisher = directionalMelee && this.player.attackCombo === comboLength - 1;
     this.player.attackTimer = (isMusou ? 10 : this.player.attackDuration) + (finisher ? 2 : 0);
     if (isRaiden) {
       this.player.raidenComboEnd = this.tick + 42;
@@ -1020,6 +1175,10 @@ class StarterWorldMap {
     if (isFurina) {
       this.player.furinaComboEnd = this.tick + 42;
       this.setFurinaPose('attack', this.player.attackTimer);
+    }
+    if (isHuTao) {
+      this.player.hutaoComboEnd = this.tick + 42;
+      this.setHuTaoPose('attack', this.player.attackTimer);
     }
     const dir = this.player.facingLeft ? -1 : 1;
     const axis = directionalMelee ? getFacingAxis(this.player.facingDir) : { x: dir, y: 0 };
@@ -1110,6 +1269,7 @@ class StarterWorldMap {
       }
       if (nearest) this.player.facingLeft = nearest.x < this.player.x;
       const gDir = this.player.facingLeft ? -1 : 1;
+      this.setGojoPose('attack', this.player.attackTimer, gDir < 0 ? 'left' : 'right');
       const st = this.engine.getCharacterStats(ch);
       const fanfareMult = this.getFanfareMult();
       const hitX = this.player.x + gDir * 15;
@@ -1129,6 +1289,7 @@ class StarterWorldMap {
           this.damageEnemy(en, dmg, 'electro', isCrit, false);
         }
       }
+      this.sendGojoMelee('attack');
       return;
     }
 
@@ -1146,13 +1307,13 @@ class StarterWorldMap {
       maxLife: isMusou ? 12 : 10
     });
 
-    if (isInfused && ch.id === 'hutao') {
+    if (isInfused && isHuTao) {
       this.effects.push({
         type: 'butterfly',
-        x: this.player.x + dir * 14,
-        y: this.player.y - 12,
-        vx: dir * 0.7,
-        vy: -0.4,
+        x: this.player.x + axis.x * 14,
+        y: this.player.y - 12 + axis.y * 14,
+        vx: axis.x * 0.7,
+        vy: axis.y * 0.7 - 0.4,
         life: 20
       });
     }
@@ -1201,7 +1362,8 @@ class StarterWorldMap {
       this.callbacks.onCoopAction('attack', {
         x: this.player.x, y: this.player.y, facingLeft: this.player.facingLeft, facingDir: this.player.facingDir,
         charId: ch.id, combo: this.player.attackCombo, musou: isMusou, mapId: this.currentMapId,
-        ...(isFurina ? { pneuma: this.player.furinaPneuma, infused: isInfused } : {})
+        ...(isFurina ? { pneuma: this.player.furinaPneuma, infused: isInfused } : {}),
+        ...(isHuTao ? { infused: isInfused } : {})
       });
     }
   }
@@ -1211,6 +1373,22 @@ class StarterWorldMap {
     const ch = this.getActiveChar();
     if (ch.id === 'kakashi') {
       this.kakashi.charged();
+      return;
+    }
+    if (ch.id === 'naruto') {
+      this.naruto.charged();
+      return;
+    }
+    if (ch.id === 'broly') {
+      this.broly.charged();
+      return;
+    }
+    if (ch.id === 'sukuna') {
+      this.sukuna.charged();
+      return;
+    }
+    if (ch.id === 'sasuke') {
+      this.sasuke.charged();
       return;
     }
     const isNahida = ch.id === 'nahida';
@@ -1228,7 +1406,8 @@ class StarterWorldMap {
 
     const isRaiden = ch.id === 'raiden';
     const isFurina = ch.id === 'furina';
-    const directionalMelee = isRaiden || isFurina;
+    const isHuTao = ch.id === 'hutao';
+    const directionalMelee = isRaiden || isFurina || isHuTao;
     const isMusou = isRaiden && this.player.musouTimer > 0;
     const isInfused = this.player.eTimer > 0 || isMusou || ch.weaponType === 'catalyst' || ch.weaponType === 'bow';
     const el = ch.element || 'pyro';
@@ -1247,6 +1426,10 @@ class StarterWorldMap {
     if (isFurina) {
       this.player.furinaComboEnd = -1;
       this.setFurinaPose('charged', this.player.attackTimer);
+    }
+    if (isHuTao) {
+      this.player.hutaoComboEnd = -1;
+      this.setHuTaoPose('charged', this.player.attackTimer);
     }
 
     const fanfareMult = this.getFanfareMult();
@@ -1363,11 +1546,8 @@ class StarterWorldMap {
     const startX = this.player.x;
     const startY = this.player.y;
     const isPolearmDash = ch.weaponType === 'polearm' && !isMusou;
-    const isHuTaoPyroCA = ch.id === 'hutao' && this.player.eTimer > 0;
-    if (ch.id === 'hutao') {
-      this.player.hutaoDashHideTimer = 14; // Hide Hu Tao into butterflies/flame during Charged Attack!
-    }
-    const dashDist = isHuTaoPyroCA ? 32 : ch.id === 'hutao' ? 26 : isPolearmDash ? 22 : isMusou ? 12 : 8;
+    const isHuTaoPyroCA = isHuTao && this.player.eTimer > 0;
+    const dashDist = isHuTaoPyroCA ? 32 : isHuTao ? 26 : isPolearmDash ? 22 : isMusou ? 12 : 8;
     const steps = Math.max(1, Math.floor(dashDist / 4));
     const voidDomain = directionalMelee && this.player.infiniteVoidTimer > 0 ? this.player.infiniteVoidDomain : null;
     for (let s = 0; s < steps; s++) {
@@ -1377,22 +1557,22 @@ class StarterWorldMap {
       if (this.canStandAt(nx, ny)) {
         this.player.x = nx;
         this.player.y = ny;
-        if (ch.id === 'hutao' && s % 2 === 0) {
+        if (isHuTaoPyroCA && s % 2 === 0) {
           this.effects.push({
             type: 'butterfly',
             x: this.player.x,
             y: this.player.y - 10,
-            vx: -dir * 0.35,
-            vy: -0.35,
+            vx: -axis.x * 0.35,
+            vy: -0.35 - axis.y * 0.35,
             life: 24
           });
         }
         if (isHuTaoPyroCA) {
           this.particles.push({
-            x: this.player.x - dir * 2,
-            y: this.player.y - 6 + (Math.random() * 6 - 3),
-            vx: -dir * 0.6,
-            vy: -0.35 - Math.random() * 0.4,
+            x: this.player.x - axis.x * 2,
+            y: this.player.y - 6 - axis.y * 2 + (Math.random() * 6 - 3),
+            vx: -axis.x * 0.6,
+            vy: -axis.y * 0.6 - 0.35 - Math.random() * 0.4,
             color: Math.random() < 0.5 ? '#ff5526' : '#ffd452',
             size: 2,
             life: 16
@@ -1405,19 +1585,9 @@ class StarterWorldMap {
 
     // Visual Slashes
     if (isHuTaoPyroCA) {
-      // Hu Tao E + Charged Attack: Blazing Pyro Spear Thrust!
+      if (startX !== this.player.x || startY !== this.player.y) this.player.hutaoDashHideTimer = 6;
       this.player.shakeTimer = 9;
-      this.effects.push({
-        type: 'hutao_fire_thrust',
-        x0: startX,
-        x1: this.player.x + dir * 26,
-        y: this.player.y - 8,
-        dir,
-        life: 18,
-        maxLife: 18
-      });
-      this.effects.push({ type: 'ring', x: this.player.x + dir * 16, y: this.player.y - 6, r: 4, maxR: 34, color: '#ff5526', life: 14, maxLife: 14 });
-      this.spawnElementalBurst(this.player.x + dir * 16, this.player.y - 8, 'pyro', 20);
+      this.spawnHuTaoThrust(startX, startY, this.player.x, this.player.y, this.player.facingDir);
       pixelAudio.playTone(520, 0.1, 'sawtooth', 0.06, 0);
       pixelAudio.playTone(880, 0.12, 'square', 0.05, 0.03);
     } else if (isMusou) {
@@ -1492,13 +1662,67 @@ class StarterWorldMap {
       this.callbacks.onCoopAction('charged', {
         x: this.player.x, y: this.player.y, facingLeft: this.player.facingLeft, facingDir: this.player.facingDir,
         charId: ch.id, musou: isMusou, mapId: this.currentMapId,
-        ...(isFurina ? { pneuma: this.player.furinaPneuma, infused: isInfused } : {})
+        ...(isFurina ? { pneuma: this.player.furinaPneuma, infused: isInfused } : {}),
+        ...(isHuTao ? { infused: isHuTaoPyroCA, startX, startY } : {})
       });
     }
   }
 
   setFurinaPose(state, duration) {
     this.player.furinaPose = { state, start: this.tick, duration, direction: this.player.facingDir };
+  }
+
+  setHuTaoPose(state, duration) {
+    const p = this.player;
+    p.hutaoPose = { state, duration, start: this.tick, direction: p.facingDir, combo: p.attackCombo };
+  }
+
+  spawnHuTaoThrust(startX, startY, x, y, direction) {
+    const axis = getFacingAxis(direction);
+    const distance = Math.min(32, Math.max(0, (x - startX) * axis.x + (y - startY) * axis.y));
+    this.effects.push({
+      type: 'hutao_fire_thrust', x: startX, y: startY - 8, length: distance + 26,
+      angle: Math.atan2(axis.y, axis.x), life: 18, maxLife: 18
+    });
+    const fx = x + axis.x * 16;
+    const fy = y - 8 + axis.y * 16;
+    this.effects.push({ type: 'ring', x: fx, y: fy, r: 4, maxR: 34, color: '#ff5526', life: 14, maxLife: 14 });
+    this.spawnElementalBurst(fx, fy, 'pyro', 20);
+  }
+
+  spawnHuTaoSkillVisuals(x, y) {
+    for (let i = 0; i < 6; i++) {
+      const ang = Math.PI * 2 * i / 6;
+      this.effects.push({
+        type: 'butterfly',
+        x: x + Math.cos(ang) * 14, y: y - 10 + Math.sin(ang) * 10,
+        vx: Math.cos(ang) * 0.55, vy: Math.sin(ang) * 0.45 - 0.25, life: 32
+      });
+    }
+    this.effects.push({ type: 'ring', x, y: y - 6, r: 4, maxR: 34, color: '#ff4d2e', life: 16, maxLife: 16 });
+    this.spawnElementalBurst(x, y - 8, 'pyro', 22);
+  }
+
+  spawnHuTaoBurstVisuals(x, y, direction) {
+    const axis = getFacingAxis(direction);
+    this.effects.push({
+      type: 'boo_tao_burst', x, y: y - 10, dir: axis.x < 0 ? -1 : 1,
+      angle: Math.atan2(axis.y, axis.x), life: 44, maxLife: 44
+    });
+    this.effects.push({ type: 'ring', x, y: y - 6, r: 6, maxR: 64, color: '#ff3b24', life: 24, maxLife: 24 });
+    this.effects.push({ type: 'ring', x, y: y - 6, r: 2, maxR: 48, color: '#ffd452', life: 20, maxLife: 20 });
+    this.spawnElementalBurst(x, y - 10, 'pyro', 34);
+  }
+
+  setGojoPose(state, duration, direction) {
+    this.player.gojoPose = { state, start: this.tick, duration, direction };
+  }
+
+  sendGojoMelee(action) {
+    const p = this.player;
+    this.callbacks.onCoopAction?.(action, {
+      x: p.x, y: p.y, facingLeft: p.facingLeft, facingDir: p.gojoPose.direction, charId: 'gojo', mapId: this.currentMapId
+    });
   }
 
   switchFurinaArkhe() {
@@ -1549,6 +1773,7 @@ class StarterWorldMap {
 
     this.player.attackTimer = 10;
     this.player.gojoPunchStyle = 'one_hand';
+    this.setGojoPose('charged', 10, dir < 0 ? 'left' : 'right');
     this.player.blackFlashDimTimer = 24;
     this.player.shakeTimer = 10;
 
@@ -1570,6 +1795,7 @@ class StarterWorldMap {
     this.addFloatingText(this.player.x, this.player.y - 28, lang === 'vi' ? `⚡ HẮC THIỂM! (${remCharges}/${maxBf})` : `⚡ BLACK FLASH! (${remCharges}/${maxBf})`, '#ff3858');
     pixelAudio.playTone(190, 0.14, 'sawtooth', 0.08, 0);
     pixelAudio.playTone(580, 0.1, 'square', 0.05, 0.02);
+    this.sendGojoMelee('charged');
 
     for (const en of this.enemies) {
       if (en.respawnTimer !== 0) continue;
@@ -1586,8 +1812,23 @@ class StarterWorldMap {
       this.kakashi.raikiri();
       return;
     }
+    if (ch.id === 'naruto') {
+      this.naruto.castSkill();
+      return;
+    }
+    if (ch.id === 'broly') {
+      this.broly.castSkill();
+      return;
+    }
+    if (ch.id === 'sukuna') {
+      this.sukuna.castSkill();
+      return;
+    }
+    if (ch.id === 'sasuke') {
+      this.sasuke.castSkill();
+      return;
+    }
     const lang = this.engine.state.lang;
-    this.player.eCooldown = 0; // 0s cooldown for all characters
 
     if (ch.id === 'hutao') {
       // Hu Tao: Guide to Afterlife (consumes 30% current HP, Pyro infusion for 9s)
@@ -1598,20 +1839,8 @@ class StarterWorldMap {
       }
       this.player.eTimer = 540; // 9s
       this.player.shakeTimer = 6;
-
-      for (let i = 0; i < 6; i++) {
-        const ang = (Math.PI * 2 * i) / 6;
-        this.effects.push({
-          type: 'butterfly',
-          x: this.player.x + Math.cos(ang) * 14,
-          y: this.player.y - 10 + Math.sin(ang) * 10,
-          vx: Math.cos(ang) * 0.55,
-          vy: Math.sin(ang) * 0.45 - 0.25,
-          life: 32
-        });
-      }
-      this.effects.push({ type: 'ring', x: this.player.x, y: this.player.y - 6, r: 4, maxR: 34, color: '#ff4d2e', life: 16, maxLife: 16 });
-      this.spawnElementalBurst(this.player.x, this.player.y - 8, 'pyro', 22);
+      this.setHuTaoPose('skill', 20);
+      this.spawnHuTaoSkillVisuals(this.player.x, this.player.y);
       this.addFloatingText(this.player.x, this.player.y - 26, lang === 'vi' ? 'Điệp Dẫn Lai Sinh!' : 'Paramita Papilio!', '#ff6b4a');
       pixelAudio.playTone(587.33, 0.12, 'square', 0.07, 0);
       pixelAudio.playTone(880, 0.16, 'triangle', 0.07, 0.06);
@@ -1715,8 +1944,8 @@ class StarterWorldMap {
       pixelAudio.playTone(880, 0.18, 'triangle', 0.06, 0.06);
     } else if (ch.id === 'gojo') {
       // Gojo Satoru E: 3-stage combo (Red -> Blue -> Red+Blue Merge into Hollow Purple)
-      // Stage 1->2->3 delay: 0.5s (30f); Full E cooldown after Stage 3: 3s (180f)
       const dir = this.player.facingLeft ? -1 : 1;
+      this.setGojoPose('skill', 18, dir < 0 ? 'left' : 'right');
       const st = this.engine.getCharacterStats(ch);
       const isCrit = Math.random() * 100 < st.critRate;
       const stage = this.player.gojoEStage || 0;
@@ -1729,7 +1958,6 @@ class StarterWorldMap {
         // Lần 1: Đạn Đỏ (Thuật Thức Đảo Nghịch: Hách)
         let dmg = Math.round(26000 + st.em * 24);
         if (isCrit) dmg = Math.round(dmg * (1 + st.critDmg / 100));
-        this.player.eCooldown = 0;
         this.player.gojoEStage = 1;
         this.player.gojoEWindowTimer = 360;
         this.player.shakeTimer = 5;
@@ -1746,7 +1974,6 @@ class StarterWorldMap {
         // Lần 2: Đạn Xanh (Thuật Thức Thuận Chuyển: Thương)
         let dmg = Math.round(29000 + st.em * 26);
         if (isCrit) dmg = Math.round(dmg * (1 + st.critDmg / 100));
-        this.player.eCooldown = 0;
         this.player.gojoEStage = 2;
         this.player.gojoEWindowTimer = 360;
         this.player.shakeTimer = 5;
@@ -1763,7 +1990,6 @@ class StarterWorldMap {
         // Lần 3: Xanh + Đỏ hợp vào nhau -> Hư Thức: Tử (Hollow Purple) với sấm sét nổi bật!
         let dmg = Math.round(58000 + st.em * 40);
         if (isCrit) dmg = Math.round(dmg * (1 + st.critDmg / 100));
-        this.player.eCooldown = 0;
         this.player.gojoEStage = 0;
         this.player.gojoEWindowTimer = 0;
         this.player.shakeTimer = hasSixEyes ? 14 : 8;
@@ -1815,24 +2041,29 @@ class StarterWorldMap {
       if (this.kakashi.kamui()) this.player.raidenResolve = Math.min(60, this.player.raidenResolve + 15);
       return;
     }
+    if (ch.id === 'naruto') {
+      if (this.naruto.castBurst()) this.player.raidenResolve = Math.min(60, this.player.raidenResolve + 15);
+      return;
+    }
+    if (ch.id === 'broly') {
+      if (this.broly.castBurst()) this.player.raidenResolve = Math.min(60, this.player.raidenResolve + 15);
+      return;
+    }
+    if (ch.id === 'sukuna') {
+      if (this.sukuna.castBurst()) this.player.raidenResolve = Math.min(60, this.player.raidenResolve + 15);
+      return;
+    }
+    if (ch.id === 'sasuke') {
+      if (this.sasuke.castBurst()) this.player.raidenResolve = Math.min(60, this.player.raidenResolve + 15);
+      return;
+    }
     const lang = this.engine.state.lang;
-    this.player.qCooldown = 0; // 0s cooldown for all characters
 
     if (ch.id === 'hutao') {
       // Hu Tao: Spirit Soother (Boo Tao Ghost AoE + Heal per enemy hit!)
       this.player.shakeTimer = 14;
-
-      this.effects.push({
-        type: 'boo_tao_burst',
-        x: this.player.x,
-        y: this.player.y - 10,
-        dir: this.player.facingLeft ? -1 : 1,
-        life: 44,
-        maxLife: 44
-      });
-      this.effects.push({ type: 'ring', x: this.player.x, y: this.player.y - 6, r: 6, maxR: 64, color: '#ff3b24', life: 24, maxLife: 24 });
-      this.effects.push({ type: 'ring', x: this.player.x, y: this.player.y - 6, r: 2, maxR: 48, color: '#ffd452', life: 20, maxLife: 20 });
-      this.spawnElementalBurst(this.player.x, this.player.y - 10, 'pyro', 34);
+      this.setHuTaoPose('burst', 28);
+      this.spawnHuTaoBurstVisuals(this.player.x, this.player.y, this.player.facingDir);
       this.addFloatingText(this.player.x, this.player.y - 30, lang === 'vi' ? 'AN THẦN BÍ PHÁP!' : 'SPIRIT SOOTHER!', '#ff9248');
 
       [440, 587.33, 783.99, 1046.5].forEach((f, i) => {
@@ -1844,12 +2075,13 @@ class StarterWorldMap {
       let hitCount = 0;
       for (const en of this.enemies) {
         if (en.respawnTimer !== 0) continue;
+        if (en.kind === 'boss' && !this.isInBossZone(en)) continue;
         if (Math.hypot(en.x - this.player.x, en.y - this.player.y) <= 68) {
           hitCount++;
           const isCrit = Math.random() < 0.75;
           let dmg = Math.round((42000 + Math.random() * 12000) * lowHpBonus * fanfareMult);
           if (isCrit) dmg = Math.round(dmg * 1.9);
-          this.damageEnemy(en, dmg, 'pyro', isCrit, true);
+          this.damageEnemy(en, dmg, 'pyro', isCrit, true, { isBurstDmg: true });
         }
       }
 
@@ -1996,10 +2228,9 @@ class StarterWorldMap {
         this.addFloatingText(this.player.x, this.player.y - 28, lang === 'vi' ? 'Cần mở Lục Nhãn để dùng Lãnh Địa!' : 'Equip Six Eyes to open Domain!', '#78d8ff');
         return;
       }
-      // Bành Trướng Lãnh Địa (Fixed 5s outer-space domain, traps & freezes enemies 3s, halves E CDs)
+      this.setGojoPose('burst', 26, 'down');
+      // Infinite Void anchors the caster and freezes targets inside the new domain.
       const domR = 118;
-      this.player.qCooldown = 0;
-      if (this.player.eCooldown > 0) this.player.eCooldown = Math.floor(this.player.eCooldown * 0.5);
       this.player.infiniteVoidTimer = 300; // 5s fixed duration
       this.player.infiniteVoidDomain = { x: this.player.x, y: this.player.y - 6, r: domR };
       this.player.shakeTimer = 14;
@@ -2012,6 +2243,7 @@ class StarterWorldMap {
       });
       const st = this.engine.getCharacterStats(ch);
       for (const en of this.enemies) {
+        en._trappedInVoid = false;
         if (en.respawnTimer !== 0) continue;
         if (Math.hypot(en.x - this.player.x, en.y - (this.player.y - 6)) <= domR + 12) {
           en._trappedInVoid = true;
@@ -2320,12 +2552,19 @@ class StarterWorldMap {
     if (ch.id === 'gojo' && (this.player.infiniteVoidTimer || 0) > 0) {
       amount = Math.max(1, Math.round(amount * 0.70)); // -30% damage taken inside Infinite Void
     }
+    if (ch.id === 'sasuke' && this.sasuke.showSusanoo) {
+      amount = Math.max(1, Math.round(amount * 0.75));
+    }
     this.player.hp = Math.max(0, this.player.hp - amount);
     this.player.shakeTimer = 6;
     this.player.hitTimer = 18;
     this.addFloatingText(this.player.x, this.player.y - 20, `-${amount.toLocaleString()}`, '#ff5252');
     if (this.player.hp <= 0) {
       this.player.hp = this.player.maxHp;
+      if (ch.id === 'naruto') this.naruto.clearActions();
+      if (ch.id === 'broly') this.broly.clearActions();
+      if (ch.id === 'sukuna') this.sukuna.clearActions();
+      if (ch.id === 'sasuke') this.sasuke.clearActions();
       const lang = this.engine.state.lang;
       this.addFloatingText(this.player.x, this.player.y - 32, lang === 'vi' ? 'Paimon Hồi Sinh!' : 'Paimon Revive!', '#6ef29e');
     }
@@ -2407,6 +2646,10 @@ class StarterWorldMap {
     if (portal.targetMap === this.currentMapId) {
       // Fast-travel within Mondstadt without resetting chests/enemies!
       this.kakashi.clearActions();
+      this.naruto.clearActions();
+      this.broly.clearActions();
+      this.sukuna.clearActions();
+      this.sasuke.clearActions();
       this.cancelNahidaAim();
       this.player.nahidaPose = null;
       this.player.x = portal.targetX;
@@ -2551,6 +2794,10 @@ class StarterWorldMap {
   update() {
     this.tick++;
     this.kakashi.update();
+    this.naruto.update();
+    this.broly.update();
+    this.sukuna.update();
+    this.sasuke.update();
 
     // Movement
     let dx = this.dpadDir.dx;
@@ -2563,6 +2810,12 @@ class StarterWorldMap {
     }
 
     const activeChForMove = this.getActiveChar();
+    if (activeChForMove.id === 'sasuke' && this.sasuke.locksMovement) {
+      dx = 0;
+      dy = 0;
+      this.player.targetX = null;
+      this.player.targetY = null;
+    }
     const isPalmHolding = (this.player.anemoPalmTimer || 0) > 0 && (activeChForMove.id === 'aether' || activeChForMove.id === 'lumine');
     if (isPalmHolding) {
       dx = 0;
@@ -2644,8 +2897,9 @@ class StarterWorldMap {
       dy /= mag;
       const wantsRun = !!(this.keys['ShiftLeft'] || this.keys['ShiftRight']) && this.player.stamina > 2;
       this.player.isRunning = wantsRun;
-      const gojoSpdMult = (this.getActiveChar().id === 'gojo' && (this.player.infiniteVoidTimer || 0) > 0) ? 1.10 : 1.0;
-      const moveSpd = (wantsRun ? this.player.speed * 1.52 : this.player.speed) * gojoSpdMult;
+      const abilitySpeed = activeChForMove.id === 'gojo' && this.player.infiniteVoidTimer > 0 ? 1.10
+        : activeChForMove.id === 'naruto' && this.naruto.showSage ? 1.12 : 1;
+      const moveSpd = (wantsRun ? this.player.speed * 1.52 : this.player.speed) * abilitySpeed;
       if (wantsRun) {
         this.player.stamina = Math.max(0, this.player.stamina - 0.25);
         this.player.staminaRegenDelay = 24;
@@ -2668,7 +2922,7 @@ class StarterWorldMap {
 
       if (dx < -0.1) this.player.facingLeft = true;
       else if (dx > 0.1) this.player.facingLeft = false;
-      if (['kakashi', 'raiden', 'nahida', 'furina', 'gojo'].includes(activeChForMove.id) &&
+      if (['kakashi', 'raiden', 'nahida', 'furina', 'gojo', 'hutao', 'naruto', 'broly', 'sukuna', 'sasuke'].includes(activeChForMove.id) &&
           Math.abs(dx) > Math.abs(dy)) {
         this.player.facingDir = dx < 0 ? 'left' : 'right';
       } else if (dy < -0.1) {
@@ -2721,11 +2975,6 @@ class StarterWorldMap {
         });
       }
     }
-    if (this.player.eCooldown > 0) {
-      this.player.eCooldown--;
-      if (this.player.infiniteVoidTimer > 0 && this.player.eCooldown > 0) this.player.eCooldown--; // Domain halves E cooldowns
-    }
-    if (this.player.qCooldown > 0) this.player.qCooldown--;
     if (this.player.blackFlashDimTimer > 0) this.player.blackFlashDimTimer--;
     if ((this.player.gojoBlackFlashCd || 0) > 0) {
       this.player.gojoBlackFlashCd--;
@@ -2898,7 +3147,7 @@ class StarterWorldMap {
       if (en.blossomTimer > 0) {
         en.blossomTimer--;
         if (en.blossomTimer % 90 === 0) {
-          this.damageEnemy(en, 8400, 'pyro', false, false);
+          this.damageEnemy(en, 8400, 'pyro', false, false, { sourceChar: ITEMS.hutao });
         }
       }
       if ((en.freezeTimer || 0) > 0) {
@@ -3189,7 +3438,8 @@ class StarterWorldMap {
     }
 
     // Flying Miniature Paimon Companion follows player smoothly
-    const pTargetX = this.player.x + (this.player.facingLeft ? 15 : -15);
+    const paimonOffset = activeChForMove.id === 'sasuke' && this.sasuke.susanooTimer > 0 ? 35 : 15;
+    const pTargetX = this.player.x + (this.player.facingLeft ? paimonOffset : -paimonOffset);
     const pTargetY = this.player.y - 8;
     const pdx = pTargetX - this.paimon.x;
     const pdy = pTargetY - this.paimon.y;
@@ -3232,7 +3482,15 @@ class StarterWorldMap {
         facingDir: this.player.facingDir || 'down',
         moving: this.player.moving,
         running: this.player.isRunning,
+        narutoSage: activeChForMove.id === 'naruto' && this.naruto.showSage,
+        brolySuper: activeChForMove.id === 'broly' && this.broly.showSuper,
+        sasukeSusanoo: activeChForMove.id === 'sasuke' && this.sasuke.showSusanoo,
+        gojoUnmasked: activeChForMove.id === 'gojo' && this.getEquippedWeapon(activeChForMove).id === 'six_eyes',
         raidenEye: this.player.raidenEyeTimer > 0,
+        ...(activeChForMove.id === 'hutao' ? {
+          hutaoInfused: this.player.eTimer > 0,
+          hutaoWeapon: this.getEquippedWeapon(activeChForMove).id
+        } : {}),
         furinaPneuma: activeChForMove.id === 'furina' && this.player.furinaPneuma,
         furinaGuest: this.player.singerTimer > 0 ? 'singer' : this.player.salonTimer > 0 ? 'salon' : '',
         furinaFanfare: this.player.fanfareTimer > 0 ? this.player.fanfareStacks : 0,
@@ -3690,6 +3948,7 @@ class StarterWorldMap {
       ctx.fillRect(camX, camY, this.vw, this.vh);
     }
 
+    this.sukuna.drawDomains(ctx);
     // Sort building facades and actors by their contact point on the ground.
     const activeChar = this.getActiveChar();
     const scenery = (this.scenery?.objects || []).filter(({ x, y }) =>
@@ -3781,17 +4040,36 @@ class StarterWorldMap {
       const isGojo = a.sprite === 'char_gojo';
       const isRaiden = a.sprite === 'char_raiden';
       const isNahida = a.sprite === 'char_nahida';
+      const isHuTao = a.sprite === 'char_hutao';
       const isKakashi = a.sprite === 'char_kakashi';
+      const isNaruto = a.sprite === 'char_naruto';
+      const isBroly = a.sprite === 'char_broly';
+      const isSukuna = a.sprite === 'char_sukuna';
+      const isSasuke = a.sprite === 'char_sasuke';
       const own = a.kind === 'player';
       const raidenPose = own ? this.player.raidenPose : a.remote?.raidenPose;
       const nahidaPose = own ? this.player.nahidaPose : a.remote?.nahidaPose;
       const furinaPose = own ? this.player.furinaPose : a.remote?.furinaPose;
+      const gojoPose = own ? this.player.gojoPose : a.remote?.gojoPose;
+      const huTaoPose = own ? this.player.hutaoPose : a.remote?.hutaoPose;
+      const narutoPose = own ? this.naruto.pose : a.remote?.narutoPose;
+      const brolyPose = own ? this.broly.pose : a.remote?.brolyPose;
+      const sukunaPose = own ? this.sukuna.pose : a.remote?.sukunaPose;
+      const sasukePose = own ? this.sasuke.pose : a.remote?.sasukePose;
+      const susanoo = isSasuke && (own ? this.sasuke.showSusanoo : a.remote?.sasukeSusanoo);
+      const narutoSage = isNaruto && (own ? this.naruto.showSage
+        : a.remote?.narutoSage && this.tick >= (a.remote.narutoRevealAt || 0));
+      const brolySuper = isBroly && (own ? this.broly.showSuper
+        : a.remote?.brolySuper && this.tick >= (a.remote.brolyRevealAt || 0));
+      const huTaoInfused = isHuTao && (own ? this.player.eTimer > 0 : a.remote?.hutaoInfused);
       const pneuma = isFurina && (own ? this.player.furinaPneuma : !!a.remote?.furinaPneuma);
       const musou = isRaiden && (own ? this.player.musouTimer > 0 : a.remote?.raidenMusou);
       let direction = a.facingDir;
       let spr = getSpriteCanvas(a.sprite);
-      if (isKakashi || isRaiden || isNahida || isFurina || isGojo) {
+      const directional = isKakashi || isRaiden || isNahida || isFurina || isGojo || isHuTao || isNaruto || isBroly || isSukuna || isSasuke;
+      if (directional) {
         const pose = isRaiden ? raidenPose : isNahida ? nahidaPose : isFurina ? furinaPose
+          : isGojo ? gojoPose : isHuTao ? huTaoPose : isNaruto ? narutoPose : isBroly ? brolyPose : isSukuna ? sukunaPose : isSasuke ? sasukePose
           : own ? this.kakashi.pose : a.remote?.kakashiPose;
         const elapsed = pose ? this.tick - pose.start : Infinity;
         let state = 'idle';
@@ -3800,18 +4078,15 @@ class StarterWorldMap {
           state = 'hit';
         } else if (isNahida && own && this.player.nahidaHoldFrames >= NAHIDA_AIM_DELAY) {
           state = 'aim';
-        } else if (isGojo && own && this.player.attackTimer > 0) {
-          state = 'attack';
-          animTick = Math.max(0, (this.player.attackDuration || 12) - this.player.attackTimer);
-        } else if (!isGojo && pose && elapsed < pose.duration) {
+        } else if (pose && elapsed < pose.duration) {
           state = pose.state;
           animTick = elapsed;
           direction = pose.direction || direction;
         } else if (own ? this.player.moving : a.remote?.moving) {
           state = (own ? this.player.isRunning : !isKakashi && a.remote.running) ? 'run' : 'walk';
         }
-        let sprKey = a.sprite;
-        if (isGojo && own && this.engine.getEquippedWeapon(a.charItem)?.id === 'six_eyes') {
+        let sprKey = susanoo ? 'char_sasuke_susanoo' : brolySuper ? 'char_broly_super' : narutoSage ? 'char_naruto_sage' : a.sprite;
+        if (isGojo && (own ? this.getEquippedWeapon(a.charItem).id === 'six_eyes' : a.remote?.gojoUnmasked)) {
           sprKey = 'char_gojo_unmasked';
         }
         spr = getDirectionalCharFrame(sprKey, direction, state, animTick, pneuma);
@@ -3826,21 +4101,19 @@ class StarterWorldMap {
         const animTick = a.kind === 'player' && (cState === 'walk' || cState === 'run')
           ? this.player.walkTimer
           : this.tick;
-        let sprKey = a.sprite;
-        if (isGojo && a.kind === 'player') {
-          if (this.engine.getEquippedWeapon(a.charItem)?.id === 'six_eyes') sprKey += '_unmasked';
-          if (this.player.attackTimer > 0) sprKey += '_attack';
-        }
-        spr = getDirectionalCharFrame(sprKey, a.facingDir || 'down', cState, animTick);
+        spr = getDirectionalCharFrame(a.sprite, a.facingDir || 'down', cState, animTick);
       }
-      const dw = isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isKakashi || isFurina || isRaiden ? 24 : isGojo ? 30 : 22;
-      const dh = isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 16 : isKakashi || isRaiden || isFurina ? 36 : isNahida ? 33 : isGojo ? 30 : 26;
+      const dw = susanoo ? 50 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : brolySuper ? 31 : isBroly || isHuTao ? 28 : directional && !isNahida ? 24 : 22;
+      const dh = susanoo ? 55 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 16 : brolySuper ? 46 : isBroly || isHuTao ? 42 : isNahida ? 33 : directional ? 36 : 26;
       const dx = Math.floor(a.x - dw / 2);
       const dy = Math.floor(a.y - dh + 2 + a.bob);
+      if (narutoSage) this.naruto.drawAura(ctx, a.x, a.y);
+      if (brolySuper) this.broly.drawAura(ctx, a.x, a.y);
+      if (susanoo) this.sasuke.drawAura(ctx, a.x, a.y);
 
-      if ((own && this.player.eTimer > 0) || musou) {
+      if ((own && this.player.eTimer > 0) || musou || huTaoInfused) {
         // Subtle glowing elemental ground ring under infused character (no boxy rectangle!)
-        const auraCol = (ELEMENTS[musou ? 'electro' : a.charItem.element] || ELEMENTS.pyro).color;
+        const auraCol = (ELEMENTS[huTaoInfused ? 'pyro' : musou ? 'electro' : a.charItem.element] || ELEMENTS.pyro).color;
         ctx.save();
         ctx.strokeStyle = auraCol;
         ctx.lineWidth = 1.4;
@@ -3880,8 +4153,7 @@ class StarterWorldMap {
         ctx.restore();
       }
 
-      if (a.kind === 'player' && this.player.hutaoDashHideTimer > 0) {
-        // Hu Tao turns invisible into butterflies/flame during Charged Attack lunge!
+      if (isHuTao && (own ? this.player.hutaoDashHideTimer > 0 : a.remote?.hutaoHideUntil > this.tick)) {
         continue;
       }
 
@@ -3889,10 +4161,11 @@ class StarterWorldMap {
         ctx.globalAlpha = 0.6;
       }
 
-      if (isRaiden && a.facingDir === 'up') this.drawRaidenWeapon(ctx, a, raidenPose, musou);
+      if (isRaiden && a.facingDir === 'up') this.drawDirectionalPolearm(ctx, a, a.facingDir, raidenPose, musou);
+      if (isHuTao && direction === 'up') this.drawDirectionalPolearm(ctx, a, direction, huTaoPose, false, huTaoInfused);
       if (isFurina && direction === 'up') this.drawFurinaWeapon(ctx, a, direction, furinaPose, pneuma);
       ctx.save();
-      if (a.facingLeft && !isKakashi && !isRaiden && !isNahida && !isFurina && !isGojo) {
+      if (a.facingLeft && !directional) {
         ctx.translate(dx + dw, dy);
         ctx.scale(-1, 1);
       } else {
@@ -3901,7 +4174,8 @@ class StarterWorldMap {
       ctx.drawImage(spr, 0, 0, dw, dh);
       ctx.restore();
       ctx.globalAlpha = 1;
-      if (isRaiden && a.facingDir !== 'up') this.drawRaidenWeapon(ctx, a, raidenPose, musou);
+      if (isRaiden && a.facingDir !== 'up') this.drawDirectionalPolearm(ctx, a, a.facingDir, raidenPose, musou);
+      if (isHuTao && direction !== 'up') this.drawDirectionalPolearm(ctx, a, direction, huTaoPose, false, huTaoInfused);
       if (isFurina && direction !== 'up') this.drawFurinaWeapon(ctx, a, direction, furinaPose, pneuma);
       if (isFurina) this.drawFurinaArkhe(ctx, Math.round(a.x + 13), dy - 10, pneuma);
 
@@ -3922,7 +4196,7 @@ class StarterWorldMap {
       // Draw Equipped Weapon in Player's Hand!
       if (a.kind === 'player') {
         if (isKakashi) this.kakashi.drawHeldKunai(ctx, a);
-        else if (!isRaiden && !isFurina) this.drawEquippedWeapon(ctx, a, dx, dy, dw, dh);
+        else if (!isRaiden && !isFurina && !isHuTao && !isNaruto && !isBroly && !isSukuna && !isSasuke) this.drawEquippedWeapon(ctx, a, dx, dy, dw, dh);
 
         // Mini Genshin-style vertical Stamina Bar beside player when not full
         if (this.player.stamina < this.player.maxStamina) {
@@ -3953,8 +4227,7 @@ class StarterWorldMap {
 
       if (a.kind === 'enemy') {
         if (a.enemy.blossomTimer > 0) {
-          const bf = getSpriteCanvas('butterfly_pyro');
-          ctx.drawImage(bf, Math.floor(a.x - 5), dy - 9, 10, 10);
+          this.drawHuTaoBlossom(ctx, Math.round(a.x), dy - 11 + Math.floor(Math.sin(this.tick * 0.16) * 1.5));
         }
         if ((a.enemy.skandhaTimer || 0) > 0) {
           const markY = Math.round(dy - 12 + Math.sin(this.tick * 0.14) * 1.2);
@@ -4369,10 +4642,17 @@ class StarterWorldMap {
         const p = 1 - ef.life / ef.maxLife;
         const size = 34 + Math.sin(p * Math.PI) * 18;
         const sweepDir = ef.dir || 1;
-        const ang = -0.6 + p * Math.PI * 1.45;
-        const gx = ef.x + Math.cos(ang) * 20 * sweepDir;
+        const ang = ef.angle - 0.7 + p * Math.PI * 1.45 * sweepDir;
+        const gx = ef.x + Math.cos(ang) * 23;
         const gy = ef.y - 10 + Math.sin(ang) * 11;
         ctx.save();
+        for (let i = 1; i < 4; i++) {
+          const trail = ang - i * 0.29 * sweepDir;
+          const x = Math.round(ef.x + Math.cos(trail) * 23);
+          const y = Math.round(ef.y - 10 + Math.sin(trail) * 11);
+          ctx.globalAlpha = Math.min(1, ef.life / 10) * (1 - i * 0.2);
+          pixelRect(ctx, i % 2 ? '#ffd68e' : '#ff714c', x - 2, y - 2, 4, 4);
+        }
         ctx.globalAlpha = Math.min(1, ef.life / 10);
         if (sweepDir < 0) {
           ctx.translate(Math.floor(gx + size / 2), Math.floor(gy - size / 2));
@@ -4384,44 +4664,16 @@ class StarterWorldMap {
         ctx.restore();
       } else if (ef.type === 'hutao_fire_thrust') {
         const p = 1 - ef.life / ef.maxLife;
-        const alpha = Math.max(0, 1 - p * 0.8);
-        const tailX = ef.x0 + (ef.x1 - ef.x0) * (p * 0.35);
-        const tipX = ef.x1;
-        const y = ef.y;
-        const w = (1 - p * 0.45) * 9;
-
+        const tail = Math.round(ef.length * p * 0.35);
+        const tip = ef.length;
+        const width = Math.round(9 - p * 4);
         ctx.save();
-        ctx.globalAlpha = alpha;
-
-        // Outer blazing crimson-orange flame spear cone
-        ctx.fillStyle = '#ff3b1f';
-        ctx.beginPath();
-        ctx.moveTo(tipX, y);
-        ctx.lineTo(tipX - ef.dir * 20, y - w);
-        ctx.lineTo(tailX, y - w * 0.3);
-        ctx.lineTo(tailX, y + w * 0.3);
-        ctx.lineTo(tipX - ef.dir * 20, y + w);
-        ctx.closePath();
-        ctx.fill();
-
-        // Inner golden-white molten lance core
-        ctx.fillStyle = '#ffd452';
-        ctx.beginPath();
-        ctx.moveTo(tipX - ef.dir * 2, y);
-        ctx.lineTo(tipX - ef.dir * 18, y - w * 0.5);
-        ctx.lineTo(tailX + ef.dir * 4, y);
-        ctx.lineTo(tipX - ef.dir * 18, y + w * 0.5);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.moveTo(tipX - ef.dir * 3, y);
-        ctx.lineTo(tipX - ef.dir * 16, y - 1.5);
-        ctx.lineTo(tailX + ef.dir * 6, y);
-        ctx.lineTo(tipX - ef.dir * 16, y + 1.5);
-        ctx.closePath();
-        ctx.fill();
+        ctx.translate(ef.x, ef.y);
+        ctx.rotate(ef.angle);
+        ctx.globalAlpha = 1 - p * 0.8;
+        pixelShape(ctx, '#b82d36', [tail, -2, tip - 20, -width, tip, 0, tip - 20, width, tail, 2]);
+        pixelShape(ctx, '#ff7843', [tail + 3, -1, tip - 17, -width + 2, tip - 3, 0, tip - 17, width - 2, tail + 3, 1]);
+        pixelShape(ctx, '#fff1b4', [tail + 5, 0, tip - 16, -2, tip - 5, 0, tip - 16, 2]);
         ctx.restore();
       } else if (ef.type === 'raiden_e_slash') {
         const p = 1 - ef.life / ef.maxLife;
@@ -4509,6 +4761,10 @@ class StarterWorldMap {
     }
 
     this.kakashi.draw(ctx);
+    this.naruto.draw(ctx);
+    this.broly.draw(ctx);
+    this.sukuna.draw(ctx);
+    this.sasuke.draw(ctx);
     // Particles
     for (const p of this.particles) {
       ctx.fillStyle = p.color;
@@ -4703,6 +4959,93 @@ class StarterWorldMap {
     ctx.stroke();
   }
 
+  drawFurinaStage(ctx, x, y, stacks) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    const light = 0.7 + Math.sin(this.tick * 0.12) * 0.15;
+    pixelShape(ctx, 'rgba(75, 169, 247, 0.15)', [-29, -44, -23, -44, -4, 9, -43, 9]);
+    pixelShape(ctx, 'rgba(120, 203, 255, 0.13)', [23, -44, 29, -44, 43, 9, 4, 9]);
+    pixelShape(ctx, 'rgba(15, 35, 75, 0.8)', [-43, 0, -35, -12, -17, -19, 17, -19, 35, -12, 43, 0, 43, 8, 34, 17, 15, 23, -15, 23, -34, 17, -43, 8]);
+    pixelShape(ctx, '#d6b66d', [-43, 0, -35, -12, -17, -18, 17, -18, 35, -12, 43, 0, 35, 12, 17, 18, -17, 18, -35, 12]);
+    pixelShape(ctx, '#213d69', [-40, 0, -32, -10, -16, -16, 16, -16, 32, -10, 40, 0, 32, 10, 16, 16, -16, 16, -32, 10]);
+    pixelShape(ctx, 'rgba(85, 192, 254, 0.27)', [-31, 0, -24, -8, -10, -12, 10, -12, 24, -8, 31, 0, 24, 7, 10, 12, -10, 12, -24, 7]);
+    for (let i = 0; i < 6; i++) {
+      const lit = stacks > i * 50;
+      pixelRect(ctx, lit ? '#ffe5a2' : '#527099', -18 + i * 7, 15, 3, 2);
+      const bx = Math.round(Math.cos(i * Math.PI / 3 + this.tick * 0.02) * 33);
+      const by = -Math.floor((this.tick * 0.45 + i * 11) % 39);
+      ctx.globalAlpha = lit ? light : light * 0.45;
+      this.drawFurinaBubble(ctx, bx, by, 2 + i % 2);
+    }
+    ctx.restore();
+  }
+
+  getFurinaGuestPosition(x, y, index) {
+    const phase = this.tick * 0.05 + index * Math.PI * 2 / 3;
+    const radius = index < 0 ? 22 : 26;
+    return {
+      x: x + Math.cos(phase) * radius,
+      y: y - (index < 0 ? 19 : 12) + Math.sin(phase) * 10 + Math.round(Math.sin(this.tick * 0.14 + index) * 2)
+    };
+  }
+
+  drawFurinaGuests(ctx, x, y, singer) {
+    const guests = singer ? ['singer_of_waters'] : FURINA_GUESTS;
+    for (const [idx, key] of guests.entries()) {
+      const pos = this.getFurinaGuestPosition(x, y, singer ? -1 : idx);
+      const sprite = getSpriteCanvas(key);
+      const width = sprite.width * 1.2;
+      const height = sprite.height * 1.2;
+      const sx = Math.round(pos.x);
+      const sy = Math.round(pos.y);
+      ctx.drawImage(sprite, Math.round(sx - width / 2), Math.round(sy - height / 2), Math.round(width), Math.round(height));
+      const drift = (this.tick + idx * 13) % 30;
+      this.drawFurinaBubble(ctx, sx + 8, sy - 4 - Math.floor(drift / 4), 2);
+    }
+  }
+
+  drawFurinaBubble(ctx, x, y, radius) {
+    ctx.fillStyle = 'rgba(71, 178, 239, 0.25)';
+    ctx.strokeStyle = '#86dfff';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    pixelRect(ctx, '#e8faff', x - 1, y - 1, 1, 1);
+  }
+
+  drawFurinaArkhe(ctx, x, y, pneuma) {
+    ctx.save();
+    ctx.translate(x, y);
+    if (pneuma) {
+      pixelShape(ctx, '#ceaa60', [0, -6, 2, -2, 5, 0, 2, 2, 0, 6, -2, 2, -5, 0, -2, -2]);
+      pixelShape(ctx, '#fff2b3', [0, -5, 1, -1, 4, 0, 1, 1, 0, 4, -1, 1, -4, 0, -1, -1]);
+    } else {
+      pixelShape(ctx, '#173f7d', [0, -6, 4, 0, 4, 3, 2, 5, -2, 5, -4, 3, -4, 0]);
+      pixelShape(ctx, '#7ce0ff', [0, -4, 2, 0, 2, 3, -2, 3, -2, 0]);
+    }
+    ctx.restore();
+  }
+
+  drawFurinaWeapon(ctx, actor, direction, pose, pneuma) {
+    const axis = getFacingAxis(direction);
+    const side = direction === 'left' || direction === 'up' ? -1 : 1;
+    const progress = pose ? (this.tick - pose.start) / pose.duration : 1;
+    const swings = progress < 1 && (pose.state === 'attack' || pose.state === 'charged');
+    const extend = swings ? Math.sin(progress * Math.PI) * 6 : 0;
+    const weapon = actor.kind === 'player' ? this.getEquippedWeapon(actor.charItem) : ITEMS.harbinger_of_dawn;
+    const sprite = getPixelSpriteCanvas(weapon.sprite, weapon);
+    ctx.save();
+    ctx.translate(Math.round(actor.x + side * 8 + axis.x * extend), Math.round(actor.y - 11 + axis.y * extend));
+    const angle = swings ? Math.atan2(axis.y, axis.x) + Math.PI / 2 + (progress - 0.5) * 1.7 : side * 0.25;
+    ctx.rotate(angle);
+    if (swings && pneuma) pixelRect(ctx, 'rgba(255, 225, 154, 0.54)', -1, -15, 2, 14);
+    ctx.rotate(-Math.PI / 4);
+    ctx.drawImage(sprite, -5, -13, 18, 18);
+    ctx.restore();
+  }
+
   drawAkashaCorners(ctx, x, y, halfW, halfH, color) {
     const len = Math.min(8, halfW, halfH);
     for (const dy of [-halfH, halfH - 2]) {
@@ -4725,18 +5068,29 @@ class StarterWorldMap {
     ctx.restore();
   }
 
-  drawRaidenWeapon(ctx, actor, pose, musou) {
-    const axis = getFacingAxis(actor.facingDir);
-    const side = actor.facingDir === 'up' || actor.facingDir === 'left' ? -1 : 1;
+  drawHuTaoBlossom(ctx, x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    pixelShape(ctx, '#581b25', [-6, -2, -2, -3, 0, -6, 2, -3, 6, -2, 4, 2, 2, 2, 0, 5, -2, 2, -4, 2]);
+    pixelShape(ctx, '#ef5a44', [-5, -1, -1, -2, 0, -5, 1, -2, 5, -1, 3, 1, 1, 1, 0, 4, -1, 1, -3, 1]);
+    pixelRect(ctx, '#ffdc8b', -1, -1, 2, 2);
+    ctx.restore();
+  }
+
+  drawDirectionalPolearm(ctx, actor, direction, pose, musou, pyro = false) {
+    const axis = getFacingAxis(direction);
+    const side = direction === 'up' || direction === 'left' ? -1 : 1;
+    const isHuTao = actor.sprite === 'char_hutao';
     const elapsed = pose ? this.tick - pose.start : Infinity;
     const attacking = elapsed < (pose?.duration ?? 0);
     const progress = attacking ? elapsed / pose.duration : 0;
     const thrust = Math.sin(progress * Math.PI);
-    const x = Math.round(actor.x + side * 7 + axis.x * thrust * 7);
+    const x = Math.round(actor.x + side * (isHuTao ? 9 : 7) + axis.x * thrust * 7);
     const y = Math.round(actor.y - 10 + axis.y * thrust * 6);
     let angle = 0.28 * side;
     if (attacking) {
-      const sweep = pose.state === 'charged' ? 0 : (progress - 0.5) * (musou ? 1.7 : 1.1);
+      const swing = isHuTao && pose.combo % 2 === 1 ? -1 : 1;
+      const sweep = pose.state === 'charged' ? 0 : (progress - 0.5) * (musou ? 1.7 : 1.1) * swing;
       angle = Math.atan2(axis.y, axis.x) + Math.PI / 2 + sweep;
     }
 
@@ -4752,8 +5106,16 @@ class StarterWorldMap {
       pixelRect(ctx, '#ffe7aa', -2, -2, 4, 1);
       pixelRect(ctx, '#d49eff', -1, 4, 2, 1);
     } else {
-      const wpn = actor.kind === 'player' ? this.getEquippedWeapon(actor.charItem) : ITEMS[actor.remote?.raidenWeapon] || ITEMS.black_tassel;
+      const remoteWeapon = isHuTao ? actor.remote?.hutaoWeapon : actor.remote?.raidenWeapon;
+      const wpn = actor.kind === 'player' ? this.getEquippedWeapon(actor.charItem)
+        : ITEMS[remoteWeapon] || (isHuTao ? ITEMS.homa : ITEMS.black_tassel);
       const sprite = getPixelSpriteCanvas(wpn.sprite, wpn);
+      if (pyro) {
+        pixelShape(ctx, '#ff6438', [0, -25, 4, -17, 2, -10, -2, -11, -3, -17]);
+        pixelShape(ctx, '#ffe5a5', [0, -23, 2, -17, 0, -13, -1, -17]);
+        const flicker = this.tick % 9;
+        pixelRect(ctx, '#fc9159', 3, -17 - flicker, 1, 2);
+      }
       ctx.rotate(-Math.PI / 4);
       ctx.drawImage(sprite, -7, -15, 23, 23);
     }

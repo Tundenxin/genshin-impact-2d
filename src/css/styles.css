@@ -906,6 +906,14 @@ img[src^="assets/"] {
   gap: 10px;
 }
 
+.multiverse-path-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+
+.path-help {
+  margin-bottom: 12px;
+}
+
 .shop-card {
   background: var(--bg-deep);
   border: 3px solid #35426b;
