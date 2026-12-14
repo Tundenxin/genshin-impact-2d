@@ -2503,7 +2503,7 @@ img[src^="assets/"] {
   }
 
   /* Wish / Gacha screen aspect ratio fit on mobile landscape (single screen, no scroll, matching desktop layout) */
-  .app-shell {
+  .pixel-app {
     height: 100dvh;
     overflow: hidden;
     padding: 4px 6px;
@@ -2515,6 +2515,7 @@ img[src^="assets/"] {
     gap: 4px;
     flex-wrap: nowrap;
     overflow-x: auto;
+    flex-shrink: 0;
   }
 
   .brand-title {
@@ -2526,7 +2527,8 @@ img[src^="assets/"] {
     display: none;
   }
 
-  .currency-bar {
+  .currency-strip {
+    display: flex;
     gap: 3px;
     flex-wrap: nowrap;
   }
@@ -2534,17 +2536,27 @@ img[src^="assets/"] {
   .curr-pill {
     padding: 2px 5px;
     font-size: 10px;
+    white-space: nowrap;
   }
 
-  .top-actions {
+  .top-controls {
+    display: flex;
     gap: 3px;
     flex-wrap: nowrap;
   }
 
-  .top-actions .px-btn {
+  .top-controls .px-btn {
     padding: 2px 6px;
     font-size: 10px;
     white-space: nowrap;
+  }
+
+  .view-section {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
 
   .banner-tabs {
@@ -2570,23 +2582,15 @@ img[src^="assets/"] {
     flex-direction: column;
   }
 
-  .banner-card {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-  }
-
   .banner-frame {
     flex: 1;
     min-height: 0;
     height: auto !important;
   }
 
-  .pity-bar {
+  .pity-hud {
     padding: 2px 8px;
     font-size: 10px;
-    flex-shrink: 0;
   }
 
   .banner-overlay-left {
@@ -2606,26 +2610,50 @@ img[src^="assets/"] {
     gap: 2px;
   }
 
-  .wish-footer {
+  .bottom-bar {
     padding: 2px 0;
+    display: flex;
     flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
     gap: 4px;
     flex-shrink: 0;
   }
 
-  .wish-footer .footer-left,
-  .wish-footer .wish-actions {
+  .menu-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 3px;
+    overflow-x: auto;
+  }
+
+  .menu-actions .px-btn {
+    padding: 3px 6px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .wish-actions {
     display: flex;
     flex-wrap: nowrap;
     gap: 4px;
     width: auto;
+    flex-shrink: 0;
   }
 
-  .wish-footer .px-btn,
   .wish-btn {
-    padding: 4px 7px;
+    padding: 3px 8px;
     font-size: 10px;
     white-space: nowrap;
+    flex: 0 0 auto;
+  }
+
+  .wish-btn-top {
+    font-size: 10px;
+  }
+
+  .wish-btn-cost {
+    font-size: 9px;
   }
 }
 
