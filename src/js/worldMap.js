@@ -446,13 +446,35 @@ class StarterWorldMap {
       id === 'broly' || id === 'sukuna' || id === 'sasuke' || id === 'emilia' || id === 'frieren';
   }
 
+  isOwnedChar(id) {
+    const travelerId = this.engine.state.travelerChoice || 'aether';
+    return id === travelerId || ((this.engine.state.inventory || {})[id] || 0) > 0;
+  }
+
   getPartyRoster() {
     const inv = this.engine.state.inventory || {};
     const travelerId = this.engine.state.travelerChoice || 'aether';
+    const otherTraveler = travelerId === 'aether' ? 'lumine' : 'aether';
     const list = [];
     if (ITEMS[travelerId]) list.push(ITEMS[travelerId]);
+    // Owned completed characters first
     Object.values(ITEMS).forEach(it => {
-      if (it.type === 'character' && it.id !== travelerId && (inv[it.id] || 0) > 0) {
+      if (it.type === 'character' && it.id !== travelerId && it.id !== otherTraveler &&
+          this.isCompletedChar(it.id) && (inv[it.id] || 0) > 0) {
+        list.push(it);
+      }
+    });
+    // Modeled / completed characters not yet owned
+    Object.values(ITEMS).forEach(it => {
+      if (it.type === 'character' && it.id !== travelerId && it.id !== otherTraveler &&
+          this.isCompletedChar(it.id) && (inv[it.id] || 0) <= 0) {
+        list.push(it);
+      }
+    });
+    // Any other rolled uncompleted characters
+    Object.values(ITEMS).forEach(it => {
+      if (it.type === 'character' && it.id !== travelerId && it.id !== otherTraveler &&
+          !this.isCompletedChar(it.id) && (inv[it.id] || 0) > 0) {
         list.push(it);
       }
     });

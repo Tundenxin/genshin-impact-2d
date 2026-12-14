@@ -1371,20 +1371,33 @@ class App {
     const roster = this.worldMap.getPartyRoster();
     roster.forEach(ch => {
       const completed = this.isCharacterCompleted(ch.id);
+      const owned = this.worldMap.isOwnedChar(ch.id);
       const inIdx = ids.indexOf(ch.id);
       const elInfo = ELEMENTS[ch.element] || ELEMENTS.anemo;
       const card = document.createElement('button');
-      card.className = `party-roster-card ${inIdx >= 0 ? 'in-party' : ''} ${completed ? '' : 'locked-wip'}`;
+      card.className = `party-roster-card ${inIdx >= 0 ? 'in-party' : ''} ${completed && owned ? '' : 'locked-wip'}`;
+      const subText = !completed
+        ? '⊘ Chưa hoàn thiện'
+        : !owned
+          ? (lang === 'vi' ? 'Chưa sở hữu' : 'Not Owned')
+          : (inIdx >= 0 ? `Ô ${inIdx + 1}` : 'Lv.90');
+      const subColor = !completed ? '#ff8585' : !owned ? '#94a3b8' : '#c9dbf5';
       card.innerHTML = `
         <img src="${this.getCharacterPortrait(ch, 2)}" alt="" />
         <div>
           <div style="font-size:12px;font-weight:700;color:${elInfo.color}">${this.getItemName(ch)}</div>
-          <div style="font-size:11px;color:${completed ? '#c9dbf5' : '#ff8585'}">${completed ? (inIdx >= 0 ? `Ô ${inIdx + 1}` : 'Lv.90') : '⊘ Chưa hoàn thiện'}</div>
+          <div style="font-size:11px;color:${subColor}">${subText}</div>
         </div>
       `;
       card.onclick = () => {
         if (!completed) {
           this.showWorldNotice(`${this.getItemName(ch)} chưa hoàn thiện — chưa thể ra trận!`);
+          return;
+        }
+        if (!owned) {
+          this.showWorldNotice(lang === 'vi'
+            ? `Chưa sở hữu ${this.getItemName(ch)} — hãy vào Cầu Nguyện để quay!`
+            : `You don't own ${this.getItemName(ch)} yet — pull in Wish!`);
           return;
         }
         const next = [...this.worldMap.partyIds];
