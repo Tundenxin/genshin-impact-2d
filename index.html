@@ -242,13 +242,9 @@
                 <button id="btn-coop-send" class="px-btn px-btn-sm px-btn-gold">Gửi</button>
               </div>
             </div>
-            <div class="dpad">
-              <div></div>
-              <button class="dpad-btn" data-dir="up">▲</button>
-              <div></div>
-              <button class="dpad-btn" data-dir="left">◀</button>
-              <button class="dpad-btn" data-dir="down">▼</button>
-              <button class="dpad-btn" data-dir="right">▶</button>
+            <div id="mobile-joystick" class="mobile-joystick" aria-label="Di chuyển">
+              <div class="joystick-ring"></div>
+              <div id="joystick-knob" class="joystick-knob"></div>
             </div>
             <div id="hud-uid" class="hud-uid">UID: 840022295</div>
           </div>
@@ -426,6 +422,19 @@
         <div id="coop-members-list" class="shop-card" style="font-size:12px;color:#d6e4ff">
           Chưa có đồng đội nào trong phòng. Tìm UID hoặc gửi mã phòng cho bạn bè!
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Portrait Rotate Prompt -->
+  <div id="mobile-rotate-overlay" class="mobile-rotate-overlay">
+    <div class="mobile-rotate-card">
+      <div style="font-size:28px;margin-bottom:6px">📱↻</div>
+      <div class="gold" style="font-size:15px;font-weight:700;margin-bottom:6px">Hãy xoay ngang màn hình</div>
+      <div style="font-size:12px;color:#c7d3ec;margin-bottom:12px">Trò chơi hiển thị và điều khiển tối ưu nhất ở chế độ màn hình ngang.</div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+        <button id="btn-mobile-landscape" class="px-btn px-btn-sm px-btn-gold">Xoay Ngang & Toàn Màn Hình</button>
+        <button id="btn-mobile-dismiss-rotate" class="px-btn px-btn-sm">Đóng</button>
       </div>
     </div>
   </div>

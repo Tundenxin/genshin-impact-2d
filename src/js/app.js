@@ -403,6 +403,9 @@ class App {
       this.openTravelerSelectModal();
       return;
     }
+    if (window.matchMedia?.('(pointer: coarse)')?.matches) {
+      screen.orientation?.lock?.('landscape')?.catch?.(() => {});
+    }
     document.getElementById('title-cover-screen')?.classList.add('hidden');
     document.getElementById('traveler-select-backdrop')?.classList.add('hidden');
     if (this.worldMap) {
@@ -742,21 +745,64 @@ class App {
 
     this.bindAuthAndCoopEvents();
 
-    // D-Pad touch / mouse hold bindings
-    const dirMap = {
-      up: [0, -1],
-      down: [0, 1],
-      left: [-1, 0],
-      right: [1, 0]
-    };
-    document.querySelectorAll('.dpad-btn').forEach(btn => {
-      const [dx, dy] = dirMap[btn.dataset.dir] || [0, 0];
-      const startMove = (e) => { e.preventDefault(); this.worldMap.setDpad(dx, dy); };
-      const stopMove = () => { this.worldMap.setDpad(0, 0); };
-      btn.addEventListener('pointerdown', startMove);
-      btn.addEventListener('pointerup', stopMove);
-      btn.addEventListener('pointerleave', stopMove);
-      btn.addEventListener('pointercancel', stopMove);
+    // Circular virtual joystick bindings
+    const joy = document.getElementById('mobile-joystick');
+    const knob = document.getElementById('joystick-knob');
+    if (joy && knob) {
+      let activePid = null;
+      const maxR = 25;
+      const updateJoy = (clientX, clientY) => {
+        const rect = joy.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = clientX - cx;
+        const dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        const clamped = Math.min(maxR, dist);
+        const ang = Math.atan2(dy, dx);
+        const kx = dist > 0 ? Math.cos(ang) * clamped : 0;
+        const ky = dist > 0 ? Math.sin(ang) * clamped : 0;
+        knob.style.transform = `translate(${kx.toFixed(1)}px, ${ky.toFixed(1)}px)`;
+        if (dist < 6) {
+          this.worldMap.setDpad(0, 0);
+        } else {
+          this.worldMap.setDpad(dx / dist, dy / dist);
+        }
+      };
+      const resetJoy = () => {
+        activePid = null;
+        knob.style.transform = 'translate(0px, 0px)';
+        this.worldMap.setDpad(0, 0);
+      };
+      joy.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        activePid = e.pointerId;
+        joy.setPointerCapture?.(e.pointerId);
+        updateJoy(e.clientX, e.clientY);
+      });
+      joy.addEventListener('pointermove', (e) => {
+        if (activePid !== e.pointerId) return;
+        updateJoy(e.clientX, e.clientY);
+      });
+      joy.addEventListener('pointerup', (e) => {
+        if (activePid === e.pointerId) resetJoy();
+      });
+      joy.addEventListener('pointercancel', resetJoy);
+    }
+
+    // Mobile landscape rotation helper
+    const rotateOverlay = document.getElementById('mobile-rotate-overlay');
+    document.getElementById('btn-mobile-landscape')?.addEventListener('click', async () => {
+      try {
+        if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.();
+      } catch {}
+      try {
+        await screen.orientation?.lock?.('landscape');
+      } catch {}
+      rotateOverlay?.classList.add('dismissed');
+    });
+    document.getElementById('btn-mobile-dismiss-rotate')?.addEventListener('click', () => {
+      rotateOverlay?.classList.add('dismissed');
     });
 
     document.getElementById('btn-sandbox').addEventListener('click', () => {
