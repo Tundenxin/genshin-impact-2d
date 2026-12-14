@@ -1392,6 +1392,8 @@ img[src^="assets/"] {
   box-shadow: 0 2px 0 var(--border-dark);
   padding: 4px 6px 4px 8px;
   cursor: pointer;
+  touch-action: none;
+  user-select: none;
   min-width: 146px;
   transition: transform 0.1s, border-color 0.15s, background 0.15s;
 }

@@ -1277,7 +1277,18 @@ class App {
         <img class="slot-avatar" src="${this.getCharacterPortrait(ch, 2)}" alt="" />
         <span class="slot-num">${idx + 1}</span>
       `;
-      btn.addEventListener('click', () => this.worldMap.selectCharacter(ch.id));
+      let lastTouch = 0;
+      btn.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') {
+          e.preventDefault();
+          lastTouch = Date.now();
+          this.worldMap.selectCharacter(ch.id);
+        }
+      });
+      btn.addEventListener('click', () => {
+        if (Date.now() - lastTouch < 400) return;
+        this.worldMap.selectCharacter(ch.id);
+      });
       slotsEl.appendChild(btn);
     });
   }
