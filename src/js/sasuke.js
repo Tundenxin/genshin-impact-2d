@@ -422,7 +422,7 @@ class SasukeCombat {
         this.drawExplosion(ctx, age, fade, effect.fire);
       } else {
         const elevated = type === 'fireball' ? 24 : armored ? 23 : 15;
-        const reach = type === 'fireball' ? 8 : type === 'strike' ? (armored ? 28 : 15) : type === 'chidori' ? 13 : 4;
+        const reach = type === 'fireball' ? 8 : type === 'strike' ? (armored ? 28 : 15) : type === 'chidori' ? 15 : 4;
         ctx.translate(axis.x * reach, axis.y * reach - elevated);
         ctx.rotate(Math.atan2(axis.y, axis.x));
         if (type === 'fireball') {
@@ -436,12 +436,48 @@ class SasukeCombat {
         } else if (type === 'chidori') {
           const charge = Math.min(1, (age + 2) / move.windup);
           ctx.scale(charge, charge);
-          const color = age % 2 ? '#e3fbff' : '#80baff';
-          pixelShape(ctx, color, [-22,0,-10,-4,-16,-6,-5,-5,0,-10,3,-4,11,0,4,4,2,9,-3,3,-11,6]);
-          pixelRect(ctx, '#fff', 1, -2, 4, 4);
+          ctx.shadowColor = '#5dcfff';
+          ctx.shadowBlur = 10;
+          // Electric Chidori core
+          ctx.fillStyle = age % 2 ? '#dff7ff' : '#70c4ff';
+          ctx.beginPath();
+          ctx.arc(2, 0, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(2, 0, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          // Crackling jagged lightning arcs around Sasuke's extended hand
+          for (let b = 0; b < 5; b++) {
+            const ang = age * 0.65 + b * (Math.PI * 2 / 5);
+            const r1 = 3;
+            const r2 = 8 + (b % 2) * 3;
+            const r3 = 13 + ((age + b) % 3) * 2;
+            ctx.strokeStyle = b % 2 === 0 ? '#ffffff' : '#66d9ff';
+            ctx.lineWidth = b % 2 === 0 ? 1.4 : 1.1;
+            ctx.beginPath();
+            ctx.moveTo(2 + Math.cos(ang) * r1, Math.sin(ang) * r1);
+            ctx.lineTo(2 + Math.cos(ang + 0.4) * r2, Math.sin(ang + 0.4) * r2);
+            ctx.lineTo(2 + Math.cos(ang - 0.25) * r3, Math.sin(ang - 0.25) * r3);
+            ctx.stroke();
+          }
           if (age > move.windup) {
-            ctx.globalAlpha = 0.56;
-            pixelShape(ctx, '#548de5', [-32,0,-11,-3,4,0,-12,4]);
+            ctx.globalAlpha = 0.72;
+            ctx.strokeStyle = '#9ce8ff';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(-26, -3);
+            ctx.lineTo(-14, 2);
+            ctx.lineTo(-4, -2);
+            ctx.lineTo(4, 0);
+            ctx.stroke();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(-22, 3);
+            ctx.lineTo(-10, -2);
+            ctx.lineTo(2, 1);
+            ctx.stroke();
           }
         } else if (type === 'strike' && age >= move.contact - 2) {
           if (armored) this.drawBladeArc(ctx, 18 + effect.combo * 4, 16 + effect.combo * 5,

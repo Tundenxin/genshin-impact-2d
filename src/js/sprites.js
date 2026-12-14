@@ -2064,10 +2064,10 @@ const NARUTO_POSES = {
 };
 const NARUTO_LIMB_POSES = {
   jab: { leg: false, side: -1, reach: 17, impact: 4, recover: 12, frame: 3 },
-  hook: { leg: false, side: 1, reach: 19, impact: 6, recover: 14, frame: 2 },
-  kick: { leg: true, side: 1, reach: 22, impact: 7, recover: 15, frame: 5 },
-  roundhouse: { leg: true, side: -1, reach: 24, impact: 8, recover: 18, frame: 6 },
-  rasengan: { leg: false, side: 1, reach: 18, impact: 6, recover: 25, frame: 3, holdUntil: 21 }
+  hook: { leg: false, side: 1, reach: 19, impact: 6, recover: 14, frame: 2, hook: true },
+  kick: { leg: false, side: 1, reach: 21, impact: 6, recover: 15, frame: 5 },
+  roundhouse: { leg: false, side: -1, reach: 22, impact: 7, recover: 18, frame: 6, both: true },
+  rasengan: { leg: false, side: 1, reach: 19, impact: 6, recover: 25, frame: 3, holdUntil: 21 }
 };
 const NARUTO_STRIKE_FRAMES = new Map();
 const BROLY_POSES = {
@@ -2094,8 +2094,8 @@ const SASUKE_POSES = {
 };
 const SASUKE_LIMB_POSES = {
   uchihaJab: { leg: false, side: -1, reach: 16, impact: 4, recover: 12, frame: 3 },
-  uchihaHook: { leg: false, side: 1, reach: 19, impact: 6, recover: 14, frame: 6, sweep: true },
-  uchihaKick: { leg: true, side: 1, reach: 24, impact: 8, recover: 18, frame: 2 },
+  uchihaHook: { leg: false, side: 1, reach: 19, impact: 6, recover: 14, frame: 6, hook: true },
+  uchihaKick: { leg: false, side: -1, reach: 21, impact: 7, recover: 18, frame: 2, hook: true },
   chidori: { leg: false, side: 1, reach: 20, impact: 7, recover: 26, frame: 4, holdUntil: 22 }
 };
 const SASUKE_ATTACK_FRAMES = new Map();
@@ -2155,40 +2155,45 @@ function drawTaijutsuPose(base, direction, pose, step, palette, hook) {
   if (!rear) ctx.drawImage(base, horizontal ? dir * lean : 0, pose.leg ? -lean : 0);
   if (push > 0.1) {
     const { leg, side, reach } = pose;
-    const sx = horizontal ? 32 + dir * 4 : 32 + side * (leg ? 6 : 11);
-    const sy = leg ? 72 : 61;
-    const ex = horizontal ? sx + dir * (4 + reach * push)
-      : sx + side * (4 + reach * push * (hook ? 0.69 : 0.31));
-    const ey = horizontal ? sy + (leg ? 4 - push * (hook ? 14 : 10) : 4 - push * (hook ? 10 : 5))
-      : sy + dir * (5 + reach * push * (leg ? 0.68 : 0.56));
-    const mx = (sx + ex) / 2;
-    const my = (sy + ey) / 2 + (leg ? 4 : hook ? -5 : 4) * (1 - push * 0.48);
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    ctx.moveTo(sx, sy);
-    ctx.lineTo(mx, my);
-    ctx.lineTo(ex, ey);
-    ctx.lineWidth = leg ? 11 : 8;
-    ctx.strokeStyle = sage ? '#391b20' : '#121c35';
-    ctx.stroke();
-    ctx.strokeStyle = sage ? (leg ? '#63402d' : '#dc741e')
-      : sasuke ? (leg ? '#334772' : '#b5bfd7') : (leg ? '#d57745' : '#30476e');
-    ctx.lineWidth -= 3;
-    ctx.stroke();
-    ctx.save();
-    ctx.translate(Math.round(ex), Math.round(ey));
-    ctx.rotate(Math.atan2(ey - my, ex - mx));
-    if (leg) {
-      pixelShape(ctx, sage ? '#4a281e' : '#17213f', [-4,-5,3,-5,8,-2,8,4,-4,4]);
-      pixelShape(ctx, sage ? '#ffb342' : '#486391', [-3,-3,5,-3,6,0,0,1,-3,1]);
-      pixelRect(ctx, sage ? '#ffde87' : '#f2a883', 3, -1, 3, 2);
-    } else {
-      pixelShape(ctx, sage ? '#822f18' : '#52323a', [-3,-4,5,-4,7,0,5,4,-3,4]);
-      pixelShape(ctx, sage ? '#ffc34b' : '#ffc29c', [-2,-3,4,-3,6,0,3,2,-2,2]);
-      pixelRect(ctx, sage ? '#fff1a0' : '#ffe7c6', 0, -2, 3, 1);
-    }
-    ctx.restore();
+    const drawLimb = (limbSide, scale = 1) => {
+      const sx = horizontal ? 32 + dir * 4 : 32 + limbSide * (leg ? 6 : 11);
+      const sy = leg ? 72 : 61;
+      const r = reach * scale;
+      const ex = horizontal ? sx + dir * (4 + r * push)
+        : sx + limbSide * (4 + r * push * (hook ? 0.69 : 0.31));
+      const ey = horizontal ? sy + (leg ? 4 - push * (hook ? 14 : 10) : 4 - push * (hook ? 10 : 5))
+        : sy + dir * (5 + r * push * (leg ? 0.68 : 0.56));
+      const mx = (sx + ex) / 2;
+      const my = (sy + ey) / 2 + (leg ? 4 : hook ? -5 : 4) * (1 - push * 0.48);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(mx, my);
+      ctx.lineTo(ex, ey);
+      ctx.lineWidth = leg ? 11 : 8;
+      ctx.strokeStyle = sage ? '#391b20' : '#121c35';
+      ctx.stroke();
+      ctx.strokeStyle = sage ? (leg ? '#63402d' : '#dc741e')
+        : sasuke ? (leg ? '#334772' : '#b5bfd7') : (leg ? '#d57745' : '#30476e');
+      ctx.lineWidth -= 3;
+      ctx.stroke();
+      ctx.save();
+      ctx.translate(Math.round(ex), Math.round(ey));
+      ctx.rotate(Math.atan2(ey - my, ex - mx));
+      if (leg) {
+        pixelShape(ctx, sage ? '#4a281e' : '#17213f', [-4,-5,3,-5,8,-2,8,4,-4,4]);
+        pixelShape(ctx, sage ? '#ffb342' : '#486391', [-3,-3,5,-3,6,0,0,1,-3,1]);
+        pixelRect(ctx, sage ? '#ffde87' : '#f2a883', 3, -1, 3, 2);
+      } else {
+        pixelShape(ctx, sage ? '#822f18' : '#52323a', [-3,-4,5,-4,7,0,5,4,-3,4]);
+        pixelShape(ctx, sage ? '#ffc34b' : '#ffc29c', [-2,-3,4,-3,6,0,3,2,-2,2]);
+        pixelRect(ctx, sage ? '#fff1a0' : '#ffe7c6', 0, -2, 3, 1);
+      }
+      ctx.restore();
+    };
+    drawLimb(side, 1);
+    if (pose.both) drawLimb(-side, 0.88);
   }
   if (rear) ctx.drawImage(base, 0, pose.leg ? -lean : 0);
   return frame;

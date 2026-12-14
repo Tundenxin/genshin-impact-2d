@@ -632,8 +632,8 @@ class NarutoCombat {
         this.drawStrike(ctx, action, angle);
       } else if (action.type === 'rasengan' || action.type === 'bomb') {
         const bomb = action.type === 'bomb';
-        const reach = bomb && age >= 8 ? 0 : 9;
-        this.drawChakraOrb(ctx, x + axis.x * reach, y - 13 + axis.y * reach, age, bomb);
+        const reach = bomb && age >= 8 ? 0 : 13;
+        this.drawChakraOrb(ctx, x + axis.x * reach, y - 14 + axis.y * reach, age, bomb);
       } else if (action.type === 'grab') {
         this.drawGrab(ctx, action);
       } else if (action.type === 'dashSpark') {
@@ -700,8 +700,8 @@ class NarutoCombat {
     const move = NARUTO_STRIKES[combo];
     if (age < move.impact - 2) return;
     const fade = 1 - (age - move.impact + 2) / (move.duration - move.impact + 2);
-    const distance = (combo < 2 ? 12 : 17) + (sage ? 4 : 0) + (age - move.impact) * 0.5;
-    ctx.translate(Math.round(x + axis.x * distance), Math.round(y + axis.y * distance - (combo < 2 ? 17 : 10)));
+    const distance = (combo < 2 ? 12 : 15) + (sage ? 4 : 0) + (age - move.impact) * 0.5;
+    ctx.translate(Math.round(x + axis.x * distance), Math.round(y + axis.y * distance - 16));
     ctx.rotate(angle);
     ctx.globalAlpha = fade;
     ctx.strokeStyle = sage ? NARUTO_GOLD : '#c3eaff';
