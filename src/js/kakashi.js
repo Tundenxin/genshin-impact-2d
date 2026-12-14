@@ -88,7 +88,7 @@ class KakashiCombat {
       x: p.x, y: p.y, released: action === 'burstQ',
       profile: { stats: world.engine.getCharacterStats(ITEMS.kakashi), fanfare: world.getFanfareMult() }
     };
-    if (state === 'kamui') cast.target = this.findKamuiTarget(p.x, p.y, direction);
+    if (state === 'kamui') cast.target = this.findKamuiTarget(p.x, p.y, direction, cast.axis);
     this.pose = cast;
     this.pending = cast;
     p.attackTimer = Math.max(p.attackTimer, timing.duration);
@@ -137,8 +137,8 @@ class KakashiCombat {
       (enemy.kind !== 'boss' || this.world.isInBossZone(enemy));
   }
 
-  findKamuiTarget(x, y, direction) {
-    const axis = cast.axis || getFacingAxis(direction);
+  findKamuiTarget(x, y, direction, axisOverride = null) {
+    const axis = axisOverride || getFacingAxis(direction);
     let chosen = null, distance = 106;
     for (const enemy of this.world.enemies) {
       if (!this.validTarget(enemy)) continue;
