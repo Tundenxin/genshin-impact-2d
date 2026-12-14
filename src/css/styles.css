@@ -2389,24 +2389,99 @@ img[src^="assets/"] {
   }
 
   .genshin-skill-cluster {
-    right: 10px;
+    position: fixed;
+    right: 12px;
     bottom: 8px;
-    gap: 6px;
+    width: 210px;
+    height: 162px;
+    display: block;
+    pointer-events: none;
+  }
+
+  .genshin-skill-cluster .skill-sub-col {
+    display: contents;
+  }
+
+  .genshin-skill-cluster button {
+    position: absolute;
+    pointer-events: auto;
+    border-radius: 50% !important;
+    padding: 0 !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  #btn-world-attack {
+    right: 4px;
+    bottom: 4px;
+    width: 66px;
+    height: 66px;
+    background: radial-gradient(circle at 35% 30%, #3d4d7a, #17203d 75%);
+    border: 2.5px solid #ffd452;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), inset 0 0 12px rgba(255, 212, 82, 0.2);
+  }
+
+  #btn-world-attack img {
+    width: 26px;
+    height: 26px;
+  }
+
+  #btn-world-attack span {
+    font-size: 9px;
+    line-height: 1;
+    margin-top: 2px;
+  }
+
+  #btn-world-charged {
+    right: 84px;
+    bottom: 6px;
+    width: 48px;
+    height: 48px;
+    background: radial-gradient(circle at 35% 30%, #523b28, #241812 75%);
+    border: 2px solid #f0b85a;
+  }
+
+  #btn-world-charged img {
+    width: 18px;
+    height: 18px;
+  }
+
+  #btn-world-charged span {
+    font-size: 8px;
+    line-height: 1;
+    max-width: 42px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .genshin-circle-btn.skill-e {
-    width: 48px;
-    height: 48px;
+    right: 74px;
+    bottom: 66px;
+    width: 50px;
+    height: 50px;
   }
 
   .genshin-circle-btn.skill-q {
+    right: 12px;
+    bottom: 92px;
     width: 54px;
     height: 54px;
+    border-color: #ffd452;
   }
 
-  .skill-sub-col .skill-btn {
-    padding: 4px 7px;
+  #btn-world-interact.interact-pill {
+    right: 142px;
+    bottom: 14px;
+    width: auto;
+    height: 30px;
+    border-radius: 16px !important;
+    padding: 0 10px !important;
     font-size: 10px;
+    white-space: nowrap;
   }
 }
 
