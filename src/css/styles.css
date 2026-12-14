@@ -2502,65 +2502,130 @@ img[src^="assets/"] {
     white-space: nowrap;
   }
 
-  /* Wish / Gacha screen aspect ratio fit on mobile landscape */
+  /* Wish / Gacha screen aspect ratio fit on mobile landscape (single screen, no scroll, matching desktop layout) */
   .app-shell {
-    overflow-y: auto;
-    padding: 6px 8px;
-    gap: 6px;
+    height: 100dvh;
+    overflow: hidden;
+    padding: 4px 6px;
+    gap: 4px;
   }
 
   .top-bar {
-    padding: 4px 8px;
-    gap: 6px;
-    flex-wrap: wrap;
+    padding: 3px 6px;
+    gap: 4px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
   }
 
   .brand-title {
-    font-size: 13px;
+    font-size: 11px;
+    white-space: nowrap;
   }
 
   .brand-sub {
     display: none;
   }
 
+  .currency-bar {
+    gap: 3px;
+    flex-wrap: nowrap;
+  }
+
+  .curr-pill {
+    padding: 2px 5px;
+    font-size: 10px;
+  }
+
+  .top-actions {
+    gap: 3px;
+    flex-wrap: nowrap;
+  }
+
+  .top-actions .px-btn {
+    padding: 2px 6px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
   .banner-tabs {
     gap: 4px;
-    padding-bottom: 2px;
+    padding-bottom: 0;
+    flex-shrink: 0;
   }
 
   .banner-tab {
-    padding: 3px 8px;
-    font-size: 11px;
+    padding: 2px 7px;
+    font-size: 10px;
   }
 
   .banner-tab img {
-    width: 18px;
-    height: 18px;
+    width: 15px;
+    height: 15px;
+  }
+
+  .stage-wrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .banner-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
   }
 
   .banner-frame {
-    height: clamp(160px, calc(100dvh - 145px), 280px);
+    flex: 1;
+    min-height: 0;
+    height: auto !important;
+  }
+
+  .pity-bar {
+    padding: 2px 8px;
+    font-size: 10px;
+    flex-shrink: 0;
   }
 
   .banner-overlay-left {
-    top: 8px;
-    left: 8px;
-    padding: 6px 8px;
-    max-width: 52%;
+    top: 6px;
+    left: 6px;
+    padding: 4px 7px;
+    max-width: 48%;
   }
 
   .banner-title {
-    font-size: 15px;
-    margin-bottom: 4px;
+    font-size: 13px;
+    margin-bottom: 3px;
   }
 
   .rateup-box {
-    font-size: 11px;
-    gap: 3px;
+    font-size: 10px;
+    gap: 2px;
   }
 
   .wish-footer {
-    padding: 4px 0;
+    padding: 2px 0;
+    flex-wrap: nowrap;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .wish-footer .footer-left,
+  .wish-footer .wish-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    width: auto;
+  }
+
+  .wish-footer .px-btn,
+  .wish-btn {
+    padding: 4px 7px;
+    font-size: 10px;
+    white-space: nowrap;
   }
 }
 
