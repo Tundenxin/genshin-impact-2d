@@ -2348,9 +2348,25 @@ img[src^="assets/"] {
   }
 
   .hud-party-slots {
-    top: 46px;
+    top: 56px;
     right: 6px;
+    transform: none;
     gap: 3px;
+  }
+
+  .hud-party-slot {
+    min-width: 110px;
+    padding: 2px 5px;
+    gap: 5px;
+  }
+
+  .hud-party-slot .slot-avatar {
+    width: 20px;
+    height: 20px;
+  }
+
+  .hud-party-slot .slot-name {
+    font-size: 10px;
   }
 
   .hud-bottom-center {
@@ -2476,14 +2492,75 @@ img[src^="assets/"] {
   }
 
   #btn-world-interact.interact-pill {
-    right: 142px;
-    bottom: 14px;
+    right: 140px;
+    bottom: 58px;
     width: auto;
-    height: 30px;
+    height: 28px;
     border-radius: 16px !important;
     padding: 0 10px !important;
     font-size: 10px;
     white-space: nowrap;
+  }
+
+  /* Wish / Gacha screen aspect ratio fit on mobile landscape */
+  .app-shell {
+    overflow-y: auto;
+    padding: 6px 8px;
+    gap: 6px;
+  }
+
+  .top-bar {
+    padding: 4px 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .brand-title {
+    font-size: 13px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .banner-tabs {
+    gap: 4px;
+    padding-bottom: 2px;
+  }
+
+  .banner-tab {
+    padding: 3px 8px;
+    font-size: 11px;
+  }
+
+  .banner-tab img {
+    width: 18px;
+    height: 18px;
+  }
+
+  .banner-frame {
+    height: clamp(160px, calc(100dvh - 145px), 280px);
+  }
+
+  .banner-overlay-left {
+    top: 8px;
+    left: 8px;
+    padding: 6px 8px;
+    max-width: 52%;
+  }
+
+  .banner-title {
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+
+  .rateup-box {
+    font-size: 11px;
+    gap: 3px;
+  }
+
+  .wish-footer {
+    padding: 4px 0;
   }
 }
 
