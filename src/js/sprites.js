@@ -2084,14 +2084,6 @@ const SUKUNA_POSES = {
   burst: [0, 4, 4, 6, 1, 0],
   hit: [7]
 };
-const SUKUNA_LIMB_POSES = {
-  sukunaJab:        { side: -1, reach: 15, impact: 4, recover: 12, frame: 3 },
-  sukunaHook:       { side: 1,  reach: 18, impact: 5, recover: 13, frame: 5, hook: true },
-  sukunaHeavy:      { side: 1,  reach: 21, impact: 6, recover: 14, frame: 2, both: true },
-  sukunaWorldSlash: { side: 1,  reach: 22, impact: 6, recover: 18, frame: 5, hook: true },
-  sukunaFuga:       { side: 1,  reach: 17, impact: 6, recover: 22, frame: 4, bow: true }
-};
-const SUKUNA_STRIKE_FRAMES = new Map();
 const SASUKE_POSES = {
   attack: [0, 3, 5, 0],
   charged: [1, 4, 5, 0],
@@ -2209,66 +2201,12 @@ function getBrolyFrame(direction = 'down', state = 'idle', tick = 0, superMode =
     : getSheetCharacterFrame(sheet, BROLY_POSES, direction, state, tick);
 }
 
-function drawSukunaStrikePose(base, direction, pose, step) {
-  const frame = makePixelCanvas(64, 96);
-  const ctx = frame.getContext('2d');
-  const horizontal = direction === 'left' || direction === 'right';
-  const dir = direction === 'left' || direction === 'up' ? -1 : 1;
-  const recoverStart = pose.impact + 2;
-  const push = Math.min(1, step / pose.impact, (pose.recover - step) / (pose.recover - recoverStart));
-  const lean = Math.round(push * 2);
-  const rear = direction === 'up';
-  if (!rear) ctx.drawImage(base, horizontal ? dir * lean : 0, 0);
-  if (push > 0.1) {
-    const drawArm = (sideSign, reachScale = 1) => {
-      const sx = horizontal ? 32 + dir * 4 : 32 + sideSign * 11;
-      const sy = 60;
-      const r = pose.reach * reachScale * push;
-      const ex = horizontal ? sx + dir * (4 + r) : sx + sideSign * (3 + r * (pose.hook ? 0.65 : 0.28));
-      const ey = horizontal ? sy + (3 - push * (pose.hook ? 9 : 4)) : sy + dir * (5 + r * 0.56);
-      const mx = (sx + ex) / 2;
-      const my = (sy + ey) / 2 + (pose.hook ? -4 : 3) * (1 - push * 0.45);
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.lineTo(mx, my);
-      ctx.lineTo(ex, ey);
-      ctx.lineWidth = 8.5;
-      ctx.strokeStyle = '#211d2c';
-      ctx.stroke();
-      ctx.lineWidth = 5.5;
-      ctx.strokeStyle = '#e5aa92';
-      ctx.stroke();
-      // Sukuna's black wrist/forearm tattoo bands
-      ctx.fillStyle = '#261d2e';
-      ctx.fillRect(Math.round(mx) - 2, Math.round(my) - 2, 4, 3);
-      ctx.save();
-      ctx.translate(Math.round(ex), Math.round(ey));
-      ctx.rotate(Math.atan2(ey - my, ex - mx));
-      pixelShape(ctx, '#211d2c', [-3,-4,5,-4,7,0,5,4,-3,4]);
-      pixelShape(ctx, pose.bow ? '#ffb347' : '#f0baa2', [-2,-3,4,-3,6,0,3,2,-2,2]);
-      pixelRect(ctx, pose.bow ? '#fff2b0' : '#ffd8c4', 0, -2, 3, 1);
-      ctx.restore();
-    };
-    drawArm(pose.side, 1);
-    if (pose.both) drawArm(-pose.side, 0.88);
-  }
-  if (rear) ctx.drawImage(base, 0, 0);
-  return frame;
-}
-
 function getSukunaFrame(direction = 'down', state = 'idle', tick = 0) {
-  const pose = SUKUNA_LIMB_POSES[state];
-  if (!pose) return getSheetCharacterFrame(sukunaSheet, SUKUNA_POSES, direction, state, tick);
-  const step = Math.min(pose.recover, Math.max(0, Math.floor(tick / 2) * 2));
-  const key = `${direction}:${state}:${step}`;
-  if (SUKUNA_STRIKE_FRAMES.has(key)) return SUKUNA_STRIKE_FRAMES.get(key);
-  const base = sukunaSheet(direction, step >= pose.impact - 2 && step < pose.recover - 3 ? pose.frame : 0);
-  if (!base) return null;
-  const frame = drawSukunaStrikePose(base, direction, pose, step);
-  SUKUNA_STRIKE_FRAMES.set(key, frame);
-  return frame;
+  if (!Object.hasOwn(FACING_AXES, direction)) direction = 'down';
+  const timing = SUKUNA_POSE_TIMINGS[state];
+  if (!timing) return getSheetCharacterFrame(sukunaSheet, SUKUNA_POSES, direction, state, tick);
+  const age = Math.min(timing.duration, Math.max(0, Math.floor(tick)));
+  return getSukunaCombatFrame(sukunaSheet(direction, 0), direction, state, age);
 }
 
 function getSasukeFrame(direction = 'down', state = 'idle', tick = 0, susanoo = false) {

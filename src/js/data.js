@@ -96,6 +96,12 @@ const ITEMS = {
     quoteVi: 'Ta sẽ tự chọn con đường của mình.',
     quoteEn: 'I will choose my own path.'
   },
+  emilia: {
+    id: 'emilia', name: 'Emilia', titleVi: 'Tinh Linh Thuật Sư Tóc Bạc', titleEn: 'Silver-Haired Spirit Arts User',
+    rarity: 5, type: 'character', element: 'cryo', weaponType: 'catalyst', sprite: 'char_emilia', crossover: true,
+    quoteVi: 'Mình sẽ bảo vệ những người đang tin tưởng vào mình.',
+    quoteEn: 'I will protect the people who are counting on me.'
+  },
 
   // === 5-STAR STANDARD CHARACTERS ===
   diluc: {

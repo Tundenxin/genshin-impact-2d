@@ -138,38 +138,38 @@ class BannerSceneRenderer {
         ctx.drawImage(spr, 74 + i * 34, 46 + yOff, 25, 30);
       });
     } else {
-      // Featured 5* Hero + 3 Featured 4* Companions
+      const multiverse = this.banner.pityGroup === 'multiverse';
+      const heroX = multiverse ? 117 : 132;
       const mainId = this.mainId;
       const mainItem = ITEMS[mainId];
       if (mainItem) {
         // Pixel glow pedestal under hero
         ctx.fillStyle = c.glow;
         ctx.globalAlpha = 0.25;
-        ctx.fillRect(108, 84, 36, 4);
+        ctx.fillRect(heroX - 24, 84, 36, 4);
         ctx.globalAlpha = 1;
         const portrait = suppliedPortraits.get(mainItem.sprite);
         const spr = portrait?.naturalWidth ? portrait : getSpriteCanvas(mainItem.sprite, mainItem);
         if (portrait) {
           const height = 66;
           const width = height * spr.width / spr.height;
-          ctx.drawImage(spr, 132 - width / 2, 14 + bob5, width, height);
+          ctx.drawImage(spr, heroX - width / 2, 14 + bob5, width, height);
         } else if (mainId === 'kakashi') {
-          ctx.drawImage(spr, 110, 14 + bob5, 44, 66);
+          ctx.drawImage(spr, heroX - 22, 14 + bob5, 44, 66);
         } else {
-          ctx.drawImage(spr, 106, 20 + bob5, 50, 60);
+          ctx.drawImage(spr, heroX - 26, 20 + bob5, 50, 60);
         }
       }
-      const multiverse = this.banner.pityGroup === 'multiverse';
       const companions = multiverse
-        ? this.banner.featured5.filter(id => id !== mainId).slice(0, 5) : this.banner.featured4.slice(0, 3);
+        ? this.banner.featured5.filter(id => id !== mainId).slice(0, 6) : this.banner.featured4.slice(0, 3);
       companions.forEach((id, i) => {
         const item = ITEMS[id];
         if (!item) return;
         const spr = getSpriteCanvas(item.sprite, item);
         const bob = i % 2 === 0 ? bob4 : -bob4;
         if (multiverse) {
-          const width = 30 * spr.width / spr.height;
-          ctx.drawImage(spr, [43, 68, 92, 161, 181][i] - width / 2, 54 + bob, width, 30);
+          const width = 26 * spr.width / spr.height;
+          ctx.drawImage(spr, [31, 53, 76, 151, 168, 185][i] - width / 2, 58 + bob, width, 26);
         } else {
           ctx.drawImage(spr, [51, 78, 161][i], 54 + bob, 25, 30);
         }
