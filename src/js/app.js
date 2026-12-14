@@ -114,6 +114,7 @@ class App {
     this.worldMap = new StarterWorldMap(document.getElementById('world-canvas'), this.engine, {
       onCurrencyUpdate: () => this.updateUI(),
       onPartyUpdate: () => this.renderWorldPartyList(),
+      onPartyPortraitUpdate: id => this.updatePartyPortrait(id),
       onOpenWish: () => this.setMode('wish'),
       onNotice: (msg) => this.showWorldNotice(msg),
       onInteractHint: (target) => this.updateInteractButton(target),
@@ -859,12 +860,15 @@ class App {
     const broly = ch.id === 'broly' ? this.worldMap.broly : null;
     const sukuna = ch.id === 'sukuna' ? this.worldMap.sukuna : null;
     const sasuke = ch.id === 'sasuke' ? this.worldMap.sasuke : null;
+    const emilia = ch.id === 'emilia' ? this.worldMap.emilia : null;
     document.getElementById('skill-ca-label').textContent = kakashi
       ? (lang === 'vi' ? 'Phi Tiêu (K)' : 'Shuriken (K)')
-      : naruto ? (lang === 'vi' ? 'Phân Thân (K)' : 'Clones (K)')
-      : broly ? (lang === 'vi' ? 'Chấn Địa (K)' : 'Ground Slam (K)')
-      : sukuna ? (lang === 'vi' ? 'Bát (K)' : 'Cleave (K)')
-      : sasuke ? (sasuke.showSusanoo ? (lang === 'vi' ? 'Trảm Kích (K)' : 'Sweep (K)') : (lang === 'vi' ? 'Hào Hỏa Cầu (K)' : 'Fireball (K)'))
+      : naruto ? (naruto.showSage ? (lang === 'vi' ? 'Bom Vĩ Thú (K)' : 'Beast Bomb (K)') : 'Rasengan (K)')
+      : broly ? (broly.showSuper ? (lang === 'vi' ? 'Húc Vai (K)' : 'Ki Rush (K)')
+        : (lang === 'vi' ? 'Đấm Xung Kích (K)' : 'Body Blow (K)'))
+      : sukuna ? (lang === 'vi' ? 'Nhát Chém Thế Giới (K)' : 'World Slash (K)')
+      : sasuke ? (sasuke.showSusanoo ? (lang === 'vi' ? 'Trảm Kích (K)' : 'Blade Wave (K)') : 'Chidori (K)')
+      : emilia ? (lang === 'vi' ? 'Búa Băng (K)' : 'Ice Hammer (K)')
       : ch.id === 'furina' ? `${lang === 'vi' ? 'Đổi' : 'Switch to'} ${p.furinaPneuma ? 'Ousia' : 'Pneuma'} (K)`
       : ch.id === 'hutao' && p.eTimer > 0 ? (lang === 'vi' ? 'Thương Hỏa (K)' : 'Pyro Thrust (K)')
       : this.t('chargedBtn');
@@ -877,24 +881,29 @@ class App {
     }
     const eBtn = document.getElementById('btn-world-skill-e');
     const eLbl = document.getElementById('skill-e-label');
-    const eActive = sasuke ? sasuke.showSusanoo
+    const eActive = emilia ? emilia.guarding : sasuke ? sasuke.showSusanoo
       : sukuna ? sukuna.effects.some(effect => effect.action === 'skillE' && effect.profile)
-      : kakashi ? p.eTimer > 0 : naruto ? naruto.showSage : broly ? broly.showSuper : ch.id === 'nahida' ? p.nahidaHoldE :
+      : kakashi ? p.eTimer > 0 : naruto ? naruto.showSage || naruto.clones.some(clone => clone.profile)
+      : broly ? broly.showSuper : ch.id === 'nahida' ? p.nahidaHoldE :
       p.eTimer > 0 || p.salonTimer > 0 || p.singerTimer > 0 || p.raidenEyeTimer > 0;
     eBtn.classList.toggle('active-infusion', eActive);
-    if (sasuke) {
-      const label = sasuke.showSusanoo ? (lang === 'vi' ? 'Mũi Tên' : 'Arrow') : 'Chidori';
+    if (emilia) {
+      const time = emilia.guarding ? ` ${((emilia.guardEnd - this.worldMap.tick) / 60).toFixed(1)}s` : '';
+      eLbl.textContent = `E: ${lang === 'vi' ? 'Khiên Băng' : 'Ice Shield'}${time}`;
+    } else if (sasuke) {
+      const label = sasuke.showSusanoo ? (lang === 'vi' ? 'Cung Chakra' : 'Chakra Bow')
+        : (lang === 'vi' ? 'Hào Hỏa Cầu' : 'Fireball');
       eLbl.textContent = `E: ${label}`;
     } else if (sukuna) {
-      eLbl.textContent = lang === 'vi' ? 'E: Giải' : 'E: Dismantle';
+      eLbl.textContent = lang === 'vi' ? 'E: Hỏa Tiễn' : 'E: Fuga';
     } else if (kakashi) {
       eLbl.textContent = lang === 'vi' ? 'E: Lôi Thiết' : 'E: Raikiri';
     } else if (naruto) {
-      const label = naruto.showSage ? (lang === 'vi' ? 'Thủ Lý Kiếm' : 'Rasenshuriken')
-        : (lang === 'vi' ? 'Loa Toàn Hoàn' : 'Rasengan');
+      const label = naruto.showSage ? (lang === 'vi' ? 'Tay Chakra' : 'Chakra Arm')
+        : (lang === 'vi' ? 'Phân Thân' : 'Clones');
       eLbl.textContent = `E: ${label}`;
     } else if (broly) {
-      const label = broly.showSuper ? (lang === 'vi' ? 'Sao Băng' : 'Meteor') : 'Eraser Cannon';
+      const label = broly.showSuper ? (lang === 'vi' ? 'Tia Ki' : 'Ki Beam') : 'Eraser Cannon';
       eLbl.textContent = `E: ${label}`;
     } else if (ch.id === 'nahida') {
       eLbl.textContent = p.nahidaHoldE
@@ -924,8 +933,8 @@ class App {
       eLbl.textContent = lang === 'vi' ? 'E: Kỹ Năng' : 'E: Skill';
     }
     const transforming = (naruto?.sageTimer > 0 && !naruto.showSage) ||
-      (broly?.superTimer > 0 && !broly.showSuper) || !!sasuke?.transforming;
-    eBtn.disabled = transforming;
+      (broly?.superTimer > 0 && !broly.showSuper);
+    eBtn.disabled = transforming || !!broly?.locksMovement;
 
     const qBtn = document.getElementById('btn-world-skill-q');
     const qLbl = document.getElementById('skill-q-label');
@@ -934,12 +943,15 @@ class App {
       : broly ? broly.superTimer > 0
       : sukuna ? sukuna.domainTimer > 0
       : sasuke ? sasuke.susanooTimer > 0
+      : emilia ? emilia.gardenTimer > 0
       : ch.id === 'raiden' ? p.musouTimer > 0
       : p.fanfareTimer > 0 || p.nahidaShrineTimer > 0 || (ch.id === 'gojo' && (p.infiniteVoidTimer || 0) > 0);
     qBtn.classList.toggle('active-infusion', qActive);
-    if (sasuke) {
-      qLbl.textContent = sasuke.transforming ? 'Q: Susanoo…'
-        : sasuke.showSusanoo ? `Q: Susanoo ${(sasuke.susanooTimer / 60).toFixed(1)}s`
+    if (emilia) {
+      const time = emilia.gardenTimer > 0 ? ` ${(emilia.gardenTimer / 60).toFixed(1)}s` : '';
+      qLbl.textContent = `Q: ${lang === 'vi' ? 'Kết Giới' : 'Icicle Line'}${time}`;
+    } else if (sasuke) {
+      qLbl.textContent = sasuke.showSusanoo ? `Q: Susanoo ${(sasuke.susanooTimer / 60).toFixed(1)}s`
         : 'Q: Susanoo';
     } else if (sukuna) {
       const label = lang === 'vi' ? 'Phục Ma' : 'Shrine';
@@ -1049,6 +1061,13 @@ class App {
     return getSpriteDataUrl(sprite, scale, character);
   }
 
+  updatePartyPortrait(id) {
+    const roster = document.querySelector(`#world-party-list [data-char-id="${id}"] img`);
+    const slot = document.querySelector(`#hud-party-slots [data-char-id="${id}"] .slot-avatar`);
+    if (roster) roster.src = this.getCharacterPortrait(ITEMS[id], 3);
+    if (slot) slot.src = this.getCharacterPortrait(ITEMS[id], 2);
+  }
+
   renderWorldPartyList() {
     const container = document.getElementById('world-party-list');
     container.innerHTML = '';
@@ -1092,6 +1111,7 @@ class App {
 
       const card = document.createElement('button');
       card.className = `party-card r${ch.rarity} ${isActive ? 'active' : ''}`;
+      card.dataset.charId = ch.id;
       card.innerHTML = `
         ${slotBadge}
         <img src="${this.getCharacterPortrait(ch, 3)}" />
@@ -2715,26 +2735,31 @@ class App {
           n: 'Kamui',
           d: lang === 'vi' ? 'Ưu tiên địch đã bị đánh dấu. Vòng xoáy hút quái thường, gây sát thương Lôi và giữ chân địch. Tiêu dấu để tăng 35% sát thương Kamui.' : 'Prioritizes marked enemies. The vortex pulls regular enemies in, deals Electro damage, and immobilizes them. Consuming a mark increases Kamui damage by 35%.'
         }
+      ] : ch.id === 'emilia' ? [
+        { k: lang === 'vi' ? 'Đánh Thường (Space/J)' : 'Normal Attack (Space/J)', n: lang === 'vi' ? 'Băng Tiễn' : 'Ice Shards', d: lang === 'vi' ? 'Đổi tay phóng hai mảnh băng theo hướng nhìn, rồi kết chuỗi bằng một mũi băng lớn có thể trúng nhiều địch đứng gần nhau.' : 'Alternate hands to cast two shards, then finish with a larger ice lance that can hit clustered enemies.' },
+        { k: lang === 'vi' ? 'Trọng Kích (K)' : 'Charged Attack (K)', n: lang === 'vi' ? 'Búa Băng' : 'Ice Hammer', d: lang === 'vi' ? 'Tốn 25 thể lực để triệu hồi búa băng lơ lửng. Emilia điều khiển búa xoay rồi nện theo hướng nhìn, gây sát thương Băng và đóng băng ngắn quái thường.' : 'Spend 25 stamina to conjure a floating ice hammer. Guide it into a slam in the facing direction to deal Cryo damage and briefly freeze regular enemies.' },
+        { k: lang === 'vi' ? 'Kỹ Năng (E)' : 'Skill (E)', n: lang === 'vi' ? 'Khiên Băng' : 'Ice Shield', d: lang === 'vi' ? 'Dựng khiên tinh thể trong 5 giây và phát sóng băng quanh Emilia. Khiên chuyển sang nhân vật vào sân và được làm mới khi dùng lại E.' : 'Raise a crystalline shield for 5 seconds and release a Cryo pulse around Emilia. The shield follows the active teammate and refreshes on recast.' },
+        { k: lang === 'vi' ? 'Kỹ Năng Nộ (Q)' : 'Burst (Q)', n: lang === 'vi' ? 'Kết Giới Băng Tiễn' : 'Icicle Line', d: lang === 'vi' ? 'Dựng kết giới trong 4 giây. Tinh thể ở rìa phóng băng vào trong qua 4 đợt, gây sát thương Băng và đóng băng ngắn quái thường. Bấm Q lần nữa để đặt lại vùng băng.' : 'Create a 4-second barrier that fires ice inward in four pulses, dealing Cryo damage and briefly freezing regular enemies. Recast to reposition it.' }
       ] : ch.id === 'sasuke' ? [
-        { k: lang === 'vi' ? 'Đánh Thường (Space/J)' : 'Normal Attack (Space/J)', n: lang === 'vi' ? 'Kiếm Thuật Uchiha' : 'Uchiha Swordsmanship', d: lang === 'vi' ? 'Vung kiếm ba đòn theo hướng nhìn. Susanoo tăng tầm đánh và chuyển chuỗi đòn sang sát thương Lôi.' : 'Strike three times in the facing direction. Susanoo increases reach and converts the combo to Electro.' },
-        { k: lang === 'vi' ? 'Trọng Kích (K)' : 'Charged Attack (K)', n: lang === 'vi' ? 'Hào Hỏa Cầu' : 'Fireball Jutsu', d: lang === 'vi' ? 'Tốn 25 thể lực để phóng cầu lửa. Khi có Susanoo, dùng Trảm Kích gây sát thương Lôi diện rộng phía trước.' : 'Spend 25 stamina to launch a fireball. While armored, sweep the area ahead for Electro damage instead.' },
-        { k: lang === 'vi' ? 'Kỹ Năng (E)' : 'Skill (E)', n: 'Chidori', d: lang === 'vi' ? 'Lao theo hướng nhìn với Chidori, dừng trước địa hình chắn. Khi có Susanoo, phóng mũi tên chakra tầm xa gây sát thương Lôi.' : 'Rush forward with Chidori, stopping at solid terrain. While armored, fire a long-range Electro chakra arrow.' },
-        { k: lang === 'vi' ? 'Kỹ Năng Nộ (Q)' : 'Burst (Q)', n: 'Susanoo', d: lang === 'vi' ? 'Dựng giáp chakra tím và tạo sóng xung kích Lôi. Dạng Susanoo tồn tại 12 giây, giảm 25% sát thương nhận vào và kết thúc khi đổi nhân vật. Bấm Q lần nữa để làm mới thời gian giáp.' : 'Form violet chakra armor and unleash an Electro shockwave. Susanoo lasts 12 seconds, reduces incoming damage by 25%, and ends on character switch. Cast again to refresh the armor.' }
+        { k: lang === 'vi' ? 'Đánh Thường (Space/J)' : 'Normal Attack (Space/J)', n: lang === 'vi' ? 'Thể Thuật / Kiếm Susanoo' : 'Taijutsu / Susanoo Sword', d: lang === 'vi' ? 'Nối đấm thẳng, đấm móc và đá trước. Susanoo dùng hai nhát chém ngang và một nhát bổ mạnh, gây sát thương Lôi.' : 'Chain a jab, hook and front kick. Susanoo uses two horizontal sword cuts and a heavy overhead strike for Electro damage.' },
+        { k: lang === 'vi' ? 'Trọng Kích (K)' : 'Charged Attack (K)', n: lang === 'vi' ? 'Chidori / Trảm Kích Susanoo' : 'Chidori / Susanoo Blade Wave', d: lang === 'vi' ? 'Tốn 25 thể lực. Dạng thường tụ Lôi trong tay rồi lao tới đâm. Susanoo tụ lực và phóng lưỡi kiếm chakra về phía địch trước mặt.' : 'Spend 25 stamina to charge lightning in your hand and lunge with Chidori. Susanoo winds up and launches a chakra blade toward enemies ahead.' },
+        { k: lang === 'vi' ? 'Kỹ Năng (E)' : 'Skill (E)', n: lang === 'vi' ? 'Hào Hỏa Cầu / Cung Chakra' : 'Fireball Jutsu / Chakra Bow', d: lang === 'vi' ? 'Phun cầu lửa từ miệng, thiêu đốt mục tiêu trong 4 giây. Susanoo dựng cung và bắn mũi tên chakra phát nổ khi va chạm.' : 'Breathe a fireball that burns targets for four seconds. Susanoo draws a chakra bow and fires an arrow that explodes on impact.' },
+        { k: lang === 'vi' ? 'Kỹ Năng Nộ (Q)' : 'Burst (Q)', n: 'Susanoo', d: lang === 'vi' ? 'Biến hình ngay khi bấm Q, làm nền tối nhẹ và phát sóng xung kích Lôi. Dạng Susanoo tồn tại 12 giây, giảm 25% sát thương nhận vào và kết thúc khi đổi nhân vật. Bấm Q lần nữa để làm mới thời gian giáp.' : 'Transform immediately on Q. The ground briefly dims as an Electro shockwave spreads. Susanoo lasts 12 seconds, reduces incoming damage by 25%, and ends on character switch. Recast Q to refresh the armor.' }
       ] : ch.id === 'sukuna' ? [
         { k: lang === 'vi' ? 'Đánh Thường (Space/J)' : 'Normal Attack (Space/J)', n: lang === 'vi' ? 'Liên Kích Chú Lực' : 'Cursed Combo', d: lang === 'vi' ? 'Đánh ba đòn sát thương vật lý theo hướng nhìn. Đòn cuối mạnh hơn và quét xa hơn.' : 'Land three directional physical strikes. The finisher hits harder and reaches farther.' },
         { k: lang === 'vi' ? 'Trọng Kích (K)' : 'Charged Attack (K)', n: lang === 'vi' ? 'Bát' : 'Cleave', d: lang === 'vi' ? 'Tốn 25 thể lực để tung hai vệt chém giao nhau, gây một đợt sát thương Hỏa diện rộng phía trước.' : 'Spend 25 stamina on two crossing slashes that deal a single wide hit of Pyro damage in front.' },
         { k: lang === 'vi' ? 'Kỹ Năng (E)' : 'Skill (E)', n: lang === 'vi' ? 'Giải' : 'Dismantle', d: lang === 'vi' ? 'Phóng vệt chém theo hướng nhìn, xuyên qua nhiều địch và dừng khi gặp địa hình chắn.' : 'Send a slash in the facing direction. It pierces enemies and stops at solid terrain.' },
         { k: lang === 'vi' ? 'Kỹ Năng Nộ (Q)' : 'Burst (Q)', n: lang === 'vi' ? 'Phục Ma Ngự Trù Tử' : 'Malevolent Shrine', d: lang === 'vi' ? 'Mở lãnh địa tại chỗ trong 6 giây, gây 6 đợt sát thương Hỏa lên địch trong vùng. Lãnh địa tiếp tục hoạt động khi đổi nhân vật.' : 'Open a shrine at your location for 6 seconds and deal six pulses of Pyro damage to enemies in range. The shrine persists when switching characters.' }
       ] : ch.id === 'broly' ? [
-        { k: lang === 'vi' ? 'Đánh Thường (Space/J)' : 'Normal Attack (Space/J)', n: lang === 'vi' ? 'Quyền Cước Xayda' : 'Saiyan Brawler', d: lang === 'vi' ? 'Đánh ba đòn theo hướng nhìn, với đòn cuối mạnh và rộng hơn. Dạng Siêu Xayda cường hóa chuỗi đòn.' : 'Land three directional strikes with a heavier finisher. Super Saiyan empowers the combo.' },
-        { k: lang === 'vi' ? 'Trọng Kích (K)' : 'Charged Attack (K)', n: lang === 'vi' ? 'Chấn Địa' : 'Ground Slam', d: lang === 'vi' ? 'Tốn 25 thể lực để nện xuống đất, gây sát thương quanh Broly. Khi biến hình, sóng chấn động rộng và mạnh hơn.' : 'Spend 25 stamina to slam the ground. The shockwave grows wider and stronger while transformed.' },
-        { k: lang === 'vi' ? 'Kỹ Năng (E)' : 'Skill (E)', n: 'Eraser Cannon', d: lang === 'vi' ? 'Phóng cầu khí xanh theo hướng nhìn. Khi biến hình, chiêu trở thành Sao Băng Khổng Lồ với vụ nổ rộng hơn.' : 'Fire a green ki sphere in the facing direction. The transformed version, Gigantic Meteor, has a wider blast.' },
+        { k: lang === 'vi' ? 'Đánh Thường (Space/J)' : 'Normal Attack (Space/J)', n: lang === 'vi' ? 'Quyền Xayda' : 'Saiyan Brawler', d: lang === 'vi' ? 'Nối đấm thẳng, đấm móc và nện tay theo hướng nhìn. Dạng Siêu Xayda tăng tầm và sát thương cho cả ba đòn.' : 'Chain a straight punch, hook and hammerfist. Super Saiyan increases the reach and damage of all three strikes.' },
+        { k: lang === 'vi' ? 'Trọng Kích (K)' : 'Charged Attack (K)', n: lang === 'vi' ? 'Đấm Xung Kích / Húc Vai' : 'Body Blow / Ki Rush', d: lang === 'vi' ? 'Tốn 25 thể lực. Dạng thường hạ vai, bước tới và đấm mạnh vào mục tiêu trước mặt. Dạng Siêu Xayda bọc Ki quanh vai, lao xa hơn và phát sóng xung kích ra phía trước khi va trúng địch.' : 'Spend 25 stamina to step in and land a heavy body blow. In Super Saiyan, charge farther with a ki-covered shoulder and send a shockwave forward on contact.' },
+        { k: lang === 'vi' ? 'Kỹ Năng (E)' : 'Skill (E)', n: lang === 'vi' ? 'Eraser Cannon / Tia Ki' : 'Eraser Cannon / Ki Beam', d: lang === 'vi' ? 'Duỗi một tay bắn cầu khí xanh phát nổ khi chạm địch. Dạng Siêu Xayda phóng tia Ki lớn, gây ba đợt sát thương dọc đường chưởng. Cả hai dạng đều đứng trụ đến hết động tác.' : 'Fire an explosive green ki sphere from one palm. In Super Saiyan, channel a large ki beam that hits enemies in its path up to three times. Both casts hold Broly in place through the motion.' },
         { k: lang === 'vi' ? 'Kỹ Năng Nộ (Q)' : 'Burst (Q)', n: lang === 'vi' ? 'Siêu Xayda Huyền Thoại' : 'Legendary Super Saiyan', d: lang === 'vi' ? 'Bùng khí xanh, đẩy sóng năng lượng ra xung quanh và biến hình trong 14 giây. Đổi nhân vật kết thúc trạng thái.' : 'Unleash a green shockwave and transform for 14 seconds. Switching characters ends the form.' }
       ] : ch.id === 'naruto' ? [
-        { k: lang === 'vi' ? 'Đánh Thường (Space/J)' : 'Normal Attack (Space/J)', n: lang === 'vi' ? 'Thể Thuật Làng Lá' : 'Leaf Taijutsu', d: lang === 'vi' ? 'Đánh bốn đòn theo hướng nhìn. Đòn cuối quét rộng và mạnh hơn. Dạng Lục Đạo cường hóa đòn đánh và chuyển sát thương sang Phong.' : 'Strike four times in the facing direction. The last strike hits a wider area. Six Paths empowers the hits and converts them to Anemo.' },
-        { k: lang === 'vi' ? 'Trọng Kích (K)' : 'Charged Attack (K)', n: lang === 'vi' ? 'Ảnh Phân Thân' : 'Shadow Clone Jutsu', d: lang === 'vi' ? 'Tốn 25 thể lực để gọi hai phân thân xông lên từ hai bên.' : 'Spend 25 stamina to send two shadow clones forward on either side.' },
-        { k: lang === 'vi' ? 'Kỹ Năng (E)' : 'Skill (E)', n: lang === 'vi' ? 'Loa Toàn Hoàn' : 'Rasengan', d: lang === 'vi' ? 'Phóng Loa Toàn Hoàn theo hướng nhìn. Khi ở dạng Lục Đạo, chiêu trở thành Loa Toàn Thủ Lý Kiếm gây sát thương Phong diện rộng khi trúng địch.' : 'Fire a Rasengan in the facing direction. In Six Paths mode it becomes Rasenshuriken, dealing splash Anemo damage on impact.' },
-        { k: lang === 'vi' ? 'Kỹ Năng Nộ (Q)' : 'Burst (Q)', n: lang === 'vi' ? 'Tiên Nhân Lục Đạo' : 'Six Paths Sage Mode', d: lang === 'vi' ? 'Bùng chakra và biến đổi trong 12 giây, tăng tốc di chuyển và cường hóa đòn đánh. Đổi nhân vật kết thúc trạng thái.' : 'Release a chakra surge and transform for 12 seconds, increasing movement speed and empowering attacks. Switching characters ends the form.' }
+        { k: lang === 'vi' ? 'Đánh Thường (Space/J)' : 'Normal Attack (Space/J)', n: lang === 'vi' ? 'Thể Thuật Làng Lá' : 'Leaf Taijutsu', d: lang === 'vi' ? 'Đấm thẳng, đấm móc, đá trước rồi đá quét. Từng đòn chạm địch theo nhịp ra tay. Dạng Lục Đạo tăng tầm và chuyển sát thương sang Phong.' : 'Chain a jab, hook, front kick and sweeping kick. Hits land as the limbs extend. Six Paths increases reach and converts the strikes to Anemo.' },
+        { k: lang === 'vi' ? 'Trọng Kích (K)' : 'Charged Attack (K)', n: lang === 'vi' ? 'Rasengan / Bom Vĩ Thú' : 'Rasengan / Tailed Beast Bomb', d: lang === 'vi' ? 'Tốn 25 thể lực. Dạng thường tụ Rasengan trong tay rồi lao tới. Dạng Lục Đạo bắn Bom Vĩ Thú phát nổ khi chạm mục tiêu, gây sát thương lan.' : 'Spend 25 stamina to gather a Rasengan in your palm and rush forward. In Six Paths, fire a Tailed Beast Bomb that explodes on impact for area damage.' },
+        { k: lang === 'vi' ? 'Kỹ Năng (E)' : 'Skill (E)', n: lang === 'vi' ? 'Ảnh Phân Thân / Tay Chakra Cửu Vĩ' : 'Shadow Clones / Nine-Tails Chakra Arm', d: lang === 'vi' ? 'Gọi hai phân thân trong 8 giây. Mỗi phân thân có 70% chỉ số của Naruto, bám theo bản chính, tự lao vào quái gần rồi quay về. Dạng Lục Đạo đứng trụ, vươn tay chakra túm và làm choáng địch, kéo lại gần rồi tự lao tới đấm. Boss bị choáng và có thể bị đấm tại chỗ.' : 'Summon two clones for eight seconds with 70% of Naruto’s stats. They follow Naruto, rush nearby enemies and then return. In Six Paths, plant your feet and grab, stun and pull a target with a chakra arm, then dash in for a punch. Bosses are stunned and can be punched in place.' },
+        { k: lang === 'vi' ? 'Kỹ Năng Nộ (Q)' : 'Burst (Q)', n: lang === 'vi' ? 'Tiên Nhân Lục Đạo' : 'Six Paths Sage Mode', d: lang === 'vi' ? 'Bùng chakra và biến đổi trong 12 giây, tăng tốc di chuyển, cường hóa đòn thường và đổi E/K. Bấm Q lần nữa để làm mới thời lượng.' : 'Transform for 12 seconds to move faster, empower normal attacks and change E/K. Cast again to refresh the form.' }
       ] : ch.id === 'hutao' ? [
         { k: 'Đánh Thường (Space/J) / Trọng Kích (K)', n: 'Bí Truyền Thương Pháp Vãng Sinh', d: 'Đánh sáu đòn thương theo hướng nhìn. Đòn cuối mạnh và quét rộng hơn. Trọng kích tốn 25 thể lực để lao tới đâm thương.' },
         { k: 'Kỹ Năng Nguyên Tố (E)', n: 'Điệp Dẫn Lai Sinh', d: 'Tiêu hao 30% HP hiện tại, truyền Hỏa vào thương trong 9 giây. Trọng kích để lại đường bướm lửa và gắn Huyết Mai Hương, gây sát thương Hỏa theo thời gian trong 4 giây.' },

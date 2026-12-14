@@ -1965,7 +1965,7 @@ function buildDirectionalCharFrame(spriteKey, dir, state, frameIdx) {
 }
 
 const suppliedPortraits = new Map();
-for (const id of ['raiden', 'nahida', 'furina', 'gojo', 'hutao', 'naruto', 'broly', 'sukuna', 'sasuke']) {
+for (const id of ['raiden', 'nahida', 'furina', 'gojo', 'hutao', 'naruto', 'broly', 'sukuna', 'sasuke', 'emilia']) {
   const image = new Image();
   image.src = `assets/sheets/${id}-portrait.png`;
   suppliedPortraits.set(`char_${id}`, image);
@@ -1997,6 +1997,7 @@ const brolySuperSheet = loadDirectionalSheet('assets/sheets/broly-super.png');
 const sukunaSheet = loadDirectionalSheet('assets/sheets/sukuna.png');
 const sasukeSheet = loadDirectionalSheet('assets/sheets/sasuke.png');
 const susanooSheet = loadDirectionalSheet('assets/sheets/sasuke-susanoo.png?v=20261214m', false, { width: 88 });
+const emiliaSheet = loadDirectionalSheet('assets/sheets/emilia.png');
 // Gojo's source has seven masked poses in the front and first profile row, and three open poses.
 // The back and second profile rows contain five poses per form.
 const GOJO_GAITS = {
@@ -2061,6 +2062,14 @@ const NARUTO_POSES = {
   burst: [1, 3, 4, 6, 2, 0],
   hit: [7]
 };
+const NARUTO_LIMB_POSES = {
+  jab: { leg: false, side: -1, reach: 17, impact: 4, recover: 12, frame: 3 },
+  hook: { leg: false, side: 1, reach: 19, impact: 6, recover: 14, frame: 2 },
+  kick: { leg: true, side: 1, reach: 22, impact: 7, recover: 15, frame: 5 },
+  roundhouse: { leg: true, side: -1, reach: 24, impact: 8, recover: 18, frame: 6 },
+  rasengan: { leg: false, side: 1, reach: 18, impact: 6, recover: 25, frame: 3, holdUntil: 21 }
+};
+const NARUTO_STRIKE_FRAMES = new Map();
 const BROLY_POSES = {
   attack: [2, 4, 5, 0],
   charged: [1, 3, 6, 0],
@@ -2075,12 +2084,35 @@ const SUKUNA_POSES = {
   burst: [0, 4, 4, 6, 1, 0],
   hit: [7]
 };
+const SUKUNA_LIMB_POSES = {
+  sukunaJab:        { side: -1, reach: 15, impact: 4, recover: 12, frame: 3 },
+  sukunaHook:       { side: 1,  reach: 18, impact: 5, recover: 13, frame: 5, hook: true },
+  sukunaHeavy:      { side: 1,  reach: 21, impact: 6, recover: 14, frame: 2, both: true },
+  sukunaWorldSlash: { side: 1,  reach: 22, impact: 6, recover: 18, frame: 5, hook: true },
+  sukunaFuga:       { side: 1,  reach: 17, impact: 6, recover: 22, frame: 4, bow: true }
+};
+const SUKUNA_STRIKE_FRAMES = new Map();
 const SASUKE_POSES = {
   attack: [0, 3, 5, 0],
   charged: [1, 4, 5, 0],
   skill: [0, 4, 2, 6, 0],
+  fireBreath: [0, 3, 0, 0, 5, 0],
   burst: [0, 2, 3, 1, 5, 0],
   hit: [6]
+};
+const SASUKE_LIMB_POSES = {
+  uchihaJab: { leg: false, side: -1, reach: 16, impact: 4, recover: 12, frame: 3 },
+  uchihaHook: { leg: false, side: 1, reach: 19, impact: 6, recover: 14, frame: 6, sweep: true },
+  uchihaKick: { leg: true, side: 1, reach: 24, impact: 8, recover: 18, frame: 2 },
+  chidori: { leg: false, side: 1, reach: 20, impact: 7, recover: 26, frame: 4, holdUntil: 22 }
+};
+const SASUKE_ATTACK_FRAMES = new Map();
+const EMILIA_POSES = {
+  attack: [1, 3, 6, 0],
+  charged: [2, 3, 5, 6, 0],
+  skill: [0, 4, 6, 2, 0],
+  burst: [1, 4, 5, 7, 3, 0],
+  hit: [7]
 };
 
 function getSheetCharacterFrame(sheet, poses, direction, state, tick) {
@@ -2104,19 +2136,196 @@ function getHuTaoFrame(direction = 'down', state = 'idle', tick = 0) {
 }
 
 function getNarutoFrame(direction = 'down', state = 'idle', tick = 0, sage = false) {
-  return getSheetCharacterFrame(sage ? narutoSageSheet : narutoSheet, NARUTO_POSES, direction, state, tick);
+  const sheet = sage ? narutoSageSheet : narutoSheet;
+  const pose = NARUTO_LIMB_POSES[state];
+  if (!pose) return getSheetCharacterFrame(sheet, NARUTO_POSES, direction, state, tick);
+  const step = Math.min(pose.recover, Math.max(0, Math.floor(tick / 2) * 2));
+  const key = `${direction}:${state}:${step}:${sage}`;
+  if (NARUTO_STRIKE_FRAMES.has(key)) return NARUTO_STRIKE_FRAMES.get(key);
+  const base = sheet(direction, step >= pose.impact - 2 && step < pose.recover - 3 ? pose.frame : 0);
+  if (!base) return null;
+  const frame = drawTaijutsuPose(base, direction, pose, step, sage ? 'sage' : 'naruto', state === 'hook' || state === 'roundhouse');
+  NARUTO_STRIKE_FRAMES.set(key, frame);
+  return frame;
+}
+
+function drawTaijutsuPose(base, direction, pose, step, palette, hook) {
+  const frame = makePixelCanvas(64, 96);
+  const ctx = frame.getContext('2d');
+  const horizontal = direction === 'left' || direction === 'right';
+  const dir = direction === 'left' || direction === 'up' ? -1 : 1;
+  const sage = palette === 'sage';
+  const sasuke = palette === 'sasuke';
+  const recoverStart = pose.holdUntil ?? pose.impact + 2;
+  const push = Math.min(1, step / pose.impact, (pose.recover - step) / (pose.recover - recoverStart));
+  const lean = Math.round(push * 2);
+  const rear = direction === 'up';
+  if (!rear) ctx.drawImage(base, horizontal ? dir * lean : 0, pose.leg ? -lean : 0);
+  if (push > 0.1) {
+    const { leg, side, reach } = pose;
+    const sx = horizontal ? 32 + dir * 4 : 32 + side * (leg ? 6 : 11);
+    const sy = leg ? 72 : 61;
+    const ex = horizontal ? sx + dir * (4 + reach * push)
+      : sx + side * (4 + reach * push * (hook ? 0.69 : 0.31));
+    const ey = horizontal ? sy + (leg ? 4 - push * (hook ? 14 : 10) : 4 - push * (hook ? 10 : 5))
+      : sy + dir * (5 + reach * push * (leg ? 0.68 : 0.56));
+    const mx = (sx + ex) / 2;
+    const my = (sy + ey) / 2 + (leg ? 4 : hook ? -5 : 4) * (1 - push * 0.48);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(mx, my);
+    ctx.lineTo(ex, ey);
+    ctx.lineWidth = leg ? 11 : 8;
+    ctx.strokeStyle = sage ? '#391b20' : '#121c35';
+    ctx.stroke();
+    ctx.strokeStyle = sage ? (leg ? '#63402d' : '#dc741e')
+      : sasuke ? (leg ? '#334772' : '#b5bfd7') : (leg ? '#d57745' : '#30476e');
+    ctx.lineWidth -= 3;
+    ctx.stroke();
+    ctx.save();
+    ctx.translate(Math.round(ex), Math.round(ey));
+    ctx.rotate(Math.atan2(ey - my, ex - mx));
+    if (leg) {
+      pixelShape(ctx, sage ? '#4a281e' : '#17213f', [-4,-5,3,-5,8,-2,8,4,-4,4]);
+      pixelShape(ctx, sage ? '#ffb342' : '#486391', [-3,-3,5,-3,6,0,0,1,-3,1]);
+      pixelRect(ctx, sage ? '#ffde87' : '#f2a883', 3, -1, 3, 2);
+    } else {
+      pixelShape(ctx, sage ? '#822f18' : '#52323a', [-3,-4,5,-4,7,0,5,4,-3,4]);
+      pixelShape(ctx, sage ? '#ffc34b' : '#ffc29c', [-2,-3,4,-3,6,0,3,2,-2,2]);
+      pixelRect(ctx, sage ? '#fff1a0' : '#ffe7c6', 0, -2, 3, 1);
+    }
+    ctx.restore();
+  }
+  if (rear) ctx.drawImage(base, 0, pose.leg ? -lean : 0);
+  return frame;
 }
 
 function getBrolyFrame(direction = 'down', state = 'idle', tick = 0, superMode = false) {
-  return getSheetCharacterFrame(superMode ? brolySuperSheet : brolySheet, BROLY_POSES, direction, state, tick);
+  const sheet = superMode ? brolySuperSheet : brolySheet;
+  return Object.hasOwn(BROLY_MOVES, state)
+    ? getBrolyAttackFrame(sheet, direction, state, tick, superMode)
+    : getSheetCharacterFrame(sheet, BROLY_POSES, direction, state, tick);
+}
+
+function drawSukunaStrikePose(base, direction, pose, step) {
+  const frame = makePixelCanvas(64, 96);
+  const ctx = frame.getContext('2d');
+  const horizontal = direction === 'left' || direction === 'right';
+  const dir = direction === 'left' || direction === 'up' ? -1 : 1;
+  const recoverStart = pose.impact + 2;
+  const push = Math.min(1, step / pose.impact, (pose.recover - step) / (pose.recover - recoverStart));
+  const lean = Math.round(push * 2);
+  const rear = direction === 'up';
+  if (!rear) ctx.drawImage(base, horizontal ? dir * lean : 0, 0);
+  if (push > 0.1) {
+    const drawArm = (sideSign, reachScale = 1) => {
+      const sx = horizontal ? 32 + dir * 4 : 32 + sideSign * 11;
+      const sy = 60;
+      const r = pose.reach * reachScale * push;
+      const ex = horizontal ? sx + dir * (4 + r) : sx + sideSign * (3 + r * (pose.hook ? 0.65 : 0.28));
+      const ey = horizontal ? sy + (3 - push * (pose.hook ? 9 : 4)) : sy + dir * (5 + r * 0.56);
+      const mx = (sx + ex) / 2;
+      const my = (sy + ey) / 2 + (pose.hook ? -4 : 3) * (1 - push * 0.45);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(mx, my);
+      ctx.lineTo(ex, ey);
+      ctx.lineWidth = 8.5;
+      ctx.strokeStyle = '#211d2c';
+      ctx.stroke();
+      ctx.lineWidth = 5.5;
+      ctx.strokeStyle = '#e5aa92';
+      ctx.stroke();
+      // Sukuna's black wrist/forearm tattoo bands
+      ctx.fillStyle = '#261d2e';
+      ctx.fillRect(Math.round(mx) - 2, Math.round(my) - 2, 4, 3);
+      ctx.save();
+      ctx.translate(Math.round(ex), Math.round(ey));
+      ctx.rotate(Math.atan2(ey - my, ex - mx));
+      pixelShape(ctx, '#211d2c', [-3,-4,5,-4,7,0,5,4,-3,4]);
+      pixelShape(ctx, pose.bow ? '#ffb347' : '#f0baa2', [-2,-3,4,-3,6,0,3,2,-2,2]);
+      pixelRect(ctx, pose.bow ? '#fff2b0' : '#ffd8c4', 0, -2, 3, 1);
+      ctx.restore();
+    };
+    drawArm(pose.side, 1);
+    if (pose.both) drawArm(-pose.side, 0.88);
+  }
+  if (rear) ctx.drawImage(base, 0, 0);
+  return frame;
 }
 
 function getSukunaFrame(direction = 'down', state = 'idle', tick = 0) {
-  return getSheetCharacterFrame(sukunaSheet, SUKUNA_POSES, direction, state, tick);
+  const pose = SUKUNA_LIMB_POSES[state];
+  if (!pose) return getSheetCharacterFrame(sukunaSheet, SUKUNA_POSES, direction, state, tick);
+  const step = Math.min(pose.recover, Math.max(0, Math.floor(tick / 2) * 2));
+  const key = `${direction}:${state}:${step}`;
+  if (SUKUNA_STRIKE_FRAMES.has(key)) return SUKUNA_STRIKE_FRAMES.get(key);
+  const base = sukunaSheet(direction, step >= pose.impact - 2 && step < pose.recover - 3 ? pose.frame : 0);
+  if (!base) return null;
+  const frame = drawSukunaStrikePose(base, direction, pose, step);
+  SUKUNA_STRIKE_FRAMES.set(key, frame);
+  return frame;
 }
 
 function getSasukeFrame(direction = 'down', state = 'idle', tick = 0, susanoo = false) {
-  return getSheetCharacterFrame(susanoo ? susanooSheet : sasukeSheet, SASUKE_POSES, direction, state, tick);
+  const limb = !susanoo && SASUKE_LIMB_POSES[state];
+  const weapon = susanoo && (state.startsWith('blade') || state === 'bow');
+  const sheet = susanoo ? susanooSheet : sasukeSheet;
+  if (weapon) return getSusanooCombatFrame(direction, state, tick);
+  if (!limb) return getSheetCharacterFrame(sheet, SASUKE_POSES, direction, state, tick);
+  const step = Math.min(limb.recover, Math.max(0, Math.floor(tick / 2) * 2));
+  const key = `${direction}:${state}:${step}`;
+  if (SASUKE_ATTACK_FRAMES.has(key)) return SASUKE_ATTACK_FRAMES.get(key);
+  const base = sheet(direction, step >= limb.impact - 2 && step < limb.recover - 3 ? limb.frame : 0);
+  if (!base) return null;
+  const art = drawTaijutsuPose(base, direction, limb, step, 'sasuke', !!limb.sweep);
+  SASUKE_ATTACK_FRAMES.set(key, art);
+  return art;
+}
+
+const SUSANOO_SWORD_MASK = {
+  down: [0,68,16,70,27,63,28,69,21,85,0,94],
+  left: [0,74,27,69,34,68,39,69,44,72,42,76,39,81,35,86,31,93,0,96],
+  up: [56,64,69,70,88,78,88,93,64,83,57,73],
+  right: [49,63,88,75,88,90,49,75]
+};
+const SUSANOO_COMBAT_FRAMES = new Map();
+
+function getSusanooCombatFrame(direction, state, tick) {
+  const axis = getFacingAxis(direction);
+  const contact = state === 'bladeCrush' || state === 'bladeWave' ? 11 : 8;
+  const step = Math.max(0, Math.floor(tick / 2) * 2);
+  const lean = state === 'bow' ? -Math.round(Math.min(2, step / 4)) : Math.round(4 * Math.max(0, 1 - Math.abs(step - contact) / 8));
+  const key = `${direction}:${lean}`;
+  if (SUSANOO_COMBAT_FRAMES.has(key)) return SUSANOO_COMBAT_FRAMES.get(key);
+  const bodyKey = `${direction}:0`;
+  let body = SUSANOO_COMBAT_FRAMES.get(bodyKey);
+  if (!body) {
+    const base = susanooSheet(direction, 0);
+    if (!base) return null;
+    body = makePixelCanvas(base.width, base.height);
+    const bodyCtx = body.getContext('2d');
+    bodyCtx.drawImage(base, 0, 0);
+    bodyCtx.globalCompositeOperation = 'destination-out';
+    pixelShape(bodyCtx, '#000', SUSANOO_SWORD_MASK[direction] ?? SUSANOO_SWORD_MASK.down);
+    SUSANOO_COMBAT_FRAMES.set(bodyKey, body);
+  }
+  if (!lean) return body;
+  const frame = makePixelCanvas(body.width, body.height);
+  const ctx = frame.getContext('2d');
+  ctx.drawImage(body, axis.x * lean, axis.y * Math.round(lean / 2));
+  SUSANOO_COMBAT_FRAMES.set(key, frame);
+  return frame;
+}
+
+function getEmiliaFrame(direction = 'down', state = 'idle', tick = 0) {
+  return Object.hasOwn(EMILIA_POSE_TIMINGS, state)
+    ? getEmiliaCombatFrame(emiliaSheet, direction, state, tick)
+    : getSheetCharacterFrame(emiliaSheet, EMILIA_POSES, direction, state, tick);
 }
 
 function getFurinaFrame(direction = 'down', state = 'idle', tick = 0, pneuma = false) {
@@ -2147,8 +2356,13 @@ function getFurinaFrame(direction = 'down', state = 'idle', tick = 0, pneuma = f
 
 function getGojoFrame(direction = 'down', state = 'idle', tick = 0, unmasked = false) {
   const sheet = unmasked ? gojoUnmaskedSheet : gojoSheet;
-  const profiles = Object.hasOwn(GOJO_GAITS, direction) ? GOJO_GAITS[direction] : GOJO_GAITS.down;
+  if (!Object.hasOwn(GOJO_GAITS, direction)) direction = 'down';
+  const profiles = GOJO_GAITS[direction];
   const gait = unmasked ? profiles.open : profiles.masked;
+  if (Object.hasOwn(GOJO_MOVES, state)) {
+    const age = Math.max(0, Math.min(GOJO_MOVES[state].duration, Math.floor(tick)));
+    return getGojoCombatFrame(sheet(direction, gait.idle), direction, state, age, unmasked);
+  }
   if (state === 'walk' || state === 'run') {
     const rate = state === 'run' ? 4 : 7;
     return sheet(direction, gait.steps[Math.floor(tick / rate) % gait.steps.length]);
@@ -2160,6 +2374,10 @@ function getGojoFrame(direction = 'down', state = 'idle', tick = 0, unmasked = f
 
 function getDirectionalCharFrame(spriteKey, dir = 'down', state = 'idle', tick = 0, pneuma = false) {
   if (spriteKey === 'char_kakashi') return getKakashiFrame(dir, state, tick) || getSpriteCanvas('char_traveler');
+  if (spriteKey === 'char_emilia') {
+    const frame = getEmiliaFrame(dir, state, tick);
+    if (frame) return frame;
+  }
   if (spriteKey === 'char_sasuke' || spriteKey === 'char_sasuke_susanoo') {
     const frame = getSasukeFrame(dir, state, tick, spriteKey === 'char_sasuke_susanoo');
     if (frame) return frame;
@@ -2443,6 +2661,10 @@ const FURINA_GUEST_GRIDS = {
 
 function getPixelSpriteCanvas(spriteKey, item = null) {
   if (spriteKey === 'char_kakashi') return getKakashiFrame() || getPixelSpriteCanvas('char_traveler');
+  if (spriteKey === 'char_emilia') {
+    const frame = getEmiliaFrame();
+    if (frame) return frame;
+  }
   if (spriteKey === 'char_sasuke' || spriteKey === 'char_sasuke_susanoo') {
     const frame = getSasukeFrame('down', 'idle', 0, spriteKey === 'char_sasuke_susanoo');
     if (frame) return frame;
