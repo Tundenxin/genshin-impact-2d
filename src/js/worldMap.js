@@ -2832,14 +2832,14 @@ class StarterWorldMap {
         }
       }
 
+      this.player.moveAxis = { x: dx, y: dy };
       if (dx < -0.1) this.player.facingLeft = true;
       else if (dx > 0.1) this.player.facingLeft = false;
-      if (['kakashi', 'raiden', 'nahida', 'furina', 'gojo', 'hutao', 'naruto', 'broly', 'sukuna', 'sasuke', 'emilia', 'frieren'].includes(activeChForMove.id) &&
-          Math.abs(dx) > Math.abs(dy)) {
+      if (Math.abs(dx) > Math.abs(dy)) {
         this.player.facingDir = dx < 0 ? 'left' : 'right';
       } else if (dy < -0.1) {
         this.player.facingDir = 'up';
-      } else if (dy > 0.1 || Math.abs(dx) > 0.1) {
+      } else if (dy > 0.1) {
         this.player.facingDir = 'down';
       }
 
@@ -2860,6 +2860,7 @@ class StarterWorldMap {
       }
     } else {
       this.player.moving = false;
+      this.player.moveAxis = null;
       this.player.isRunning = false;
       this.player.walkTimer = 0;
     }
@@ -4090,6 +4091,20 @@ class StarterWorldMap {
       if (isSukuna && direction === 'up') drawSukunaAim(ctx, a.x, a.y, sukunaPose, this.tick);
       if (isKakashi && direction === 'up') drawKakashiCast(ctx, a, kakashiPose, this.tick);
       ctx.save();
+      let diagAngle = 0;
+      if (a.kind === 'player' || a.kind === 'remote') {
+        const ax = a.kind === 'player'
+          ? ((this.player.attackTimer > 0 && this.player.aimAxis) || this.player.moveAxis || this.player.aimAxis)
+          : (a.remote?.aimAxis || a.remote?.moveAxis);
+        if (ax && Math.abs(ax.x) > 0.25 && Math.abs(ax.y) > 0.25) {
+          diagAngle = Math.max(-0.26, Math.min(0.26, ax.x * (ax.y < 0 ? 0.26 : 0.22)));
+        }
+      }
+      if (diagAngle !== 0) {
+        ctx.translate(dx + dw / 2, dy + dh * 0.55);
+        ctx.rotate(diagAngle);
+        ctx.translate(-(dx + dw / 2), -(dy + dh * 0.55));
+      }
       if (a.facingLeft && !directional) {
         ctx.translate(dx + dw, dy);
         ctx.scale(-1, 1);
