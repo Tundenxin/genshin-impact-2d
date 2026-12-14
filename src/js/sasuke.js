@@ -71,7 +71,7 @@ class SasukeCombat {
       : action === 'charged' ? (armored ? 'wave' : 'chidori') : 'strike';
     const move = type === 'strike' ? (armored ? SUSANOO_NORMAL : SASUKE_NORMAL)[combo] : SASUKE_TECHNIQUES[type];
     const pose = { state: move.state, direction, start: this.world.tick, duration: move.poseLife ?? move.life };
-    const effect = { type, x, y, axis: getFacingAxis(direction), armored, combo, profile, move, age: 0, duration: move.life };
+    const effect = { type, x, y, axis: profile ? this.world.getAimAxis() : getFacingAxis(direction), armored, combo, profile, move, age: 0, duration: move.life };
     this.effects.push(effect);
     return { pose, effect };
   }

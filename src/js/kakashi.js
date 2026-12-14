@@ -84,7 +84,7 @@ class KakashiCombat {
     const timing = KAKASHI_POSES[state];
     const armored = this.showSusanoo;
     const cast = {
-      action, state, combo, armored, direction, start: world.tick, duration: timing.duration,
+      action, state, combo, armored, direction, axis: world.getAimAxis(), start: world.tick, duration: timing.duration,
       x: p.x, y: p.y, released: action === 'burstQ',
       profile: { stats: world.engine.getCharacterStats(ITEMS.kakashi), fanfare: world.getFanfareMult() }
     };
@@ -138,7 +138,7 @@ class KakashiCombat {
   }
 
   findKamuiTarget(x, y, direction) {
-    const axis = getFacingAxis(direction);
+    const axis = cast.axis || getFacingAxis(direction);
     let chosen = null, distance = 106;
     for (const enemy of this.world.enemies) {
       if (!this.validTarget(enemy)) continue;
@@ -200,7 +200,7 @@ class KakashiCombat {
   dash(cast) {
     const { world } = this;
     const p = world.player;
-    const axis = getFacingAxis(cast.direction);
+    const axis = cast.axis || getFacingAxis(cast.direction);
     let step = cast.armored ? 5.5 : 5;
     for (const enemy of world.enemies) {
       if (!this.validTarget(enemy)) continue;
@@ -228,7 +228,7 @@ class KakashiCombat {
     const { world } = this;
     const { armored, direction, state, combo, profile } = cast;
     const { x, y } = actor;
-    const axis = getFacingAxis(direction);
+    const axis = cast.axis || getFacingAxis(direction);
     const offset = getKakashiHandOffset(direction, state, KAKASHI_POSES[state].hit, armored);
     const handX = x + offset.x, handY = y + offset.y;
     cast.released = true;

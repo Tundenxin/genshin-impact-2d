@@ -40,7 +40,7 @@ class SukunaCombat {
     const timing = SUKUNA_POSE_TIMINGS[state];
     const pose = { state, start: this.world.tick, direction, duration: timing.duration };
     const effect = {
-      action, pose, x, y, axis: getFacingAxis(direction), duration: move.duration, hitTick: timing.hit,
+      action, pose, x, y, axis: profile ? this.world.getAimAxis() : getFacingAxis(direction), duration: move.duration, hitTick: timing.hit,
       combo, profile, senderId, age: 0, released: false
     };
     if (action === 'charged') {

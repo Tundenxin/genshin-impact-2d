@@ -583,17 +583,20 @@ class StarterWorldMap {
   bindInput() {
     window.addEventListener('keydown', (e) => {
       if (!this.isVisible() || this.isTypingInInput()) return;
-      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+      if (e.code === 'Space') {
         e.preventDefault();
       }
       this.keys[e.code] = true;
 
       if (e.code === 'Space' || e.code === 'KeyJ' || e.code === 'KeyZ') {
+        this.syncAimToMouse();
         this.normalAttack();
       } else if (e.code === 'KeyK' || e.code === 'KeyX') {
+        this.syncAimToMouse();
         this.chargedAttack();
       } else if (e.code === 'KeyE') {
         if (!e.repeat) {
+          this.syncAimToMouse();
           if (this.getActiveChar().id === 'nahida') {
             this.startNahidaAim('keyboard');
           } else {
@@ -601,7 +604,10 @@ class StarterWorldMap {
           }
         }
       } else if (e.code === 'KeyQ') {
-        if (!e.repeat) this.castBurstQ();
+        if (!e.repeat) {
+          this.syncAimToMouse();
+          this.castBurstQ();
+        }
       } else if (e.code === 'KeyF') {
         this.interact();
       } else if (['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(e.code)) {
@@ -620,40 +626,88 @@ class StarterWorldMap {
 
     this.canvas.addEventListener('pointermove', (e) => {
       const pointer = { clientX: e.clientX, clientY: e.clientY };
-      if (e.pointerType !== 'touch') this.player.mousePointer = pointer;
+      if (e.pointerType !== 'touch') {
+        this.player.mousePointer = pointer;
+        this.updateMouseAim(pointer);
+      }
       if (this.player.nahidaHoldE) this.player.nahidaAimPointer = pointer;
     });
 
-    // Left-click: attack if clicking near an enemy, otherwise walk to tile
+    // Left-click: manual mouse aim + Normal Attack; Right-click: manual mouse aim + Charged Attack
     this.canvas.addEventListener('pointerdown', (e) => {
       if (this.player.nahidaHoldE) {
         this.player.nahidaAimPointer = { clientX: e.clientX, clientY: e.clientY };
         return;
       }
-      const { x: wx, y: wy } = this.getWorldPointer(e);
+      const pointer = { clientX: e.clientX, clientY: e.clientY };
+      this.player.mousePointer = pointer;
+      this.updateMouseAim(pointer);
 
       if (e.button === 2) {
         this.chargedAttack();
         return;
       }
-
-      const clickedEnemy = this.enemies.find(en => en.respawnTimer === 0 && Math.hypot(en.x - wx, (en.y - 6) - wy) < 22);
-      if (clickedEnemy && Math.hypot(clickedEnemy.x - this.player.x, clickedEnemy.y - this.player.y) < 42) {
-        this.player.facingLeft = clickedEnemy.x < this.player.x;
-        if (['naruto', 'broly', 'sukuna', 'sasuke', 'emilia'].includes(this.activeCharId)) {
-          const dx = clickedEnemy.x - this.player.x;
-          const dy = clickedEnemy.y - this.player.y;
-          this.player.facingDir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
-        }
+      if (e.button === 0) {
         this.normalAttack();
-        return;
       }
-
-      this.player.targetX = Math.max(16, Math.min(this.mapW - 16, wx));
-      this.player.targetY = Math.max(24, Math.min(this.mapH - 12, wy));
     });
 
     this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
+  getCharacterAttackRange(ch = this.getActiveChar()) {
+    const meleeCatalysts = new Set(['gojo', 'sukuna', 'broly', 'naruto', 'sasuke', 'kakashi']);
+    if (ch.weaponType === 'bow') return 135;
+    if (ch.weaponType === 'catalyst' && !meleeCatalysts.has(ch.id)) return 118;
+    if (ch.id === 'raiden' && (this.player.musouTimer || 0) > 0) return 46;
+    if (ch.weaponType === 'polearm' || ch.weaponType === 'claymore') return 42;
+    return 36;
+  }
+
+  updateMouseAim(pointer) {
+    if (!pointer || !this.canvas) return;
+    const { x: wx, y: wy } = this.getWorldPointer(pointer);
+    this.player.mouseWorldX = wx;
+    this.player.mouseWorldY = wy;
+    const dx = wx - this.player.x;
+    const dy = wy - (this.player.y - 8);
+    const len = Math.hypot(dx, dy);
+    if (len > 1) {
+      this.player.aimAxis = { x: dx / len, y: dy / len };
+      this.faceVector(dx, dy);
+    }
+    const maxRange = this.getCharacterAttackRange();
+    const hovered = this.enemies.find(en => en.respawnTimer === 0 && Math.hypot(en.x - wx, (en.y - 6) - wy) <= 20);
+    if (hovered) {
+      const dist = Math.hypot(hovered.x - this.player.x, hovered.y - this.player.y);
+      if (dist <= maxRange) {
+        this.player.aimTargetId = hovered.id;
+        this.player.aimOutOfRange = false;
+        const tdx = hovered.x - this.player.x;
+        const tdy = (hovered.y - 6) - (this.player.y - 8);
+        const tlen = Math.hypot(tdx, tdy) || 1;
+        this.player.aimAxis = { x: tdx / tlen, y: tdy / tlen };
+      } else {
+        this.player.aimTargetId = null;
+        this.player.aimOutOfRange = hovered.id;
+      }
+    } else {
+      this.player.aimTargetId = null;
+      this.player.aimOutOfRange = null;
+    }
+  }
+
+  syncAimToMouse() {
+    if (this.player.mousePointer) {
+      this.updateMouseAim(this.player.mousePointer);
+    }
+  }
+
+  getAimAxis() {
+    if (this.player.mousePointer) {
+      this.updateMouseAim(this.player.mousePointer);
+    }
+    return this.player.aimAxis || getFacingAxis(this.player.facingDir);
   }
 
   getWorldPointer(event) {
@@ -1213,33 +1267,19 @@ class StarterWorldMap {
       this.player.hutaoComboEnd = this.tick + 42;
       this.setHuTaoPose('attack', this.player.attackTimer);
     }
-    const dir = this.player.facingLeft ? -1 : 1;
-    const axis = directionalMelee ? getFacingAxis(this.player.facingDir) : { x: dir, y: 0 };
-    const angle = directionalMelee ? Math.atan2(axis.y, axis.x) : undefined;
+    const axis = this.getAimAxis();
+    const dir = axis.x < 0 ? -1 : 1;
+    const angle = Math.atan2(axis.y, axis.x);
     const originX = this.player.x;
     const originY = this.player.y;
 
-    // Catalyst Ranged Normal Attack (Nahida fires Akasha Keycap tiles!)
+    // Catalyst Ranged Normal Attack (manual 360° mouse aim, range ~118px)
     if (ch.weaponType === 'catalyst') {
       const directionalCast = isNahida || ch.id === 'frieren';
       const fanfareMult = this.getFanfareMult();
       const st = this.engine.getCharacterStats(ch);
-      let target = null;
-      let bestD = 140;
-      for (const en of this.enemies) {
-        if (en.respawnTimer !== 0) continue;
-        const d = Math.hypot(en.x - this.player.x, en.y - this.player.y);
-        if (d < bestD) {
-          bestD = d;
-          target = en;
-        }
-      }
-      if (target) this.player.facingLeft = target.x < this.player.x;
-      const aimDir = this.player.facingLeft ? -1 : 1;
-      const facing = directionalCast ? getFacingAxis(this.player.facingDir) : { x: aimDir, y: 0 };
-      const dx = target ? target.x - this.player.x : facing.x * 110;
-      const dy = target ? target.y - this.player.y + 2 : facing.y * 110;
-      const len = Math.hypot(dx, dy) || 1;
+      const maxRange = this.getCharacterAttackRange(ch);
+      const speed = 4.4;
       const isCrit = Math.random() * 100 < st.critRate;
       const comboMult = this.player.attackCombo === 3 ? 1.35 : 1.0;
       let dmg = Math.round((13500 + Math.floor(Math.random() * 3500)) * comboMult * fanfareMult);
@@ -1247,20 +1287,20 @@ class StarterWorldMap {
 
       const projectile = {
         type: 'nahida_keycap',
-        x: this.player.x + (directionalCast ? dx / len : aimDir) * 8,
-        y: this.player.y - 8 + (directionalCast ? dy / len * 8 : 0),
-        vx: (dx / len) * 4.4,
-        vy: (dy / len) * 4.4,
+        x: this.player.x + axis.x * 8,
+        y: this.player.y - 8 + axis.y * 8,
+        vx: axis.x * speed,
+        vy: axis.y * speed,
         color: ch.id === 'nahida' ? '#96e64a' : elColor,
         element: ch.element || 'dendro',
         sourceChar: directionalCast ? ch : null,
         isFinisher: this.player.attackCombo === 3,
         dmg,
         isCrit,
-        life: 32,
-        maxLife: 32
+        life: Math.ceil(maxRange / speed),
+        maxLife: Math.ceil(maxRange / speed)
       };
-      if (directionalCast) this.faceVector(dx, dy);
+      this.faceVector(axis.x, axis.y);
       if (isNahida) {
         this.player.nahidaComboEnd = this.tick + 42;
         this.setNahidaPose('attack', this.player.attackTimer);
@@ -1324,19 +1364,20 @@ class StarterWorldMap {
       pixelAudio.playTone(isInfused ? 780 : 280, 0.08, 'triangle', 0.04, 0.02);
     }
 
-    // Hit detection in front arc (10,000 default base DMG + real CRIT stats)
-    const reach = isMusou ? 17 : 14;
+    // Hit detection in 360° forward arc matched to character melee range
+    const meleeRange = this.getCharacterAttackRange(ch);
+    const reach = Math.round(meleeRange * 0.44);
     const hitX = this.player.x + axis.x * reach;
     const hitY = this.player.y - (directionalMelee ? 0 : 4) + axis.y * reach;
-    const hitRadius = (isMusou ? 36 : 26) + (finisher ? 4 : 0);
+    const hitRadius = Math.round(meleeRange * 0.68) + (finisher ? 4 : 0);
     const fanfareMult = this.getFanfareMult();
     const resolveMult = isMusou ? (1 + (this.player.musouConsumedResolve || 0) * 0.015) : 1.0;
     const st = this.engine.getCharacterStats(ch);
     let musouHitAny = false;
     for (const en of this.enemies) {
       if (en.respawnTimer !== 0) continue;
-      if (Math.hypot(en.x - hitX, en.y - hitY) <= hitRadius) {
-        if (directionalMelee && !this.isForwardStrikeReachable(en, originX, originY, axis)) continue;
+      if (Math.hypot(en.x - hitX, en.y - hitY) <= hitRadius && Math.hypot(en.x - originX, en.y - originY) <= meleeRange + 6) {
+        if (!this.isForwardStrikeReachable(en, originX, originY, axis)) continue;
         musouHitAny = true;
         const isCrit = Math.random() * 100 < st.critRate;
         let baseDmg = isMusou
@@ -1417,9 +1458,9 @@ class StarterWorldMap {
     const isInfused = this.player.eTimer > 0 || isMusou || ch.weaponType === 'catalyst' || ch.weaponType === 'bow';
     const el = ch.element || 'pyro';
     const elColor = isInfused ? (ELEMENTS[el]?.color || '#ffb84d') : '#ffe49e';
-    const dir = this.player.facingLeft ? -1 : 1;
-    const axis = directionalMelee ? getFacingAxis(this.player.facingDir) : { x: dir, y: 0 };
-    const angle = directionalMelee ? Math.atan2(axis.y, axis.x) : undefined;
+    const axis = this.getAimAxis();
+    const dir = axis.x < 0 ? -1 : 1;
+    const angle = Math.atan2(axis.y, axis.x);
 
     this.player.attackTimer = isMusou ? 14 : 16;
     this.player.attackCombo = 2;
@@ -1466,20 +1507,20 @@ class StarterWorldMap {
       return;
     }
 
-    // Catalyst: Ranged Elemental / Nahida Akasha Selection Box Slam!
+    // Catalyst: Manual 360° Ranged Elemental / Nahida Akasha Selection Box Slam!
     if (ch.weaponType === 'catalyst') {
       const directionalCast = isNahida || ch.id === 'frieren';
-      const facing = directionalCast ? getFacingAxis(this.player.facingDir) : { x: dir, y: 0 };
-      let cx = this.player.x + facing.x * 70;
-      let cy = this.player.y - 4 + facing.y * 70;
-      let bestD = 140;
-      for (const en of this.enemies) {
-        if (en.respawnTimer !== 0) continue;
-        const d = Math.hypot(en.x - this.player.x, en.y - this.player.y);
-        if (d < bestD) {
-          bestD = d;
-          cx = en.x;
-          cy = en.y - 4;
+      const maxRange = this.getCharacterAttackRange(ch);
+      let cx = this.player.x + axis.x * Math.min(82, maxRange * 0.72);
+      let cy = this.player.y - 4 + axis.y * Math.min(82, maxRange * 0.72);
+      if (this.player.mouseWorldX != null && this.player.mouseWorldY != null) {
+        const mdx = this.player.mouseWorldX - this.player.x;
+        const mdy = this.player.mouseWorldY - this.player.y;
+        const mdist = Math.hypot(mdx, mdy);
+        if (mdist > 1) {
+          const clampDist = Math.min(mdist, maxRange);
+          cx = this.player.x + (mdx / mdist) * clampDist;
+          cy = this.player.y + (mdy / mdist) * clampDist;
         }
       }
 
@@ -2666,14 +2707,14 @@ class StarterWorldMap {
     this.emilia.update();
     this.gojo.update();
 
-    // Movement
+    // Movement (WASD only)
     let dx = this.dpadDir.dx;
     let dy = this.dpadDir.dy;
     if (!this.isTypingInInput()) {
-      if (this.keys['KeyW'] || this.keys['ArrowUp']) dy -= 1;
-      if (this.keys['KeyS'] || this.keys['ArrowDown']) dy += 1;
-      if (this.keys['KeyA'] || this.keys['ArrowLeft']) dx -= 1;
-      if (this.keys['KeyD'] || this.keys['ArrowRight']) dx += 1;
+      if (this.keys['KeyW']) dy -= 1;
+      if (this.keys['KeyS']) dy += 1;
+      if (this.keys['KeyA']) dx -= 1;
+      if (this.keys['KeyD']) dx += 1;
     }
 
     const activeChForMove = this.getActiveChar();
@@ -3686,6 +3727,29 @@ class StarterWorldMap {
       ctx.fill();
       ctx.strokeStyle = '#1a1204';
       ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Manual Mouse Aim Target Reticle (locks only when hovered enemy is within character's attack range)
+    const aimTarget = this.player.aimTargetId && this.enemies.find(e => e.id === this.player.aimTargetId && e.respawnTimer === 0);
+    const outTarget = !aimTarget && this.player.aimOutOfRange && this.enemies.find(e => e.id === this.player.aimOutOfRange && e.respawnTimer === 0);
+    if (aimTarget) {
+      ctx.save();
+      const pulse = 1 + Math.sin(this.tick * 0.25) * 0.1;
+      ctx.strokeStyle = '#ffdf6b';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(aimTarget.x, aimTarget.y - 2, 12 * pulse, 6 * pulse, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    } else if (outTarget) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 92, 92, 0.72)';
+      ctx.setLineDash([3, 3]);
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(outTarget.x, outTarget.y - 2, 12, 6, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     }

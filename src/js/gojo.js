@@ -159,7 +159,7 @@ class GojoCombat {
   dash(direction) {
     const { world } = this;
     const p = world.player;
-    const axis = getFacingAxis(direction);
+    const axis = !visualOnly ? world.getAimAxis() : getFacingAxis(direction);
     let step = 4.5;
     for (const enemy of world.enemies) {
       if (enemy.respawnTimer !== 0) continue;
@@ -181,7 +181,7 @@ class GojoCombat {
   release(action, x, y) {
     const { world } = this;
     const { state, direction, stage, visualOnly } = action;
-    const axis = getFacingAxis(direction);
+    const axis = !visualOnly ? world.getAimAxis() : getFacingAxis(direction);
     const angle = Math.atan2(axis.y, axis.x);
     const offset = getGojoHandOffset(direction, state, GOJO_MOVES[state].hit);
     const fx = x + offset.x, fy = y + offset.y;

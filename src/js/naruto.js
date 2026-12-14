@@ -74,7 +74,7 @@ class NarutoCombat {
   }
 
   addAction(type, x, y, direction, duration, extra = {}) {
-    const action = { type, x, y, direction, axis: getFacingAxis(direction), duration, age: 0, ...extra };
+    const action = { type, x, y, direction, axis: extra.profile ? this.world.getAimAxis() : getFacingAxis(direction), duration, age: 0, ...extra };
     this.actions.push(action);
     return action;
   }

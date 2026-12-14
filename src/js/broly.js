@@ -74,7 +74,7 @@ class BrolyCombat {
   }
 
   addEffect(type, x, y, direction, duration, data = {}) {
-    const effect = { type, x, y, direction, axis: getFacingAxis(direction), duration, age: 0, ...data };
+    const effect = { type, x, y, direction, axis: data.profile ? this.world.getAimAxis() : getFacingAxis(direction), duration, age: 0, ...data };
     this.effects.push(effect);
     return effect;
   }

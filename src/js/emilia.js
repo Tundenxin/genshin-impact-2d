@@ -51,7 +51,7 @@ class EmiliaCombat {
     const timing = EMILIA_POSE_TIMINGS[state];
     const type = action === 'attack' ? 'prepare' : action === 'charged' ? 'hammer' : action === 'skillE' ? 'guard' : 'garden';
     const pose = { state, direction, start: this.world.tick, duration: timing.duration };
-    const effect = { type, state, x, y, direction, axis: getFacingAxis(direction), age: 0, combo, profile,
+    const effect = { type, state, x, y, direction, axis: profile ? this.world.getAimAxis() : getFacingAxis(direction), age: 0, combo, profile,
       release: timing.release, placedAt: this.world.tick, duration: type === 'garden' ? EMILIA_FIELD_DURATION : timing.duration };
     this.effects.push(effect);
     return { pose, effect };
