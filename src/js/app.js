@@ -105,6 +105,13 @@ class App {
       onPeerLeave: (id) => {
         this.worldMap?.removeRemotePlayer(id);
         this.updateCoopUI();
+      },
+      onAuthError: (reason, errText) => {
+        this.updateCoopUI();
+        this.showWorldNotice(errText);
+        if (reason === 'password_required' || reason === 'wrong_password') {
+          document.getElementById('coop-join-pass-input')?.focus();
+        }
       }
     });
     this.activeBannerIndex = 0;
@@ -295,9 +302,21 @@ class App {
     document.getElementById('btn-hud-coop')?.addEventListener('click', () => this.openCoopModal());
     document.getElementById('btn-close-coop')?.addEventListener('click', () => this.closeCoopModal());
     document.getElementById('btn-coop-create')?.addEventListener('click', () => {
-      this.coop.createRoom({ name: this.auth.getDisplayName(), uid: this.auth.getUid() });
-      this.updateCoopUI();
-      this.showWorldNotice(`Đã tạo phòng Co-op: ${this.coop.roomCode}`);
+      const roomName = (document.getElementById('coop-room-name-input')?.value || '').trim();
+      const password = (document.getElementById('coop-room-pass-input')?.value || '').trim();
+      if (!roomName) {
+        this.showWorldNotice('Vui lòng đặt tên phòng trước khi tạo!');
+        document.getElementById('coop-room-name-input')?.focus();
+        return;
+      }
+      const res = this.coop.createRoom(
+        { name: this.auth.getDisplayName(), uid: this.auth.getUid() },
+        { roomName, password }
+      );
+      if (res?.ok) {
+        this.updateCoopUI();
+        this.showWorldNotice(`Đã tạo phòng "${res.roomName}" (#${res.code})`);
+      }
     });
     document.getElementById('btn-coop-copy')?.addEventListener('click', () => {
       if (!this.coop.roomCode) return;
@@ -306,13 +325,54 @@ class App {
     });
     document.getElementById('btn-coop-join')?.addEventListener('click', () => {
       const code = document.getElementById('coop-room-input')?.value || '';
+      const pass = document.getElementById('coop-join-pass-input')?.value || '';
       if (!code.trim()) {
         this.showWorldNotice('Vui lòng nhập mã phòng!');
         return;
       }
-      this.coop.joinRoom(code, { name: this.auth.getDisplayName(), uid: this.auth.getUid() });
+      this.coop.joinRoom(code, { name: this.auth.getDisplayName(), uid: this.auth.getUid() }, pass);
       this.updateCoopUI();
-      this.showWorldNotice(`Đang kết nối phòng ${this.coop.roomCode}...`);
+      this.showWorldNotice(`Đang kết nối phòng #${this.coop.roomCode}...`);
+    });
+    const doUidSearch = async () => {
+      const uidInp = document.getElementById('coop-uid-search-input');
+      const resEl = document.getElementById('coop-uid-result');
+      const targetUid = (uidInp?.value || '').trim();
+      if (!targetUid) {
+        this.showWorldNotice('Vui lòng nhập UID cần tìm!');
+        uidInp?.focus();
+        return;
+      }
+      if (resEl) resEl.innerHTML = `<span style="color:#ffd452">⏳ Đang tìm phòng của UID ${targetUid} trên mạng...</span>`;
+      const info = await this.coop.lookupByUid(targetUid);
+      if (!resEl) return;
+      if (info && info.open) {
+        const lockLabel = info.hasPassword ? '🔒 Có mật khẩu' : '🌐 Công khai';
+        resEl.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#6ef29e">
+            <span>🟢 UID <b>${info.hostUid || targetUid}</b> đang mở phòng: <b>${info.roomName}</b> (#${info.roomCode} • ${info.memberCount}/4 • ${lockLabel})</span>
+            <button id="btn-coop-uid-quick-join" class="px-btn px-btn-sm px-btn-gold">Vào phòng</button>
+          </div>
+        `;
+        document.getElementById('btn-coop-uid-quick-join')?.addEventListener('click', () => {
+          const roomInp = document.getElementById('coop-room-input');
+          const passInp = document.getElementById('coop-join-pass-input');
+          if (roomInp) roomInp.value = info.roomCode;
+          if (info.hasPassword && !(passInp?.value || '').trim()) {
+            this.showWorldNotice(`Phòng "${info.roomName}" có mật khẩu — hãy nhập mật khẩu rồi ấn Vào Phòng!`);
+            passInp?.focus();
+            return;
+          }
+          this.coop.joinRoom(info.roomCode, { name: this.auth.getDisplayName(), uid: this.auth.getUid() }, passInp?.value || '');
+          this.updateCoopUI();
+        });
+      } else {
+        resEl.innerHTML = `<span style="color:#ff9d8c">⚪ UID <b>${targetUid}</b> hiện không mở phòng hoặc đang ngoại tuyến.</span>`;
+      }
+    };
+    document.getElementById('btn-coop-uid-search')?.addEventListener('click', doUidSearch);
+    document.getElementById('coop-uid-search-input')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') doUidSearch();
     });
     document.getElementById('btn-coop-leave')?.addEventListener('click', () => {
       this.coop.leave();

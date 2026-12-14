@@ -139,14 +139,30 @@ class AuthManager {
 }
 
 const PEER_ROOM_PREFIX = 'g2d_teyvat_room_';
+const PEER_UID_PREFIX = 'g2d_teyvat_uid_';
 const PEER_CONFIG = {
   debug: 1,
   config: {
+    iceTransportPolicy: 'all',
     iceServers: [
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },
-      { urls: 'stun:stun2.l.google.com:19302' },
-      { urls: 'stun:stun.cloudflare.com:3478' }
+      { urls: 'stun:stun.cloudflare.com:3478' },
+      {
+        urls: 'turn:openrelay.metered.ca:80',
+        username: 'openrelayproject',
+        credential: 'openrelayproject'
+      },
+      {
+        urls: 'turn:openrelay.metered.ca:443',
+        username: 'openrelayproject',
+        credential: 'openrelayproject'
+      },
+      {
+        urls: 'turn:openrelay.metered.ca:443?transport=tcp',
+        username: 'openrelayproject',
+        credential: 'openrelayproject'
+      }
     ]
   }
 };
@@ -156,14 +172,20 @@ class CoopManager {
     this.callbacks = callbacks;
     this.localId = 'p_' + Math.random().toString(36).slice(2, 9);
     this.roomCode = null;
+    this.roomName = '';
+    this.roomPassword = '';
+    this.hasPassword = false;
     this.isHost = false;
     this.connected = false;
     this.peer = null;
+    this.uidPeer = null;
+    this.lookupPeer = null;
     this.conns = new Map(); // remotePeerId -> DataConnection (host tracks all clients; client tracks host)
     this.bc = null;
     this.members = new Map(); // id -> { id, name, uid, charId }
     this.statusText = 'Chưa kết nối Co-op';
     this.retryTimer = null;
+    this.joinPassword = '';
   }
 
   setStatus(text) {
@@ -175,50 +197,136 @@ class CoopManager {
     return 1 + this.members.size;
   }
 
-  createRoom(localInfo, retryAttempt = 0) {
+  getRoomSummary() {
+    return {
+      open: !!this.roomCode && this.isHost,
+      roomCode: this.roomCode,
+      roomName: this.roomName || `Phòng #${this.roomCode}`,
+      hasPassword: !!this.roomPassword,
+      hostName: this.localInfo?.name || 'Host',
+      hostUid: this.localInfo?.uid || '',
+      memberCount: this.getMemberCount(),
+      maxMembers: 4
+    };
+  }
+
+  createRoom(localInfo, opts = {}, retryAttempt = 0) {
+    const roomName = (opts.roomName || '').trim().slice(0, 24);
+    const roomPassword = (opts.password || '').trim().slice(0, 20);
+    if (!roomName) return { ok: false, error: 'missing_name' };
+
     this.leave();
     const code = String(Math.floor(100000 + Math.random() * 899999));
     this.roomCode = code;
+    this.roomName = roomName;
+    this.roomPassword = roomPassword;
+    this.hasPassword = !!roomPassword;
     this.isHost = true;
     this.connected = false;
     this.localInfo = localInfo;
     this.setupBroadcastChannel(code);
-    this.setStatus(`Đang mở phòng #${code} trên máy chủ P2P...`);
+    this.setupUidBeacon(localInfo?.uid);
+    this.setStatus(`Đang mở "${roomName}" (#${code}) trên mạng P2P...`);
 
     if (typeof Peer !== 'undefined') {
       try {
         this.peer = new Peer(PEER_ROOM_PREFIX + code, PEER_CONFIG);
         this.peer.on('open', () => {
           this.connected = true;
-          this.setStatus(`Phòng Co-op #${code} đã mở (1/4 người)`);
+          const lockTag = this.hasPassword ? '🔒 Có MK' : '🌐 Công khai';
+          this.setStatus(`"${this.roomName}" (#${code}) • ${this.getMemberCount()}/4 • ${lockTag}`);
         });
         this.peer.on('connection', (conn) => {
           this.attachPeerConn(conn);
         });
         this.peer.on('error', (err) => {
           if (err && err.type === 'unavailable-id' && retryAttempt < 3) {
-            this.createRoom(localInfo, retryAttempt + 1);
+            this.createRoom(localInfo, { roomName, password: roomPassword }, retryAttempt + 1);
             return;
           }
           this.connected = true;
-          this.setStatus(`Phòng #${code} (Lỗi P2P: ${err?.type || 'mạng'}, chỉ đồng bộ cùng trình duyệt)`);
+          this.setStatus(`"${this.roomName}" (#${code}) — P2P: ${err?.type || 'mạng'}`);
         });
       } catch {
         this.connected = true;
-        this.setStatus(`Phòng #${code} (Local Tab Sync)`);
+        this.setStatus(`"${this.roomName}" (#${code}) (Local Sync)`);
       }
     } else {
       this.connected = true;
-      this.setStatus(`Phòng #${code} (Local Tab Sync)`);
+      this.setStatus(`"${this.roomName}" (#${code}) (Local Sync)`);
     }
-    return code;
+    return { ok: true, code, roomName };
   }
 
-  joinRoom(codeInput, localInfo) {
+  setupUidBeacon(uid) {
+    const cleanUid = String(uid || '').trim().replace(/[^0-9A-Za-z]/g, '');
+    if (!cleanUid || typeof Peer === 'undefined') return;
+    try {
+      this.uidPeer = new Peer(PEER_UID_PREFIX + cleanUid, PEER_CONFIG);
+      this.uidPeer.on('connection', (conn) => {
+        conn.on('open', () => {
+          try {
+            conn.send({ type: 'uid_info', ...this.getRoomSummary() });
+          } catch {}
+          setTimeout(() => { try { conn.close(); } catch {} }, 250);
+        });
+      });
+      this.uidPeer.on('error', () => {});
+    } catch {}
+  }
+
+  lookupByUid(targetUid) {
+    const cleanUid = String(targetUid || '').trim().replace(/[^0-9A-Za-z]/g, '');
+    if (!cleanUid) return Promise.resolve({ open: false, uid: '', error: 'empty' });
+    if (this.isHost && this.roomCode && String(this.localInfo?.uid || '') === cleanUid) {
+      return Promise.resolve(this.getRoomSummary());
+    }
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = (res) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (this.lookupPeer) {
+          try { this.lookupPeer.destroy(); } catch {}
+          this.lookupPeer = null;
+        }
+        resolve(res);
+      };
+      const timer = setTimeout(() => done({ open: false, uid: cleanUid }), 5500);
+      if (typeof Peer === 'undefined') {
+        done({ open: false, uid: cleanUid });
+        return;
+      }
+      try {
+        if (this.lookupPeer) {
+          try { this.lookupPeer.destroy(); } catch {}
+        }
+        const p = new Peer(PEER_CONFIG);
+        this.lookupPeer = p;
+        p.on('open', () => {
+          const conn = p.connect(PEER_UID_PREFIX + cleanUid, { reliable: true });
+          conn.on('data', (msg) => {
+            if (msg && msg.type === 'uid_info') {
+              done({ ...msg, uid: cleanUid });
+            }
+          });
+          conn.on('error', () => done({ open: false, uid: cleanUid }));
+        });
+        p.on('error', () => done({ open: false, uid: cleanUid }));
+      } catch {
+        done({ open: false, uid: cleanUid });
+      }
+    });
+  }
+
+  joinRoom(codeInput, localInfo, password = '') {
     const code = (codeInput || '').trim().replace(/[^0-9A-Za-z]/g, '');
     if (!code) return false;
     this.leave();
     this.roomCode = code;
+    this.roomName = `Phòng #${code}`;
+    this.joinPassword = (password || '').trim();
     this.isHost = false;
     this.connected = false;
     this.localInfo = localInfo;
@@ -272,15 +380,69 @@ class CoopManager {
 
   attachPeerConn(conn) {
     conn.on('open', () => {
-      this.connected = true;
-      this.conns.set(conn.peer, conn);
-      this.setStatus(`Phòng #${this.roomCode} (${this.getMemberCount()}/4 người)`);
-      if (this.localInfo) {
-        try { conn.send({ type: 'state', senderId: this.localId, ...this.localInfo }); } catch {}
+      if (this.isHost) {
+        conn._authed = !this.roomPassword;
+        if (conn._authed) {
+          this.acceptClientConn(conn);
+        }
+      } else {
+        try {
+          conn.send({
+            type: 'auth',
+            senderId: this.localId,
+            password: this.joinPassword || '',
+            ...(this.localInfo || {})
+          });
+        } catch {}
       }
     });
     conn.on('data', (msg) => {
       if (!msg || msg.senderId === this.localId) return;
+      if (this.isHost && msg.type === 'auth') {
+        if (this.getMemberCount() >= 4 && !this.conns.has(conn.peer)) {
+          try { conn.send({ type: 'auth_fail', reason: 'room_full', roomName: this.roomName }); } catch {}
+          setTimeout(() => { try { conn.close(); } catch {} }, 150);
+          return;
+        }
+        if (this.roomPassword && (msg.password || '') !== this.roomPassword) {
+          const reason = msg.password ? 'wrong_password' : 'password_required';
+          try { conn.send({ type: 'auth_fail', reason, roomName: this.roomName }); } catch {}
+          setTimeout(() => { try { conn.close(); } catch {} }, 150);
+          return;
+        }
+        conn._authed = true;
+        this.acceptClientConn(conn);
+        if (msg.name || msg.uid) {
+          this.handleIncoming({ type: 'state', ...msg });
+        }
+        return;
+      }
+      if (!this.isHost && msg.type === 'auth_ok') {
+        this.connected = true;
+        this.roomName = msg.roomName || this.roomName;
+        this.hasPassword = !!msg.hasPassword;
+        this.conns.set(conn.peer, conn);
+        const lockTag = this.hasPassword ? '🔒 Có MK' : '🌐 Công khai';
+        this.setStatus(`"${this.roomName}" (#${this.roomCode}) • ${this.getMemberCount()}/4 • ${lockTag}`);
+        if (this.localInfo) {
+          try { conn.send({ type: 'state', senderId: this.localId, ...this.localInfo }); } catch {}
+        }
+        return;
+      }
+      if (!this.isHost && msg.type === 'auth_fail') {
+        const reason = msg.reason;
+        const rn = msg.roomName || `#${this.roomCode}`;
+        const errText = reason === 'room_full'
+          ? `Phòng "${rn}" đã đầy (4/4)!`
+          : reason === 'wrong_password'
+            ? `Sai mật khẩu phòng "${rn}"!`
+            : `Phòng "${rn}" yêu cầu mật khẩu!`;
+        this.leave();
+        this.setStatus(errText);
+        if (this.callbacks.onAuthError) this.callbacks.onAuthError(reason, errText);
+        return;
+      }
+      if (this.isHost && !conn._authed) return;
       this.handleIncoming(msg);
       // Host relays messages from one client to all other connected clients
       if (this.isHost) {
@@ -296,8 +458,29 @@ class CoopManager {
       if (!this.isHost && this.conns.size === 0) {
         this.connected = false;
       }
-      this.setStatus(`Phòng #${this.roomCode} (${this.getMemberCount()}/4 người)`);
+      if (this.roomCode) {
+        const lockTag = this.hasPassword ? '🔒 Có MK' : '🌐 Công khai';
+        this.setStatus(`"${this.roomName}" (#${this.roomCode}) • ${this.getMemberCount()}/4 • ${lockTag}`);
+      }
     });
+  }
+
+  acceptClientConn(conn) {
+    this.connected = true;
+    this.conns.set(conn.peer, conn);
+    const lockTag = this.hasPassword ? '🔒 Có MK' : '🌐 Công khai';
+    this.setStatus(`"${this.roomName}" (#${this.roomCode}) • ${this.getMemberCount()}/4 • ${lockTag}`);
+    try {
+      conn.send({
+        type: 'auth_ok',
+        roomCode: this.roomCode,
+        roomName: this.roomName,
+        hasPassword: this.hasPassword
+      });
+      if (this.localInfo) {
+        conn.send({ type: 'state', senderId: this.localId, ...this.localInfo });
+      }
+    } catch {}
   }
 
   handleIncoming(msg) {
@@ -354,6 +537,10 @@ class CoopManager {
     }
     this.connected = false;
     this.roomCode = null;
+    this.roomName = '';
+    this.roomPassword = '';
+    this.hasPassword = false;
+    this.joinPassword = '';
     this.isHost = false;
     this.members.clear();
     for (const conn of this.conns.values()) {
@@ -363,6 +550,14 @@ class CoopManager {
     if (this.peer) {
       try { this.peer.destroy(); } catch {}
       this.peer = null;
+    }
+    if (this.uidPeer) {
+      try { this.uidPeer.destroy(); } catch {}
+      this.uidPeer = null;
+    }
+    if (this.lookupPeer) {
+      try { this.lookupPeer.destroy(); } catch {}
+      this.lookupPeer = null;
     }
     if (this.bc) {
       try { this.bc.close(); } catch {}
