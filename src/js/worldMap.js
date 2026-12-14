@@ -698,9 +698,42 @@ class StarterWorldMap {
     }
   }
 
+  isTouchControl() {
+    return !this.player.mousePointer && (window.matchMedia?.('(pointer: coarse)')?.matches || ('ontouchstart' in window));
+  }
+
+  updateTouchAutoAim() {
+    if (!this.isTouchControl()) return;
+    const maxRange = this.getCharacterAttackRange();
+    let nearest = null;
+    let bestD = maxRange;
+    for (const en of this.enemies) {
+      if (en.respawnTimer !== 0 || en.hp <= 0) continue;
+      if (en.kind === 'boss' && !this.isInBossZone(en)) continue;
+      const d = Math.hypot(en.x - this.player.x, en.y - this.player.y);
+      if (d <= bestD) {
+        bestD = d;
+        nearest = en;
+      }
+    }
+    if (nearest) {
+      this.player.aimTargetId = nearest.id;
+      this.player.aimOutOfRange = null;
+      const dx = nearest.x - this.player.x;
+      const dy = (nearest.y - 6) - (this.player.y - 8);
+      const len = Math.hypot(dx, dy) || 1;
+      this.player.aimAxis = { x: dx / len, y: dy / len };
+    } else {
+      this.player.aimTargetId = null;
+      this.player.aimAxis = this.player.moveAxis || null;
+    }
+  }
+
   syncAimToMouse() {
     if (this.player.mousePointer) {
       this.updateMouseAim(this.player.mousePointer);
+    } else if (this.isTouchControl()) {
+      this.updateTouchAutoAim();
     }
   }
 
@@ -708,6 +741,13 @@ class StarterWorldMap {
     if (this.player.mousePointer) {
       this.updateMouseAim(this.player.mousePointer);
       return this.player.aimAxis || getFacingAxis(this.player.facingDir);
+    }
+    if (this.isTouchControl()) {
+      this.updateTouchAutoAim();
+      if (this.player.aimTargetId && this.player.aimAxis) {
+        this.faceVector(this.player.aimAxis.x, this.player.aimAxis.y);
+        return this.player.aimAxis;
+      }
     }
     if (this.player.moveAxis) return this.player.moveAxis;
     return this.player.aimAxis || getFacingAxis(this.player.facingDir);
@@ -2866,6 +2906,10 @@ class StarterWorldMap {
       this.player.moveAxis = null;
       this.player.isRunning = false;
       this.player.walkTimer = 0;
+    }
+
+    if (this.isTouchControl()) {
+      this.updateTouchAutoAim();
     }
 
     // Combat timers & Stamina regeneration
