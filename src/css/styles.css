@@ -2405,6 +2405,8 @@ img[src^="assets/"] {
   .genshin-skill-cluster button {
     position: absolute;
     pointer-events: auto;
+    touch-action: none;
+    user-select: none;
     border-radius: 50% !important;
     padding: 0 !important;
     display: flex;

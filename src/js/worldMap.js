@@ -633,8 +633,9 @@ class StarterWorldMap {
       if (this.player.nahidaHoldE) this.player.nahidaAimPointer = pointer;
     });
 
-    // Left-click: manual mouse aim + Normal Attack; Right-click: manual mouse aim + Charged Attack
+    // Left-click: manual mouse aim + Normal Attack; Right-click: manual mouse aim + Charged Attack (touch disabled on canvas — use HUD buttons)
     this.canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') return;
       if (this.player.nahidaHoldE) {
         this.player.nahidaAimPointer = { clientX: e.clientX, clientY: e.clientY };
         return;
@@ -706,7 +707,9 @@ class StarterWorldMap {
   getAimAxis() {
     if (this.player.mousePointer) {
       this.updateMouseAim(this.player.mousePointer);
+      return this.player.aimAxis || getFacingAxis(this.player.facingDir);
     }
+    if (this.player.moveAxis) return this.player.moveAxis;
     return this.player.aimAxis || getFacingAxis(this.player.facingDir);
   }
 

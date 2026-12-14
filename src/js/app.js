@@ -659,26 +659,44 @@ class App {
       }
     });
 
-    document.getElementById('btn-world-interact').addEventListener('click', () => {
-      this.worldMap.interact();
-    });
+    const bindActionBtn = (id, fn) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      let lastTouch = 0;
+      el.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') {
+          e.preventDefault();
+          lastTouch = Date.now();
+          fn();
+        }
+      });
+      el.addEventListener('click', () => {
+        if (Date.now() - lastTouch < 400) return;
+        fn();
+      });
+    };
 
-    document.getElementById('btn-world-attack').addEventListener('click', () => {
-      this.worldMap.normalAttack();
-    });
-    document.getElementById('btn-world-charged').addEventListener('click', () => {
-      this.worldMap.chargedAttack();
-    });
+    bindActionBtn('btn-world-interact', () => this.worldMap.interact());
+    bindActionBtn('btn-world-attack', () => this.worldMap.normalAttack());
+    bindActionBtn('btn-world-charged', () => this.worldMap.chargedAttack());
 
     const skillE = document.getElementById('btn-world-skill-e');
     let aimPointerId = null;
     let handledNahidaPress = false;
+    let lastSkillETouch = 0;
     skillE.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0 || aimPointerId !== null) return;
-      handledNahidaPress = this.worldMap.startNahidaAim('pointer');
-      if (!handledNahidaPress) return;
-      aimPointerId = event.pointerId;
-      if (event.isTrusted) skillE.setPointerCapture(event.pointerId);
+      if (event.button !== 0 && event.pointerType !== 'touch') return;
+      handledNahidaPress = aimPointerId === null && this.worldMap.startNahidaAim('pointer');
+      if (handledNahidaPress) {
+        aimPointerId = event.pointerId;
+        if (event.isTrusted) skillE.setPointerCapture(event.pointerId);
+        return;
+      }
+      if (event.pointerType === 'touch') {
+        event.preventDefault();
+        lastSkillETouch = Date.now();
+        this.worldMap.castSkillE();
+      }
     });
     skillE.addEventListener('pointermove', (event) => {
       if (event.pointerId !== aimPointerId || this.worldMap.player.nahidaAimInput !== 'pointer') return;
@@ -700,13 +718,11 @@ class App {
     skillE.addEventListener('pointercancel', cancelAimPress);
     skillE.addEventListener('lostpointercapture', cancelAimPress);
     skillE.addEventListener('click', (event) => {
-      if (handledNahidaPress && event.detail > 0) return;
+      if ((handledNahidaPress && event.detail > 0) || Date.now() - lastSkillETouch < 400) return;
       this.worldMap.castSkillE();
     });
 
-    document.getElementById('btn-world-skill-q').addEventListener('click', () => {
-      this.worldMap.castBurstQ();
-    });
+    bindActionBtn('btn-world-skill-q', () => this.worldMap.castBurstQ());
 
     // Top-left & Top-right Genshin HUD quick buttons
     const goWish = () => this.setMode('wish');
