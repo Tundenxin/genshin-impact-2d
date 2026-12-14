@@ -4091,20 +4091,6 @@ class StarterWorldMap {
       if (isSukuna && direction === 'up') drawSukunaAim(ctx, a.x, a.y, sukunaPose, this.tick);
       if (isKakashi && direction === 'up') drawKakashiCast(ctx, a, kakashiPose, this.tick);
       ctx.save();
-      let diagAngle = 0;
-      if (a.kind === 'player' || a.kind === 'remote') {
-        const ax = a.kind === 'player'
-          ? ((this.player.attackTimer > 0 && this.player.aimAxis) || this.player.moveAxis || this.player.aimAxis)
-          : (a.remote?.aimAxis || a.remote?.moveAxis);
-        if (ax && Math.abs(ax.x) > 0.25 && Math.abs(ax.y) > 0.25) {
-          diagAngle = Math.max(-0.26, Math.min(0.26, ax.x * (ax.y < 0 ? 0.26 : 0.22)));
-        }
-      }
-      if (diagAngle !== 0) {
-        ctx.translate(dx + dw / 2, dy + dh * 0.55);
-        ctx.rotate(diagAngle);
-        ctx.translate(-(dx + dw / 2), -(dy + dh * 0.55));
-      }
       if (a.facingLeft && !directional) {
         ctx.translate(dx + dw, dy);
         ctx.scale(-1, 1);
