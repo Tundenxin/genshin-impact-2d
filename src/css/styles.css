@@ -2596,20 +2596,91 @@ img[src^="assets/"] {
   }
 
   .banner-overlay-left {
-    top: 6px;
-    left: 6px;
-    padding: 4px 7px;
-    max-width: 48%;
+    display: none;
   }
 
-  .banner-title {
-    font-size: 13px;
-    margin-bottom: 3px;
-  }
-
-  .rateup-box {
+  .epitomized-box {
+    top: 8px;
+    left: 8px;
+    right: auto;
+    bottom: auto;
+    padding: 5px 8px;
     font-size: 10px;
+  }
+
+  /* Party Setup Modal scrollable on mobile landscape */
+  .party-setup-backdrop {
+    padding: 6px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .party-setup-window {
+    max-height: 94dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+
+  .party-stage-grid {
+    gap: 6px;
+  }
+
+  .party-pedestal {
+    padding: 6px 4px;
+    min-height: 0;
+  }
+
+  .pedestal-sprite {
+    width: 34px;
+    height: 40px;
+  }
+
+  .party-roster-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    max-height: 42dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .party-roster-card {
+    padding: 5px;
+    gap: 5px;
+  }
+
+  /* Wish 10-Pull Summary fit inside mobile landscape without clipping Xác Nhận */
+  .summary-stage {
+    max-height: 96dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+    padding: 4px 0;
+  }
+
+  .summary-title {
+    font-size: 15px;
+  }
+
+  .summary-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .sum-card {
+    padding: 4px;
     gap: 2px;
+  }
+
+  .sum-card img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .sum-name {
+    font-size: 9px;
+    line-height: 1.1;
   }
 
   .bottom-bar {
