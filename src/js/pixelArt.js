@@ -43,12 +43,13 @@ function loadDirectionalSheet(path, mirrorRight = false, opts = {}) {
   const frames = new Map();
   const width = opts.width || 64;
   const height = opts.height || 96;
+  const columns = opts.columns || 8;
   const rows = opts.rows || 4;
   const rowMap = opts.rowMap || DIRECTIONAL_SHEET_ROWS;
   const mirrorDir = opts.mirrorDir || 'right';
   atlas.src = path;
   return (direction, column) => {
-    if (atlas.naturalWidth !== width * 8 || atlas.naturalHeight !== height * rows) return null;
+    if (atlas.naturalWidth !== width * columns || atlas.naturalHeight !== height * rows) return null;
     const row = Object.hasOwn(rowMap, direction) ? rowMap[direction] : 0;
     const id = `${direction}_${column}`;
     if (!frames.has(id)) {

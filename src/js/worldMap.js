@@ -67,6 +67,26 @@ const MAP_DEFINITIONS = {
         labelEn: 'Waypoint → City Plaza (F)'
       },
       {
+        id: 'wp_valley',
+        x: 24.5 * 16,
+        y: 52.5 * 16,
+        targetMap: 'mondstadt',
+        targetX: 13.5 * 16,
+        targetY: 64.5 * 16,
+        labelVi: 'Trụ Dịch Chuyển → Thung Lũng Gió Bạc (F)',
+        labelEn: 'Waypoint → Silverwind Valley (F)'
+      },
+      {
+        id: 'wp_valley_return',
+        x: 11.5 * 16,
+        y: 64.5 * 16,
+        targetMap: 'mondstadt',
+        targetX: 24.5 * 16,
+        targetY: 50.5 * 16,
+        labelVi: 'Trụ Dịch Chuyển → Bờ Nam Mondstadt (F)',
+        labelEn: 'Waypoint → Mondstadt South Shore (F)'
+      },
+      {
         id: 'to_domain',
         kind: 'domain_gate',
         x: 12.5 * 16,
@@ -83,13 +103,15 @@ const MAP_DEFINITIONS = {
       { id: 'm2', tier: 'wood',   tx: 45, ty: 22, opened: false },
       { id: 'm3', tier: 'silver', tx: 40, ty: 10, opened: false },
       { id: 'm4', tier: 'wood',   tx: 8,  ty: 45, opened: false },
-      { id: 'm5', tier: 'silver', tx: 45, ty: 49, opened: false }
+      { id: 'm5', tier: 'silver', tx: 45, ty: 49, opened: false },
+      ...MONDSTADT_VALLEY_CHESTS
     ],
     npcs: [
       { id: 'katheryne', sprite: 'npc_katheryne', tx: 23, ty: 19, nameVi: 'Katheryne', nameEn: 'Katheryne' },
       { id: 'jean',   sprite: 'char_jean',  tx: 10, ty: 24, nameVi: 'Đội Trưởng Jean', nameEn: 'Acting Grand Master Jean' },
       { id: 'venti',  sprite: 'npc_venti',  tx: 38, ty: 12, nameVi: 'Venti', nameEn: 'Venti' },
-      { id: 'timmie', sprite: 'npc_timmie', tx: 34, ty: 32, nameVi: 'Timmie', nameEn: 'Timmie' }
+      { id: 'timmie', sprite: 'npc_timmie', tx: 34, ty: 32, nameVi: 'Timmie', nameEn: 'Timmie' },
+      { id: 'valley_bennett', sprite: 'char_bennett', tx: 11, ty: 62, nameVi: 'Bennett', nameEn: 'Bennett' }
     ],
     wishShrine: { id: 'paimon', tx: 35, ty: 11 },
     enemies: [
@@ -102,7 +124,11 @@ const MAP_DEFINITIONS = {
       { id: 'adv_hili', kind: 'mob', sprite: 'mob_hilichurl', nameVi: 'Hilichurl', nameEn: 'Hilichurl', elementAura: null, x: 21.5 * 16, y: 39.5 * 16, homeX: 21.5 * 16, homeY: 39.5 * 16, hp: 55000, maxHp: 55000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 30, aiTimer: 20 },
       { id: 'adv_elec', kind: 'slime', sprite: 'mob_slime_electro', nameVi: 'Slime Lôi', nameEn: 'Electro Slime', elementAura: 'electro', x: 40.5 * 16, y: 38.5 * 16, homeX: 40.5 * 16, homeY: 38.5 * 16, hp: 65000, maxHp: 65000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 30, aiTimer: 40 },
       { id: 'adv_pyro', kind: 'slime', sprite: 'mob_slime_pyro', nameVi: 'Slime Hỏa', nameEn: 'Pyro Slime', elementAura: 'pyro', x: 10.5 * 16, y: 50.5 * 16, homeX: 10.5 * 16, homeY: 50.5 * 16, hp: 65000, maxHp: 65000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 30, aiTimer: 60 },
-      { id: 'adv_abyss', kind: 'mob', sprite: 'mob_abyss_mage', nameVi: 'Pháp Sư Vực Sâu', nameEn: 'Hydro Abyss Mage', elementAura: 'hydro', x: 25.5 * 16, y: 49.5 * 16, homeX: 25.5 * 16, homeY: 49.5 * 16, hp: 90000, maxHp: 90000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 50, aiTimer: 80 }
+      { id: 'adv_abyss', kind: 'mob', sprite: 'mob_abyss_mage', nameVi: 'Pháp Sư Vực Sâu', nameEn: 'Hydro Abyss Mage', elementAura: 'hydro', x: 25.5 * 16, y: 49.5 * 16, homeX: 25.5 * 16, homeY: 49.5 * 16, hp: 90000, maxHp: 90000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 50, aiTimer: 80 },
+      ...MONDSTADT_VALLEY_ENEMIES.map(({ tx, ty, hp, ...enemy }, index) => {
+        const x = (tx + 0.5) * 16, y = (ty + 0.5) * 16;
+        return { x, y, homeX: x, homeY: y, hp, maxHp: hp, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, aiTimer: index * 20, ...enemy };
+      })
     ]
   },
   domain: {
@@ -337,11 +363,11 @@ class StarterWorldMap {
   }
 
   loadMap(mapId, spawnX = null, spawnY = null) {
-    // Save current map's chest opened state
+    // Keep regular chest respawns running when the player returns to a map.
     if (this.currentMapId && this.chests) {
-      this.mapStateCache[this.currentMapId] = {
-        openedChests: this.chests.filter(c => c.opened).map(c => c.id)
-      };
+      this.mapStateCache[this.currentMapId] = this.chests
+        .filter(chest => chest.opened && !chest.isBossChest)
+        .map(chest => [chest.id, chest.respawnTimer]);
     }
 
     const def = MAP_DEFINITIONS[mapId] || MAP_DEFINITIONS.mondstadt;
@@ -357,9 +383,10 @@ class StarterWorldMap {
     this.mapH = this.rows * this.tileSize;
     this.resizeViewport();
 
-    const cached = this.mapStateCache[def.id];
-    const openedSet = new Set(cached ? cached.openedChests : []);
-    this.chests = def.chests.map(c => ({ ...c, opened: openedSet.has(c.id) }));
+    const cachedChests = new Map(this.mapStateCache[def.id]);
+    this.chests = def.chests.map(chest => ({
+      ...chest, opened: cachedChests.has(chest.id), respawnTimer: cachedChests.get(chest.id) ?? 0
+    }));
     this.npcs = def.npcs.map(n => ({ ...n }));
     this.wishShrine = def.wishShrine ? { ...def.wishShrine } : null;
     this.portals = def.portals.map(p => ({ ...p }));
@@ -416,7 +443,7 @@ class StarterWorldMap {
   isCompletedChar(id) {
     return id === 'aether' || id === 'lumine' || id === 'hutao' || id === 'raiden' ||
       id === 'furina' || id === 'nahida' || id === 'gojo' || id === 'kakashi' || id === 'naruto' ||
-      id === 'broly' || id === 'sukuna' || id === 'sasuke' || id === 'emilia';
+      id === 'broly' || id === 'sukuna' || id === 'sasuke' || id === 'emilia' || id === 'frieren';
   }
 
   getPartyRoster() {
@@ -682,7 +709,7 @@ class StarterWorldMap {
     p.nahidaAimY = p.y - 6 + dy * scale;
     if (p.nahidaHoldFrames < NAHIDA_AIM_DELAY) return;
 
-    this.faceNahida(dx, dy);
+    this.faceVector(dx, dy);
     for (const id of p.nahidaAimTargets) {
       const en = this.enemies.find(enemy => enemy.id === id);
       if (!en || en.respawnTimer !== 0 || Math.hypot(en.x - p.x, en.y - p.y) > NAHIDA_AIM_RANGE) {
@@ -699,7 +726,7 @@ class StarterWorldMap {
     }
   }
 
-  faceNahida(dx, dy) {
+  faceVector(dx, dy) {
     if (Math.hypot(dx, dy) < 1) return;
     this.player.facingDir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
     this.player.facingLeft = dx < 0;
@@ -733,6 +760,7 @@ class StarterWorldMap {
     const existing = this.remotePlayers.get(msg.senderId);
     if (existing) {
       if (existing.charId !== msg.charId) {
+        existing.kakashiPose = null;
         existing.emiliaPose = null;
         existing.sasukePose = null;
         existing.sukunaPose = null;
@@ -762,6 +790,7 @@ class StarterWorldMap {
       existing.sasukeSusanoo = msg.charId === 'sasuke' && msg.sasukeSusanoo === true;
       existing.emiliaGuard = msg.emiliaGuard === true;
       existing.gojoUnmasked = gojoUnmasked;
+      existing.kakashiSusanoo = msg.charId === 'kakashi' && msg.kakashiSusanoo === true;
       existing.hutaoInfused = hutaoInfused;
       existing.hutaoWeapon = hutaoWeapon;
       Object.assign(existing, raidenVisuals, furinaVisuals);
@@ -786,6 +815,7 @@ class StarterWorldMap {
         sasukeSusanoo: msg.charId === 'sasuke' && msg.sasukeSusanoo === true,
         emiliaGuard: msg.emiliaGuard === true,
         gojoUnmasked,
+        kakashiSusanoo: msg.charId === 'kakashi' && msg.kakashiSusanoo === true,
         hutaoInfused,
         hutaoWeapon,
         ...raidenVisuals,
@@ -1191,6 +1221,7 @@ class StarterWorldMap {
 
     // Catalyst Ranged Normal Attack (Nahida fires Akasha Keycap tiles!)
     if (ch.weaponType === 'catalyst') {
+      const directionalCast = isNahida || ch.id === 'frieren';
       const fanfareMult = this.getFanfareMult();
       const st = this.engine.getCharacterStats(ch);
       let target = null;
@@ -1205,7 +1236,7 @@ class StarterWorldMap {
       }
       if (target) this.player.facingLeft = target.x < this.player.x;
       const aimDir = this.player.facingLeft ? -1 : 1;
-      const facing = isNahida ? getFacingAxis(this.player.facingDir) : { x: aimDir, y: 0 };
+      const facing = directionalCast ? getFacingAxis(this.player.facingDir) : { x: aimDir, y: 0 };
       const dx = target ? target.x - this.player.x : facing.x * 110;
       const dy = target ? target.y - this.player.y + 2 : facing.y * 110;
       const len = Math.hypot(dx, dy) || 1;
@@ -1216,21 +1247,21 @@ class StarterWorldMap {
 
       const projectile = {
         type: 'nahida_keycap',
-        x: this.player.x + (isNahida ? dx / len : aimDir) * 8,
-        y: this.player.y - 8 + (isNahida ? dy / len * 8 : 0),
+        x: this.player.x + (directionalCast ? dx / len : aimDir) * 8,
+        y: this.player.y - 8 + (directionalCast ? dy / len * 8 : 0),
         vx: (dx / len) * 4.4,
         vy: (dy / len) * 4.4,
         color: ch.id === 'nahida' ? '#96e64a' : elColor,
         element: ch.element || 'dendro',
-        sourceChar: isNahida ? ch : null,
+        sourceChar: directionalCast ? ch : null,
         isFinisher: this.player.attackCombo === 3,
         dmg,
         isCrit,
         life: 32,
         maxLife: 32
       };
+      if (directionalCast) this.faceVector(dx, dy);
       if (isNahida) {
-        this.faceNahida(dx, dy);
         this.player.nahidaComboEnd = this.tick + 42;
         this.setNahidaPose('attack', this.player.attackTimer);
         this.sendNahidaAction('attack', {
@@ -1437,7 +1468,8 @@ class StarterWorldMap {
 
     // Catalyst: Ranged Elemental / Nahida Akasha Selection Box Slam!
     if (ch.weaponType === 'catalyst') {
-      const facing = isNahida ? getFacingAxis(this.player.facingDir) : { x: dir, y: 0 };
+      const directionalCast = isNahida || ch.id === 'frieren';
+      const facing = directionalCast ? getFacingAxis(this.player.facingDir) : { x: dir, y: 0 };
       let cx = this.player.x + facing.x * 70;
       let cy = this.player.y - 4 + facing.y * 70;
       let bestD = 140;
@@ -1451,8 +1483,8 @@ class StarterWorldMap {
         }
       }
 
+      if (directionalCast) this.faceVector(cx - this.player.x, cy - this.player.y + 4);
       if (isNahida) {
-        this.faceNahida(cx - this.player.x, cy - this.player.y + 4);
         this.player.nahidaComboEnd = -1;
         this.setNahidaPose('charged', this.player.attackTimer);
         this.effects.push({ type: 'nahida_ca_box', x: cx, y: cy, life: 20, maxLife: 20 });
@@ -1685,7 +1717,7 @@ class StarterWorldMap {
       return;
     }
     if (ch.id === 'kakashi') {
-      this.kakashi.raikiri();
+      this.kakashi.castSkill();
       return;
     }
     if (ch.id === 'naruto') {
@@ -1852,7 +1884,7 @@ class StarterWorldMap {
   castBurstQ() {
     const ch = this.getActiveChar();
     if (ch.id === 'kakashi') {
-      if (this.kakashi.kamui()) this.player.raidenResolve = Math.min(60, this.player.raidenResolve + 15);
+      if (this.kakashi.castBurst()) this.player.raidenResolve = Math.min(60, this.player.raidenResolve + 15);
       return;
     }
     if (ch.id === 'naruto') {
@@ -2389,6 +2421,7 @@ class StarterWorldMap {
       if (ch.id === 'sasuke') this.sasuke.clearActions();
       if (ch.id === 'emilia') this.emilia.clearActions();
       if (ch.id === 'gojo') this.gojo.clearPose();
+      if (ch.id === 'kakashi') this.kakashi.clearActions();
       const lang = this.engine.state.lang;
       this.addFloatingText(this.player.x, this.player.y - 32, lang === 'vi' ? 'Paimon Hồi Sinh!' : 'Paimon Revive!', '#6ef29e');
     }
@@ -2564,21 +2597,22 @@ class StarterWorldMap {
               : 'Katheryne: "Ad astra abyssosque! Daily Commission +320 Primogems!"');
           }
         } else {
-          const allOpened = this.chests.every(c => c.opened);
+          const townChests = this.chests.filter(c => c.ty < MONDSTADT_VALLEY_ROW);
+          const allOpened = townChests.every(c => c.opened);
           if (allOpened) {
-            this.chests.forEach(c => { c.opened = false; });
+            townChests.forEach(c => { c.opened = false; });
             pixelAudio.click();
             if (this.callbacks.onNotice) {
               this.callbacks.onNotice(lang === 'vi'
-                ? 'Katheryne: "Ta đã làm mới toàn bộ Rương Báu ở Mondstadt cho bạn rồi đấy!"'
-                : 'Katheryne: "I respawned all Mondstadt treasure chests for you!"');
+                ? 'Katheryne: "Ta đã làm mới rương ở thành và Bờ Nam cho bạn rồi đấy!"'
+                : 'Katheryne: "I respawned the chests in the city and on the South Shore!"');
             }
           } else {
             pixelAudio.click();
             if (this.callbacks.onNotice) {
               this.callbacks.onNotice(lang === 'vi'
-                ? `Katheryne: "Hãy tìm mở đủ ${this.chests.length} Rương Báu ở Mondstadt rồi quay lại gặp ta nhé!"`
-                : `Katheryne: "Open all ${this.chests.length} chests in Mondstadt and check back with me!"`);
+                ? `Katheryne: "Hãy mở đủ ${townChests.length} rương ở thành và Bờ Nam rồi quay lại gặp ta nhé!"`
+                : `Katheryne: "Open all ${townChests.length} chests in the city and on the South Shore, then check back with me!"`);
             }
           }
         }
@@ -2613,6 +2647,11 @@ class StarterWorldMap {
             ? 'Timmie: "Đừng dọa đàn chim bồ câu trên cầu Hồ Cider của tớ đấy nhé!"'
             : 'Timmie: "Hey! Don\'t scare away my pigeons on the bridge!"');
         }
+      } else if (npc.id === 'valley_bennett') {
+        pixelAudio.click();
+        this.callbacks.onNotice?.(lang === 'vi'
+          ? 'Bennett: "Qua cầu gỗ về phía đông là di tích. Nếu thích ngắm suối, rẽ xuống đài đá phía tây nam nhé!"'
+          : 'Bennett: "Cross the timber bridge east to the ruins. Head southwest to the stone lookout for a view of the stream!"');
       }
     }
   }
@@ -2641,7 +2680,8 @@ class StarterWorldMap {
     if ((activeChForMove.id === 'sasuke' && this.sasuke.locksMovement) ||
       (activeChForMove.id === 'naruto' && this.naruto.locksMovement) ||
       (activeChForMove.id === 'broly' && this.broly.locksMovement) ||
-      (activeChForMove.id === 'gojo' && this.gojo.locksMovement)) {
+      (activeChForMove.id === 'gojo' && this.gojo.locksMovement) ||
+      (activeChForMove.id === 'kakashi' && this.kakashi.locksMovement)) {
       dx = 0;
       dy = 0;
       this.player.targetX = null;
@@ -2753,7 +2793,7 @@ class StarterWorldMap {
 
       if (dx < -0.1) this.player.facingLeft = true;
       else if (dx > 0.1) this.player.facingLeft = false;
-      if (['kakashi', 'raiden', 'nahida', 'furina', 'gojo', 'hutao', 'naruto', 'broly', 'sukuna', 'sasuke', 'emilia'].includes(activeChForMove.id) &&
+      if (['kakashi', 'raiden', 'nahida', 'furina', 'gojo', 'hutao', 'naruto', 'broly', 'sukuna', 'sasuke', 'emilia', 'frieren'].includes(activeChForMove.id) &&
           Math.abs(dx) > Math.abs(dy)) {
         this.player.facingDir = dx < 0 ? 'left' : 'right';
       } else if (dy < -0.1) {
@@ -2973,7 +3013,6 @@ class StarterWorldMap {
         continue;
       }
       if (en.hitTimer > 0) en.hitTimer--;
-      if (en.kakashiMarkTimer > 0) en.kakashiMarkTimer--;
       if ((en.skandhaTimer || 0) > 0) en.skandhaTimer--;
       if (en.blossomTimer > 0) {
         en.blossomTimer--;
@@ -3252,6 +3291,7 @@ class StarterWorldMap {
         sasukeSusanoo: activeChForMove.id === 'sasuke' && this.sasuke.showSusanoo,
         emiliaGuard: this.emilia.guarding,
         gojoUnmasked: activeChForMove.id === 'gojo' && this.getEquippedWeapon(activeChForMove).id === 'six_eyes',
+        kakashiSusanoo: activeChForMove.id === 'kakashi' && this.kakashi.showSusanoo,
         raidenEye: this.player.raidenEyeTimer > 0,
         ...(activeChForMove.id === 'hutao' ? {
           hutaoInfused: this.player.eTimer > 0,
@@ -3285,26 +3325,31 @@ class StarterWorldMap {
     const { camX, camY } = this.getCamera();
     const shakeX = this.player.shakeTimer > 0 ? Math.round((Math.random() - 0.5) * 4) : 0;
     const shakeY = this.player.shakeTimer > 0 ? Math.round((Math.random() - 0.5) * 4) : 0;
+    const view = {
+      left: camX - shakeX,
+      top: camY - shakeY,
+      right: camX - shakeX + this.vw,
+      bottom: camY - shakeY + this.vh
+    };
+    const inView = (x, y, width = 64, above = 72, below = 12) =>
+      x + width >= view.left && x - width < view.right &&
+      y + below >= view.top && y - above < view.bottom;
 
     ctx.fillStyle = '#1b2d3a';
     ctx.fillRect(0, 0, this.vw, this.vh);
     ctx.save();
-    ctx.translate(-camX + shakeX, -camY + shakeY);
+    ctx.translate(-view.left, -view.top);
 
     if (this.scenery) {
-      const left = Math.max(0, camX - 3);
-      const top = Math.max(0, camY - 3);
-      const right = Math.min(this.mapW, camX + this.vw + 3);
-      const bottom = Math.min(this.mapH, camY + this.vh + 3);
-      this.scenery.drawTerrain(ctx, left, top, right - left, bottom - top, this.tick);
+      this.scenery.drawTerrain(ctx, view, this.tick);
     } else {
-      const startCol = Math.max(0, Math.floor(camX / 16));
-      const endCol = Math.min(this.cols - 1, Math.ceil((camX + this.vw) / 16));
-      const startRow = Math.max(0, Math.floor(camY / 16));
-      const endRow = Math.min(this.rows - 1, Math.ceil((camY + this.vh) / 16));
-      for (let y = startRow; y <= endRow; y++) {
+      const startCol = Math.max(0, Math.floor(view.left / 16));
+      const endCol = Math.min(this.cols, Math.ceil(view.right / 16));
+      const startRow = Math.max(0, Math.floor(view.top / 16));
+      const endRow = Math.min(this.rows, Math.ceil(view.bottom / 16));
+      for (let y = startRow; y < endRow; y++) {
         const row = this.mapGrid[y];
-        for (let x = startCol; x <= endCol; x++) {
+        for (let x = startCol; x < endCol; x++) {
           this.drawDomainTile(ctx, row[x], x * 16, y * 16, x, y);
         }
       }
@@ -3313,6 +3358,7 @@ class StarterWorldMap {
     // Draw Teleport Waypoints & Domain Gate
     const portalTags = [];
     for (const pt of this.portals) {
+      if (!inView(pt.x, pt.y, 72, 32, 14)) continue;
       const hover = Math.round(Math.sin(this.tick * 0.1) * 2);
       const cx = Math.floor(pt.x);
       const cy = Math.floor(pt.y);
@@ -3368,7 +3414,7 @@ class StarterWorldMap {
     }
 
     // Draw Translucent Petrified Tree (Cổ Thụ Hóa Thạch) in Domain Stage 3 Victory
-    if (this.petrifiedTree && !this.petrifiedTree.claimed) {
+    if (this.petrifiedTree && !this.petrifiedTree.claimed && inView(this.petrifiedTree.x, this.petrifiedTree.y, 72, 42, 16)) {
       const tx = this.petrifiedTree.x;
       const ty = this.petrifiedTree.y;
       const pulse = 0.55 + Math.sin(this.tick * 0.1) * 0.25;
@@ -3392,7 +3438,7 @@ class StarterWorldMap {
 
     // Draw Boss Arena Zone Ring (Mondstadt Ruin Guard Arena only, not in Domain)
     const boss = this.enemies.find(e => e.kind === 'boss');
-    if (boss && this.currentMapId !== 'domain') {
+    if (boss && this.currentMapId !== 'domain' && inView(boss.homeX, boss.homeY, 90, 90, 90)) {
       const inZone = this.isInBossZone(boss);
       ctx.save();
       ctx.strokeStyle = inZone ? '#ff4d2e' : 'rgba(255, 168, 52, 0.65)';
@@ -3415,6 +3461,7 @@ class StarterWorldMap {
     for (const c of this.chests) {
       const cx = c.tx * 16;
       const cy = c.ty * 16;
+      if (!inView(cx + 8, cy, 18, 29, 21)) continue;
       if (c.opened) {
         ctx.fillStyle = c.tier === 'silver' ? '#4e6080' : '#5c341d';
         ctx.fillRect(cx + 2, cy + 7, 12, 7);
@@ -3587,7 +3634,9 @@ class StarterWorldMap {
       this.drawFurinaStage(ctx, this.player.x, this.player.y, this.player.fanfareStacks);
     }
     for (const rp of this.remotePlayers.values()) {
-      if (rp.mapId === this.currentMapId && rp.furinaFanfare > 0) this.drawFurinaStage(ctx, rp.x, rp.y, rp.furinaFanfare);
+      if (rp.mapId === this.currentMapId && rp.furinaFanfare > 0 && inView(rp.x, rp.y, 44, 46, 24)) {
+        this.drawFurinaStage(ctx, rp.x, rp.y, rp.furinaFanfare);
+      }
     }
     for (const ef of this.effects) {
       if (ef.type === 'ring') {
@@ -3727,23 +3776,24 @@ class StarterWorldMap {
       ctx.fillStyle = glow;
       ctx.fillRect(camX, camY, this.vw, this.vh);
     }
-    const scenery = (this.scenery?.objects || []).filter(({ x, y }) =>
-      x >= camX - 64 && x <= camX + this.vw + 64 && y >= camY - 8 && y <= camY + this.vh + 96
-    );
+    const scenery = this.scenery?.getVisibleObjects(view) || [];
     const actors = [
       ...scenery.map(object => ({ kind: 'scenery', y: object.y, object })),
       ...this.sukuna.effects.filter(effect => effect.action === 'burstQ')
         .map(effect => ({ kind: 'sukunaShrine', y: effect.y - 12, effect })),
-      ...this.naruto.clones.map(clone => ({ kind: 'narutoClone', y: clone.y, clone })),
-      ...this.npcs.map(n => ({
-        kind: 'npc',
-        x: (n.tx + 0.5) * 16,
-        y: (n.ty + 0.5) * 16,
-        sprite: n.sprite,
-        name: this.engine.state.lang === 'vi' ? n.nameVi : n.nameEn,
-        facingLeft: false,
-        bob: 0
-      })),
+      ...this.naruto.clones.filter(clone => inView(clone.x, clone.y, 13, 39, 4))
+        .map(clone => ({ kind: 'narutoClone', y: clone.y, clone })),
+      ...this.npcs
+        .filter(n => inView((n.tx + 0.5) * 16, (n.ty + 0.5) * 16, 64, 42))
+        .map(n => ({
+          kind: 'npc',
+          x: (n.tx + 0.5) * 16,
+          y: (n.ty + 0.5) * 16,
+          sprite: n.sprite,
+          name: this.engine.state.lang === 'vi' ? n.nameVi : n.nameEn,
+          facingLeft: false,
+          bob: 0
+        })),
       {
         kind: 'companion',
         x: this.paimon.x,
@@ -3753,7 +3803,7 @@ class StarterWorldMap {
         facingLeft: this.paimon.facingLeft,
         bob: -6 + Math.round(Math.sin(this.tick * 0.12) * 2.5)
       },
-      ...this.enemies.filter(e => e.respawnTimer === 0).map(e => ({
+      ...this.enemies.filter(e => e.respawnTimer === 0 && inView(e.x, e.y)).map(e => ({
         kind: 'enemy',
         enemy: e,
         x: e.x,
@@ -3764,7 +3814,8 @@ class StarterWorldMap {
         bob: e.kind === 'slime' ? Math.round(Math.abs(Math.sin(this.tick * 0.09 + e.homeX)) * -3) : 0
       })),
       ...Array.from(this.remotePlayers.values())
-        .filter(rp => rp.mapId === this.currentMapId)
+        .filter(rp => rp.mapId === this.currentMapId &&
+          inView(rp.x, rp.y, rp.chatTimer > 0 ? 64 + (rp.chatText?.length || 0) * 4 : 64))
         .map(rp => {
           const rCh = ITEMS[rp.charId] || ITEMS.hutao;
           return {
@@ -3793,7 +3844,8 @@ class StarterWorldMap {
         facingDir: this.player.facingDir || 'down',
         bob: 0
       }
-    ].sort((a, b) => a.y - b.y);
+    ].sort((a, b) => a.y - b.y ||
+      (a.object?.order ?? Number.MAX_SAFE_INTEGER) - (b.object?.order ?? Number.MAX_SAFE_INTEGER));
 
     const nameTags = [];
     const hpBars = [];
@@ -3834,7 +3886,11 @@ class StarterWorldMap {
       const isSukuna = a.sprite === 'char_sukuna';
       const isSasuke = a.sprite === 'char_sasuke';
       const isEmilia = a.sprite === 'char_emilia';
+      const isFrieren = a.sprite === 'char_frieren';
       const own = a.kind === 'player';
+      const kakashiPose = own ? this.kakashi.pose : a.remote?.kakashiPose;
+      const kakashiSusanoo = isKakashi && ((own ? this.kakashi.showSusanoo : a.remote?.kakashiSusanoo) ||
+        (kakashiPose?.armored && this.tick - kakashiPose.start < kakashiPose.duration));
       const raidenPose = own ? this.player.raidenPose : a.remote?.raidenPose;
       const nahidaPose = own ? this.player.nahidaPose : a.remote?.nahidaPose;
       const furinaPose = own ? this.player.furinaPose : a.remote?.furinaPose;
@@ -3856,18 +3912,19 @@ class StarterWorldMap {
       let direction = a.facingDir;
       let spr = getSpriteCanvas(a.sprite);
       const directional = isKakashi || isRaiden || isNahida || isFurina || isGojo || isHuTao || isNaruto ||
-        isBroly || isSukuna || isSasuke || isEmilia;
+        isBroly || isSukuna || isSasuke || isEmilia || isFrieren;
       if (directional) {
         const pose = isRaiden ? raidenPose : isNahida ? nahidaPose : isFurina ? furinaPose
           : isGojo ? gojoPose : isHuTao ? huTaoPose : isNaruto ? narutoPose : isBroly ? brolyPose
           : isSukuna ? sukunaPose : isSasuke ? sasukePose : isEmilia ? emiliaPose
-          : own ? this.kakashi.pose : a.remote?.kakashiPose;
+          : isKakashi ? kakashiPose : null;
         const elapsed = pose ? this.tick - pose.start : Infinity;
         let state = 'idle';
         let animTick = own ? this.player.walkTimer : this.tick;
         const casting = pose && elapsed < pose.duration &&
           ((isBroly && Object.hasOwn(BROLY_MOVES, pose.state)) || (isEmilia && Object.hasOwn(EMILIA_POSE_TIMINGS, pose.state)) ||
-            (isGojo && Object.hasOwn(GOJO_MOVES, pose.state)) || (isSukuna && Object.hasOwn(SUKUNA_POSE_TIMINGS, pose.state)));
+            (isGojo && Object.hasOwn(GOJO_MOVES, pose.state)) || (isSukuna && Object.hasOwn(SUKUNA_POSE_TIMINGS, pose.state)) ||
+            (isKakashi && Object.hasOwn(KAKASHI_POSES, pose.state)));
         if (own && this.player.hitTimer > 10 && !casting) {
           state = 'hit';
         } else if (isNahida && own && this.player.nahidaHoldFrames >= NAHIDA_AIM_DELAY) {
@@ -3878,13 +3935,14 @@ class StarterWorldMap {
           animTick = elapsed;
           direction = pose.direction || direction;
         } else if (own ? this.player.moving : a.remote?.moving) {
-          state = (own ? this.player.isRunning : !isKakashi && a.remote.running) ? 'run' : 'walk';
+          state = (own ? this.player.isRunning : a.remote.running) ? 'run' : 'walk';
         }
         let sprKey = susanoo ? 'char_sasuke_susanoo' : brolySuper ? 'char_broly_super' : narutoSage ? 'char_naruto_sage' : a.sprite;
         if (isGojo && (own ? this.getEquippedWeapon(a.charItem).id === 'six_eyes' : a.remote?.gojoUnmasked)) {
           sprKey = 'char_gojo_unmasked';
         }
-        spr = getDirectionalCharFrame(sprKey, direction, state, animTick, pneuma);
+        spr = isKakashi ? (getKakashiFrame(direction, state, animTick, kakashiSusanoo) || spr)
+          : getDirectionalCharFrame(sprKey, direction, state, animTick, pneuma);
       } else if (isHumanActor) {
         let cState = 'idle';
         if (a.kind === 'player') {
@@ -3899,14 +3957,15 @@ class StarterWorldMap {
         spr = getDirectionalCharFrame(a.sprite, a.facingDir || 'down', cState, animTick);
       }
       const brolySize = brolySuper ? BROLY_SPRITE_SIZE.super : BROLY_SPRITE_SIZE.base;
-      const dw = susanoo ? 50 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isBroly ? brolySize.w : isEmilia ? EMILIA_SPRITE_SIZE.w : isHuTao ? 28 : directional && !isNahida ? 24 : 22;
-      const dh = susanoo ? 55 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 16 : isBroly ? brolySize.h : isEmilia ? EMILIA_SPRITE_SIZE.h : isHuTao ? 42 : isNahida ? 33 : directional ? 36 : 26;
-      const preciseOrigin = isBroly || isEmilia || isGojo || isSukuna;
+      const dw = isFrieren ? FRIEREN_SPRITE_SIZE.w : kakashiSusanoo ? KAKASHI_SUSANOO_SIZE.w : susanoo ? 50 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isBroly ? brolySize.w : isEmilia ? EMILIA_SPRITE_SIZE.w : isHuTao ? 28 : directional && !isNahida ? 24 : 22;
+      const dh = isFrieren ? FRIEREN_SPRITE_SIZE.h : kakashiSusanoo ? KAKASHI_SUSANOO_SIZE.h : susanoo ? 55 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 16 : isBroly ? brolySize.h : isEmilia ? EMILIA_SPRITE_SIZE.h : isHuTao ? 42 : isNahida ? 33 : directional ? 36 : 26;
+      const preciseOrigin = isBroly || isEmilia || isGojo || isSukuna || isKakashi;
       const dx = preciseOrigin ? a.x - dw / 2 : Math.floor(a.x - dw / 2);
       const dy = preciseOrigin ? a.y - dh + 2 : Math.floor(a.y - dh + 2 + a.bob);
       if (narutoSage) this.naruto.drawAura(ctx, a.x, a.y);
       if (brolySuper) this.broly.drawAura(ctx, a.x, a.y);
       if (susanoo) this.sasuke.drawAura(ctx, a.x, a.y);
+      if (kakashiSusanoo) drawKakashiAura(ctx, a.x, a.y, this.tick);
 
       if ((own && this.player.eTimer > 0) || musou || huTaoInfused) {
         // Subtle glowing elemental ground ring under infused character (no boxy rectangle!)
@@ -3965,6 +4024,7 @@ class StarterWorldMap {
       if (emiliaWard) this.emilia.drawGuard(ctx, a.x, a.y, true);
       if (isGojo && direction === 'up') this.gojo.drawCharge(ctx, a.x, a.y, gojoPose);
       if (isSukuna && direction === 'up') drawSukunaAim(ctx, a.x, a.y, sukunaPose, this.tick);
+      if (isKakashi && direction === 'up') drawKakashiCast(ctx, a, kakashiPose, this.tick);
       ctx.save();
       if (a.facingLeft && !directional) {
         ctx.translate(dx + dw, dy);
@@ -3976,8 +4036,10 @@ class StarterWorldMap {
       const emiliaAttack = isEmilia && spr.width === 64 + EMILIA_FRAME_MARGIN.x * 2;
       const gojoPad = isGojo && spr.width === 64 + GOJO_FRAME_PADDING * 2 ? GOJO_FRAME_PADDING * dw / 64 : 0;
       const sukunaPad = isSukuna && spr.width === 64 + SUKUNA_FRAME_PADDING * 2 ? SUKUNA_FRAME_PADDING * dw / 64 : 0;
-      const padX = emiliaAttack ? EMILIA_FRAME_MARGIN.x * dw / 64 : brolyPad + gojoPad + sukunaPad;
-      const padY = emiliaAttack ? EMILIA_FRAME_MARGIN.y * dh / 96 : 0;
+      const kakashiAttack = isKakashi && spr.width === 64 + KAKASHI_FRAME_MARGIN.x * 2;
+      const padX = kakashiAttack ? KAKASHI_FRAME_MARGIN.x * dw / 64
+        : emiliaAttack ? EMILIA_FRAME_MARGIN.x * dw / 64 : brolyPad + gojoPad + sukunaPad;
+      const padY = kakashiAttack ? KAKASHI_FRAME_MARGIN.y * dh / 96 : emiliaAttack ? EMILIA_FRAME_MARGIN.y * dh / 96 : 0;
       ctx.drawImage(spr, -padX, -padY, dw + padX * 2, dh + padY * 2);
       ctx.restore();
       ctx.globalAlpha = 1;
@@ -3985,6 +4047,7 @@ class StarterWorldMap {
       if (emiliaWard) this.emilia.drawGuard(ctx, a.x, a.y, false);
       if (isGojo && direction !== 'up') this.gojo.drawCharge(ctx, a.x, a.y, gojoPose);
       if (isSukuna && direction !== 'up') drawSukunaAim(ctx, a.x, a.y, sukunaPose, this.tick);
+      if (isKakashi && direction !== 'up') drawKakashiCast(ctx, a, kakashiPose, this.tick);
       if (a.kind === 'enemy' && this.tick < a.enemy.narutoStunUntil) {
         for (let i = 0; i < 3; i++) {
           const angle = this.tick * 0.2 + i * Math.PI * 2 / 3;
@@ -3996,14 +4059,6 @@ class StarterWorldMap {
       if (isFurina && direction !== 'up') this.drawFurinaWeapon(ctx, a, direction, furinaPose, pneuma);
       if (isFurina) this.drawFurinaArkhe(ctx, Math.round(a.x + 13), dy - 10, pneuma);
 
-      if (a.enemy?.kakashiMarkTimer > 0) {
-        const offset = 2 + Math.floor((this.tick % 24) / 8);
-        const markX = Math.round(a.x);
-        const markY = dy - 3 - offset;
-        pixelShape(ctx, '#206694', [markX - 4, markY, markX, markY - 5, markX + 4, markY, markX, markY + 4]);
-        pixelRect(ctx, KAKASHI_LIGHT, markX - 1, markY - 2, 2, 4);
-      }
-
       // Tiny floating golden halo above Paimon
       if (a.kind === 'companion') {
         ctx.fillStyle = '#ffd452';
@@ -4012,8 +4067,7 @@ class StarterWorldMap {
 
       // Draw Equipped Weapon in Player's Hand!
       if (a.kind === 'player') {
-        if (isKakashi) this.kakashi.drawHeldKunai(ctx, a);
-        else if (!isRaiden && !isFurina && !isHuTao && !isNaruto && !isBroly && !isSukuna && !isSasuke && !isEmilia) this.drawEquippedWeapon(ctx, a, dx, dy, dw, dh);
+        if (!isKakashi && !isRaiden && !isFurina && !isHuTao && !isNaruto && !isBroly && !isSukuna && !isSasuke && !isEmilia && !isFrieren) this.drawEquippedWeapon(ctx, a, dx, dy, dw, dh);
 
         // Mini Genshin-style vertical Stamina Bar beside player when not full
         if (this.player.stamina < this.player.maxStamina) {
@@ -4142,7 +4196,9 @@ class StarterWorldMap {
       this.drawFurinaGuests(ctx, this.player.x, this.player.y, this.player.singerTimer > 0);
     }
     for (const rp of this.remotePlayers.values()) {
-      if (rp.mapId === this.currentMapId && rp.furinaGuest) this.drawFurinaGuests(ctx, rp.x, rp.y, rp.furinaGuest === 'singer');
+      if (rp.mapId === this.currentMapId && rp.furinaGuest && inView(rp.x, rp.y, 42, 46, 4)) {
+        this.drawFurinaGuests(ctx, rp.x, rp.y, rp.furinaGuest === 'singer');
+      }
     }
 
     // Draw Butterflies, Hydro Bolts & Boo Tao Burst Ghost!
@@ -4571,6 +4627,7 @@ class StarterWorldMap {
     this.emilia.draw(ctx);
     // Particles
     for (const p of this.particles) {
+      if (!inView(p.x, p.y, p.size, 0, p.size)) continue;
       ctx.fillStyle = p.color;
       ctx.fillRect(Math.floor(p.x), Math.floor(p.y), p.size, p.size);
     }
@@ -4679,6 +4736,7 @@ class StarterWorldMap {
 
     // Crisp Floating Damage / Rewards Text
     for (const f of this.floatingTexts) {
+      if (!inView(f.x, f.y, 8 + String(f.text).length * 5, 12, 12)) continue;
       const fx = Math.round((f.x - camX) * S);
       const fy = Math.round((f.y - camY) * S);
       ctx.font = '700 22px "Pixelify Sans", Tahoma, sans-serif';
@@ -4698,30 +4756,40 @@ class StarterWorldMap {
     const ctx = canvas.getContext('2d');
     const mw = canvas.width;
     const mh = canvas.height;
-    ctx.clearRect(0, 0, mw, mh);
-
     const tilePx = 3; // 3px per tile -> shows ~30x30 tiles around player
     const ptx = this.player.x / 16;
     const pty = this.player.y / 16;
     const cx = mw / 2;
     const cy = mh / 2;
 
-    ctx.fillStyle = this.currentMapId === 'domain' ? '#14192b' : '#2a5a36';
-    ctx.fillRect(0, 0, mw, mh);
-
-    for (let y = 0; y < this.rows; y++) {
-      const row = this.mapGrid[y];
-      const dy = cy + (y - pty) * tilePx;
-      if (dy < -tilePx || dy > mh) continue;
-      for (let x = 0; x < this.cols; x++) {
-        const dx = cx + (x - ptx) * tilePx;
-        if (dx < -tilePx || dx > mw) continue;
-        const color = this.minimapPalette[row[x]];
-        if (!color) continue;
-        ctx.fillStyle = color;
-        ctx.fillRect(Math.floor(dx), Math.floor(dy), tilePx, tilePx);
+    const offsetX = Math.floor(cx - ptx * tilePx);
+    const offsetY = Math.floor(cy - pty * tilePx);
+    const terrain = this.minimapTerrain ??= { canvas: document.createElement('canvas') };
+    if (terrain.grid !== this.mapGrid || terrain.offsetX !== offsetX || terrain.offsetY !== offsetY ||
+        terrain.canvas.width !== mw || terrain.canvas.height !== mh) {
+      terrain.grid = this.mapGrid;
+      terrain.offsetX = offsetX;
+      terrain.offsetY = offsetY;
+      if (terrain.canvas.width !== mw) terrain.canvas.width = mw;
+      if (terrain.canvas.height !== mh) terrain.canvas.height = mh;
+      const ground = terrain.canvas.getContext('2d');
+      ground.fillStyle = this.currentMapId === 'domain' ? '#14192b' : '#2a5a36';
+      ground.fillRect(0, 0, mw, mh);
+      const firstCol = Math.max(0, Math.floor(-offsetX / tilePx));
+      const endCol = Math.min(this.cols, Math.ceil((mw - offsetX) / tilePx));
+      const firstRow = Math.max(0, Math.floor(-offsetY / tilePx));
+      const endRow = Math.min(this.rows, Math.ceil((mh - offsetY) / tilePx));
+      for (let y = firstRow; y < endRow; y++) {
+        const row = this.mapGrid[y];
+        for (let x = firstCol; x < endCol; x++) {
+          const color = this.minimapPalette[row[x]];
+          if (!color) continue;
+          ground.fillStyle = color;
+          ground.fillRect(offsetX + x * tilePx, offsetY + y * tilePx, tilePx, tilePx);
+        }
       }
     }
+    ctx.drawImage(terrain.canvas, 0, 0);
 
     // Portals / Waypoints (cyan)
     for (const pt of this.portals) {

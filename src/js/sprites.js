@@ -1965,9 +1965,9 @@ function buildDirectionalCharFrame(spriteKey, dir, state, frameIdx) {
 }
 
 const suppliedPortraits = new Map();
-for (const id of ['raiden', 'nahida', 'furina', 'gojo', 'hutao', 'naruto', 'broly', 'sukuna', 'sasuke', 'emilia']) {
+for (const id of ['raiden', 'nahida', 'furina', 'gojo', 'hutao', 'naruto', 'broly', 'sukuna', 'sasuke', 'emilia', 'frieren']) {
   const image = new Image();
-  image.src = `assets/sheets/${id}-portrait.png`;
+  image.src = `assets/sheets/${id}-portrait.png${id === 'frieren' ? '?v=20261215c' : ''}`;
   suppliedPortraits.set(`char_${id}`, image);
 }
 const gojoOpenPortrait = new Image();
@@ -1998,6 +1998,8 @@ const sukunaSheet = loadDirectionalSheet('assets/sheets/sukuna.png');
 const sasukeSheet = loadDirectionalSheet('assets/sheets/sasuke.png');
 const susanooSheet = loadDirectionalSheet('assets/sheets/sasuke-susanoo.png?v=20261214m', false, { width: 88 });
 const emiliaSheet = loadDirectionalSheet('assets/sheets/emilia.png');
+const frierenSheet = loadDirectionalSheet('assets/sheets/frieren.png?v=20261215c', false, { width: 76 });
+const FRIEREN_SPRITE_SIZE = { w: 30, h: 38 };
 // Gojo's source has seven masked poses in the front and first profile row, and three open poses.
 // The back and second profile rows contain five poses per form.
 const GOJO_GAITS = {
@@ -2111,7 +2113,7 @@ function getSheetCharacterFrame(sheet, poses, direction, state, tick) {
   if (state === 'walk' || state === 'run') {
     return sheet(direction, Math.floor(tick / (state === 'run' ? 4 : 7)) % 8);
   }
-  const frames = poses[state];
+  const frames = poses?.[state];
   return sheet(direction, frames ? frames[Math.min(frames.length - 1, Math.floor(tick / 4))] : 0);
 }
 
@@ -2317,6 +2319,7 @@ function getGojoFrame(direction = 'down', state = 'idle', tick = 0, unmasked = f
 
 function getDirectionalCharFrame(spriteKey, dir = 'down', state = 'idle', tick = 0, pneuma = false) {
   if (spriteKey === 'char_kakashi') return getKakashiFrame(dir, state, tick) || getSpriteCanvas('char_traveler');
+  if (spriteKey === 'char_frieren') return getSheetCharacterFrame(frierenSheet, null, dir, state, tick) || getSpriteCanvas('char_traveler');
   if (spriteKey === 'char_emilia') {
     const frame = getEmiliaFrame(dir, state, tick);
     if (frame) return frame;
@@ -2604,6 +2607,7 @@ const FURINA_GUEST_GRIDS = {
 
 function getPixelSpriteCanvas(spriteKey, item = null) {
   if (spriteKey === 'char_kakashi') return getKakashiFrame() || getPixelSpriteCanvas('char_traveler');
+  if (spriteKey === 'char_frieren') return frierenSheet('down', 0) || getPixelSpriteCanvas('char_traveler');
   if (spriteKey === 'char_emilia') {
     const frame = getEmiliaFrame();
     if (frame) return frame;

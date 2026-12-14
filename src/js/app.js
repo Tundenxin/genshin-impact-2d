@@ -668,14 +668,16 @@ class App {
         this.showWorldNotice('Đã rời Bí Cảnh về Mondstadt!');
         return;
       }
-      const inSouth = this.worldMap.player.y >= MONDSTADT_SOUTH_SHORE;
-      const portal = this.worldMap.portals.find(p => p.id === (inSouth ? 'wp_south' : 'wp_plaza'));
+      const { y } = this.worldMap.player;
+      const portalId = y >= MONDSTADT_VALLEY_ROW * MONDSTADT_TILE ? 'wp_valley_return'
+        : y >= MONDSTADT_SOUTH_SHORE ? 'wp_south' : 'wp_plaza';
+      const portal = this.worldMap.portals.find(p => p.id === portalId);
       if (portal) this.worldMap.teleportThroughPortal(portal);
     });
     document.getElementById('btn-hud-guide')?.addEventListener('click', () => {
       this.showWorldNotice(this.engine.state.lang === 'vi'
-        ? 'Qua hồ về phía nam. Bí Cảnh ở phía tây, Thủ Vệ Di Tích ở phía đông.'
-        : 'Cross the lake to the south. The domain is to the west and the Ruin Guard is to the east.');
+        ? 'Qua cầu tới Bờ Nam rồi theo đường đất giữa Bí Cảnh và đấu trường để vào Thung Lũng Gió Bạc.'
+        : 'Cross to the South Shore, then follow the dirt road between the domain and the arena to Silverwind Valley.');
     });
 
     this.bindAuthAndCoopEvents();
@@ -862,7 +864,7 @@ class App {
     const sasuke = ch.id === 'sasuke' ? this.worldMap.sasuke : null;
     const emilia = ch.id === 'emilia' ? this.worldMap.emilia : null;
     document.getElementById('skill-ca-label').textContent = kakashi
-      ? (lang === 'vi' ? 'Phi Tiêu (K)' : 'Shuriken (K)')
+      ? (kakashi.showSusanoo ? (lang === 'vi' ? 'Trảm Kích (K)' : 'Blade Rush (K)') : 'Chidori (K)')
       : naruto ? (naruto.showSage ? (lang === 'vi' ? 'Bom Vĩ Thú (K)' : 'Beast Bomb (K)') : 'Rasengan (K)')
       : broly ? (broly.showSuper ? (lang === 'vi' ? 'Húc Vai (K)' : 'Ki Rush (K)')
         : (lang === 'vi' ? 'Đấm Xung Kích (K)' : 'Body Blow (K)'))
@@ -884,7 +886,8 @@ class App {
     const eLbl = document.getElementById('skill-e-label');
     const eActive = emilia ? emilia.guarding : sasuke ? sasuke.showSusanoo
       : sukuna ? sukuna.effects.some(effect => effect.action === 'skillE' && effect.profile)
-      : kakashi ? p.eTimer > 0 : naruto ? naruto.showSage || naruto.clones.some(clone => clone.profile)
+      : kakashi ? kakashi.actions.some(effect => effect.profile && (effect.type === 'vortex' || effect.type === 'shuriken'))
+      : naruto ? naruto.showSage || naruto.clones.some(clone => clone.profile)
       : broly ? broly.showSuper : ch.id === 'nahida' ? p.nahidaHoldE :
       p.eTimer > 0 || p.salonTimer > 0 || p.singerTimer > 0 || p.raidenEyeTimer > 0;
     eBtn.classList.toggle('active-infusion', eActive);
@@ -898,7 +901,7 @@ class App {
     } else if (sukuna) {
       eLbl.textContent = lang === 'vi' ? 'E: Hỏa Tiễn' : 'E: Fuga';
     } else if (kakashi) {
-      eLbl.textContent = lang === 'vi' ? 'E: Lôi Thiết' : 'E: Raikiri';
+      eLbl.textContent = kakashi.showSusanoo ? (lang === 'vi' ? 'E: Song Phi Tiêu' : 'E: Twin Shuriken') : 'E: Kamui';
     } else if (naruto) {
       const label = naruto.showSage ? (lang === 'vi' ? 'Tay Chakra' : 'Chakra Arm')
         : (lang === 'vi' ? 'Phân Thân' : 'Clones');
@@ -939,7 +942,7 @@ class App {
 
     const qBtn = document.getElementById('btn-world-skill-q');
     const qLbl = document.getElementById('skill-q-label');
-    const qActive = kakashi ? kakashi.actions.some(action => action.type === 'kamui' && action.profile)
+    const qActive = kakashi ? kakashi.showSusanoo
       : naruto ? naruto.sageTimer > 0
       : broly ? broly.superTimer > 0
       : sukuna ? sukuna.domainTimer > 0
@@ -959,7 +962,7 @@ class App {
       qLbl.textContent = sukuna.domainTimer > 0 ? `Q: ${label} ${(sukuna.domainTimer / 60).toFixed(1)}s`
         : `Q: ${label}`;
     } else if (kakashi) {
-      qLbl.textContent = 'Q: Kamui';
+      qLbl.textContent = kakashi.showSusanoo ? `Q: Susanoo ${(kakashi.susanooTimer / 60).toFixed(1)}s` : 'Q: Susanoo';
     } else if (naruto) {
       const label = lang === 'vi' ? 'Lục Đạo' : 'Six Paths';
       qLbl.textContent = naruto.sageTimer > 0 ? `Q: ${label} ${(naruto.sageTimer / 60).toFixed(1)}s`
@@ -1033,11 +1036,14 @@ class App {
         qText.textContent = lang === 'vi'
           ? `Bí Cảnh Vô Vọng Uyển • Ải ${this.worldMap.domainStage || 1}/3`
           : `Hidden Palace Domain • Stage ${this.worldMap.domainStage || 1}/3`;
+      } else if (this.worldMap.player.y >= MONDSTADT_VALLEY_ROW * MONDSTADT_TILE) {
+        qText.textContent = lang === 'vi' ? 'Thung Lũng Gió Bạc • Trại phía tây · Di tích phía đông'
+          : 'Silverwind Valley • Camp west · Ruins east';
       } else {
         const inAdv = this.worldMap.player.y >= MONDSTADT_SOUTH_SHORE;
         qText.textContent = lang === 'vi'
-          ? (inAdv ? 'Bí Cảnh phía tây • Boss phía đông' : 'Chợ trung tâm • Bến cảng phía đông')
-          : (inAdv ? 'Domain to the west • Boss to the east' : 'Central market • Harbor to the east');
+          ? (inAdv ? 'Bờ Nam • Theo đường đất xuống Thung Lũng Gió Bạc' : 'Chợ trung tâm • Bến cảng phía đông')
+          : (inAdv ? 'South Shore • Dirt road south to Silverwind Valley' : 'Central market • Harbor to the east');
       }
     }
     document.querySelectorAll('.hud-party-slot').forEach(slotEl => {
@@ -2719,22 +2725,22 @@ class App {
         {
           k: lang === 'vi' ? 'Đánh Thường (Space/J)' : 'Normal Attack (Space/J)',
           n: lang === 'vi' ? 'Kunai Liên Kích' : 'Kunai Combo',
-          d: lang === 'vi' ? 'Ba nhát theo hướng đang nhìn. Nhát cuối có tầm đánh xa hơn và gây thêm 32% sát thương.' : 'Three strikes in the facing direction. The finisher reaches farther and deals 32% more damage.'
+          d: lang === 'vi' ? 'Cầm kunai bằng một tay để chém hai nhát, rồi ném kunai theo hướng nhìn. Dạng Susanoo tung ba nhát kiếm chakra.' : 'Slash twice with one kunai, then throw it in the facing direction. Susanoo uses three chakra sword strikes.'
         },
         {
           k: lang === 'vi' ? 'Trọng Kích (K)' : 'Charged Attack (K)',
-          n: lang === 'vi' ? 'Phi Tiêu' : 'Shuriken Throw',
-          d: lang === 'vi' ? 'Tốn 25 thể lực. Phi tiêu trúng kẻ địch đầu tiên và dừng khi gặp vật cản.' : 'Costs 25 stamina. The shuriken hits the first enemy and stops at obstacles.'
+          n: lang === 'vi' ? 'Chidori / Trảm Kích' : 'Chidori / Blade Rush',
+          d: lang === 'vi' ? 'Tốn 25 thể lực để tụ điện trong tay, lao tới và đánh địch trước mặt. Dạng Susanoo lướt tới rồi tung một nhát kiếm cường hóa.' : 'Spend 25 stamina to gather lightning in your hand and dash into a strike. Susanoo dashes forward and delivers an empowered sword slash.'
         },
         {
           k: lang === 'vi' ? 'Kỹ Năng Nguyên Tố (E)' : 'Elemental Skill (E)',
-          n: lang === 'vi' ? 'Lôi Thiết' : 'Raikiri',
-          d: lang === 'vi' ? 'Lướt theo hướng nhìn, gây sát thương Lôi và đánh dấu địch trong 5 giây. Kunai và phi tiêu chuyển sang sát thương Lôi trong 4 giây.' : 'Dash forward, deal Electro damage and mark enemies for 5 seconds. Kunai and shuriken deal Electro damage for 4 seconds.'
+          n: lang === 'vi' ? 'Kamui / Song Phi Tiêu' : 'Kamui / Twin Shuriken',
+          d: lang === 'vi' ? 'Mở xoáy không gian ở phía trước, hút quái thường và gây sát thương khi xoáy khép lại. Dạng Susanoo ném hai phi tiêu Kamui xé gió.' : 'Warp space ahead, pulling regular enemies inward before the vortex collapses. Susanoo throws two wind-trailing Kamui shuriken.'
         },
         {
           k: lang === 'vi' ? 'Kỹ Năng Nộ (Q)' : 'Elemental Burst (Q)',
-          n: 'Kamui',
-          d: lang === 'vi' ? 'Ưu tiên địch đã bị đánh dấu. Vòng xoáy hút quái thường, gây sát thương Lôi và giữ chân địch. Tiêu dấu để tăng 35% sát thương Kamui.' : 'Prioritizes marked enemies. The vortex pulls regular enemies in, deals Electro damage, and immobilizes them. Consuming a mark increases Kamui damage by 35%.'
+          n: 'Susanoo',
+          d: lang === 'vi' ? 'Hóa Susanoo xanh trong 12 giây và chuyển sang bộ đòn dùng kiếm chakra. Dùng lại Q để làm mới thời gian.' : 'Manifest the blue Susanoo for 12 seconds and switch to its chakra sword moves. Recast Q to refresh the duration.'
         }
       ] : ch.id === 'emilia' ? [
         { k: lang === 'vi' ? 'Đánh Thường (Space/J)' : 'Normal Attack (Space/J)', n: lang === 'vi' ? 'Băng Tiễn' : 'Ice Shards', d: lang === 'vi' ? 'Đổi tay phóng hai mảnh băng theo hướng nhìn, rồi kết chuỗi bằng một mũi băng lớn có thể trúng nhiều địch đứng gần nhau.' : 'Alternate hands to cast two shards, then finish with a larger ice lance that can hit clustered enemies.' },

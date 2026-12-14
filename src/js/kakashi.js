@@ -1,59 +1,135 @@
-const KAKASHI_PORTRAIT = 'assets/sheets/kakashi-portrait.png';
-const kakashiSheet = loadDirectionalSheet('assets/sheets/kakashi.png');
-
-function getKakashiFrame(direction = 'down', state = 'idle', tick = 0) {
-  let col = 0;
-  if (state === 'walk' || state === 'run') col = Math.floor(tick / (state === 'run' ? 4 : 7)) % 8;
-  else if (state === 'attack') col = [0, 3, 5][Math.min(2, Math.floor(tick / 4))];
-  else if (state === 'skill') col = [2, 4, 6][Math.min(2, Math.floor(tick / 5))];
-  else if (state === 'hit') col = 7;
-  return kakashiSheet(direction, col);
-}
-
-const KAKASHI_TIMING = {
-  infusion: 4 * 60,
-  mark: 5 * 60,
-  warpCharge: 20,
-  staminaCost: 25
-};
 const KAKASHI_LIGHT = '#abf1ff';
 const KAKASHI_BLUE = '#5dcfff';
 const KAKASHI_VIOLET = '#b28bf7';
+const KAKASHI_SUSANOO_TICKS = 12 * 60;
+const KAKASHI_NORMALS = ['kunaiCut', 'kunaiBackhand', 'kunaiThrow'];
+const KAKASHI_ARMORED_NORMALS = ['susanooCut', 'susanooBackhand', 'susanooHeavy'];
 
 class KakashiCombat {
   constructor(world) {
     this.world = world;
-    this.combo = 0;
-    this.comboExpires = 0;
-    this.pose = null;
     this.actions = [];
+    this.remoteCasts = new Map();
+    this.clearActions();
+  }
+
+  get susanooTimer() { return Math.max(0, this.susanooUntil - this.world.tick); }
+  get showSusanoo() { return this.susanooTimer > 0; }
+  get locksMovement() {
+    const cast = this.pending;
+    return cast?.action === 'charged' && this.world.tick - cast.start <= KAKASHI_POSES[cast.state].hit;
   }
 
   clearActions() {
-    this.actions = [];
+    this.actions.length = 0;
+    this.remoteCasts.clear();
+    this.susanooUntil = 0;
     this.clearPose();
   }
 
   clearPose() {
     this.pose = null;
+    this.pending = null;
     this.combo = 0;
-    this.comboExpires = 0;
+    this.comboExpires = -1;
   }
 
-  addAction(type, x, y, dir, life, extra = {}) {
-    this.actions.push({ type, x, y, dir, life, maxLife: life, ...extra });
+  normal() {
+    if (this.pending && !this.pending.released) return;
+    const { tick } = this.world;
+    const combo = tick > this.comboExpires ? 0 : this.combo;
+    const states = this.showSusanoo ? KAKASHI_ARMORED_NORMALS : KAKASHI_NORMALS;
+    this.begin('attack', states[combo], combo);
+    this.combo = (combo + 1) % states.length;
+    this.comboExpires = tick + 45;
   }
 
-  setPose(state, duration) {
-    this.pose = { state, start: this.world.tick, duration };
+  charged() {
+    if (this.pending && !this.pending.released) return;
+    const { player: p, engine } = this.world;
+    if (p.stamina < 25) {
+      this.world.addFloatingText(p.x, p.y - 30, engine.state.lang === 'vi' ? 'Hết thể lực!' : 'Out of Stamina!', '#ff9d2e');
+      return;
+    }
+    p.stamina -= 25;
+    p.staminaRegenDelay = 45;
+    this.comboExpires = -1;
+    this.begin('charged', this.showSusanoo ? 'susanooLunge' : 'chidori');
+    pixelAudio.playTone(255, 0.12, 'triangle', 0.055, 0);
   }
 
-  send(action, extra = {}) {
-    const { player, currentMapId, callbacks } = this.world;
-    callbacks.onCoopAction?.(action, {
-      charId: 'kakashi', x: player.x, y: player.y,
-      facingDir: player.facingDir, facingLeft: player.facingLeft, mapId: currentMapId, ...extra
+  castSkill() {
+    if (this.pending && !this.pending.released) return;
+    this.begin('skillE', this.showSusanoo ? 'kamuiShuriken' : 'kamui');
+  }
+
+  castBurst() {
+    const { world } = this;
+    const p = world.player;
+    this.susanooUntil = world.tick + KAKASHI_SUSANOO_TICKS;
+    this.comboExpires = -1;
+    this.begin('burstQ', 'susanooRise');
+    this.transform(p.x, p.y);
+    world.addFloatingText(p.x, p.y - 50, 'SUSANOO!', KAKASHI_LIGHT);
+    p.shakeTimer = Math.max(p.shakeTimer, 6);
+    pixelAudio.playTone(135, 0.18, 'triangle', 0.07, 0);
+    pixelAudio.playTone(340, 0.15, 'triangle', 0.055, 0.04);
+    return true;
+  }
+
+  begin(action, state, combo = 0) {
+    const { world } = this;
+    const p = world.player;
+    const direction = p.facingDir;
+    const timing = KAKASHI_POSES[state];
+    const armored = this.showSusanoo;
+    const cast = {
+      action, state, combo, armored, direction, start: world.tick, duration: timing.duration,
+      x: p.x, y: p.y, released: action === 'burstQ',
+      profile: { stats: world.engine.getCharacterStats(ITEMS.kakashi), fanfare: world.getFanfareMult() }
+    };
+    if (state === 'kamui') cast.target = this.findKamuiTarget(p.x, p.y, direction);
+    this.pose = cast;
+    this.pending = cast;
+    p.attackTimer = Math.max(p.attackTimer, timing.duration);
+    if (action === 'charged') {
+      p.targetX = null;
+      p.targetY = null;
+    }
+    world.callbacks.onCoopAction?.(action, {
+      charId: 'kakashi', mapId: world.currentMapId, x: p.x, y: p.y, facingDir: direction,
+      armored, combo, targetX: cast.target?.x, targetY: cast.target?.y
     });
+  }
+
+  receive(msg) {
+    const { x, y, action } = msg;
+    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || y < 0 || x >= this.world.mapW || y >= this.world.mapH) return;
+    const direction = Object.hasOwn(FACING_AXES, msg.facingDir) ? msg.facingDir : msg.facingLeft ? 'left' : 'down';
+    const combo = Number.isInteger(msg.combo) && msg.combo >= 0 && msg.combo <= 2 ? msg.combo : 0;
+    const armored = action === 'burstQ' || msg.armored === true;
+    const state = action === 'attack' ? (armored ? KAKASHI_ARMORED_NORMALS : KAKASHI_NORMALS)[combo]
+      : action === 'charged' ? (armored ? 'susanooLunge' : 'chidori')
+      : action === 'skillE' ? (armored ? 'kamuiShuriken' : 'kamui') : action === 'burstQ' ? 'susanooRise' : null;
+    if (!state) return;
+    const cast = { action, state, direction, armored, combo, x, y, start: this.world.tick,
+      duration: KAKASHI_POSES[state].duration };
+    if (state === 'kamui') {
+      const { targetX, targetY } = msg;
+      cast.target = Number.isFinite(targetX) && Number.isFinite(targetY) && Math.hypot(targetX-x, targetY-y) <= 115
+        ? { x: targetX, y: targetY } : this.findKamuiTarget(x, y, direction);
+    }
+    const remote = this.world.remotePlayers.get(msg.senderId);
+    if (remote?.charId === 'kakashi') {
+      remote.kakashiPose = cast;
+      remote.kakashiSusanoo = armored;
+    }
+    if (action === 'burstQ') {
+      this.remoteCasts.delete(msg.senderId);
+      this.transform(x, y);
+    } else {
+      this.remoteCasts.set(msg.senderId, cast);
+    }
   }
 
   validTarget(enemy) {
@@ -61,321 +137,230 @@ class KakashiCombat {
       (enemy.kind !== 'boss' || this.world.isInBossZone(enemy));
   }
 
-  damageProfile() {
-    return {
-      stats: this.world.engine.getCharacterStats(ITEMS.kakashi),
-      fanfare: this.world.getFanfareMult()
-    };
-  }
-
-  hit(enemy, baseDamage, element, profile, isBurstDmg = false) {
-    const { stats, fanfare } = profile;
-    const isCrit = Math.random() * 100 < stats.critRate;
-    const crit = isCrit ? 1 + stats.critDmg / 100 : 1;
-    this.world.damageEnemy(enemy, Math.round(baseDamage * fanfare * crit), element, isCrit, false, {
-      isBurstDmg, sourceChar: ITEMS.kakashi
-    });
-  }
-
-  normal() {
-    const { player, tick, enemies } = this.world;
-    if (tick > this.comboExpires) this.combo = 0;
-    const combo = this.combo;
-    this.combo = (combo + 1) % 3;
-    this.comboExpires = tick + 40;
-    const dir = getFacingAxis(player.facingDir);
-    const infused = player.eTimer > 0;
-    const range = combo === 2 ? 34 : 27;
-    const profile = this.damageProfile();
-    const { atk, em } = profile.stats;
-
-    player.attackTimer = combo === 2 ? 16 : 12;
-    this.setPose('attack', player.attackTimer);
-    this.addAction('slash', player.x, player.y, dir, 12, { combo, infused });
-    for (const enemy of enemies) {
+  findKamuiTarget(x, y, direction) {
+    const axis = getFacingAxis(direction);
+    let chosen = null, distance = 106;
+    for (const enemy of this.world.enemies) {
       if (!this.validTarget(enemy)) continue;
-      const dx = enemy.x - player.x;
-      const dy = enemy.y - player.y;
-      if (Math.hypot(dx, dy) > range || dx * dir.x + dy * dir.y < -5) continue;
-      if (!this.world.hasClearLine(player.x, player.y, enemy.x, enemy.y)) continue;
-      const base = 6500 + 5 * atk + (infused ? em * 9 + 3700 : 0);
-      this.hit(enemy, base * (combo === 2 ? 1.32 : 1), infused ? 'electro' : 'phys', profile);
+      const dx = enemy.x - x, dy = enemy.y - y;
+      const along = dx * axis.x + dy * axis.y;
+      const dist = Math.hypot(dx, dy);
+      if (along < 3 || dist >= distance || Math.abs(dx * axis.y - dy * axis.x) > 13 + along * 0.42) continue;
+      if (!this.world.hasClearLine(x, y, enemy.x, enemy.y)) continue;
+      distance = dist;
+      chosen = enemy;
     }
-    pixelAudio.playTone(430 + combo * 95, 0.08, 'triangle', 0.04, 0);
-    this.send('attack', { combo, infused });
-  }
-
-  charged() {
-    const { player, engine } = this.world;
-    if (player.stamina < KAKASHI_TIMING.staminaCost) {
-      this.world.addFloatingText(player.x, player.y - 30, engine.state.lang === 'vi' ? 'Hết thể lực!' : 'Out of Stamina!', '#ff9d2e');
-      return;
+    if (chosen) return { x: chosen.x, y: chosen.y };
+    let tx = x, ty = y;
+    for (let i = 0; i < 14; i++) {
+      const nx = tx + axis.x * 4, ny = ty + axis.y * 4;
+      if (!this.world.hasClearLine(tx, ty, nx, ny)) break;
+      tx = nx;
+      ty = ny;
     }
-    const dir = getFacingAxis(player.facingDir);
-    player.stamina -= KAKASHI_TIMING.staminaCost;
-    player.staminaRegenDelay = 45;
-    player.attackTimer = 16;
-    this.setPose('attack', 16);
-    const infused = player.eTimer > 0;
-    this.addAction('shuriken', player.x, player.y, dir, 19, { profile: this.damageProfile(), infused });
-    pixelAudio.playTone(720, 0.09, 'triangle', 0.05, 0);
-    this.send('charged', { infused });
-  }
-
-  raikiri() {
-    const { player, enemies, engine } = this.world;
-    const dir = getFacingAxis(player.facingDir);
-    const startX = player.x;
-    const startY = player.y;
-    const domain = player.infiniteVoidTimer > 0 ? player.infiniteVoidDomain : null;
-    for (let step = 0; step < 13; step++) {
-      const x = player.x + dir.x * 4;
-      const y = player.y + dir.y * 4;
-      if (domain && Math.hypot(x - domain.x, y - domain.y) > domain.r - 6) break;
-      if (!this.world.canStandAt(x, y)) break;
-      player.x = x;
-      player.y = y;
-    }
-    const distance = Math.hypot(player.x - startX, player.y - startY);
-    player.targetX = null;
-    player.targetY = null;
-    player.eTimer = KAKASHI_TIMING.infusion;
-    player.attackTimer = Math.max(player.attackTimer, 13);
-    player.shakeTimer = Math.max(player.shakeTimer, 7);
-    this.setPose('skill', 18);
-    this.addAction('lightning', startX, startY, dir, 15, { targetX: player.x, targetY: player.y });
-    const profile = this.damageProfile();
-    const { atk, em } = profile.stats;
-    for (const enemy of enemies) {
-      if (!this.validTarget(enemy)) continue;
-      const dx = enemy.x - startX;
-      const dy = enemy.y - startY;
-      const along = dx * dir.x + dy * dir.y;
-      if (along < -5 || along > distance + 13 || Math.abs(dx * dir.y - dy * dir.x) > 15) continue;
-      if (!this.world.hasClearLine(startX, startY, enemy.x, enemy.y)) continue;
-      this.hit(enemy, 23000 + 12 * atk + 17 * em, 'electro', profile);
-      if (this.validTarget(enemy)) enemy.kakashiMarkTimer = KAKASHI_TIMING.mark;
-    }
-    this.world.spawnElementalBurst(player.x, player.y - 8, 'electro', 18);
-    this.world.addFloatingText(player.x, player.y - 34, engine.state.lang === 'vi' ? 'Lôi Thiết!' : 'Raikiri!', KAKASHI_LIGHT);
-    pixelAudio.playTone(260, 0.15, 'sawtooth', 0.04, 0);
-    pixelAudio.playTone(820, 0.15, 'triangle', 0.055, 0.04);
-    this.send('skillE', { x: startX, y: startY, targetX: player.x, targetY: player.y });
-  }
-
-  kamui() {
-    const { player, enemies } = this.world;
-    const dir = getFacingAxis(player.facingDir);
-    let target = null;
-    let best = Infinity;
-    for (const enemy of enemies) {
-      if (!this.validTarget(enemy)) continue;
-      const dx = enemy.x - player.x;
-      const dy = enemy.y - player.y;
-      const distance = Math.hypot(dx, dy);
-      if (distance > 110 || dx * dir.x + dy * dir.y < -7) continue;
-      const score = distance - (enemy.kakashiMarkTimer > 0 ? 32 : 0);
-      if (score >= best || !this.world.hasClearLine(player.x, player.y, enemy.x, enemy.y)) continue;
-      target = enemy;
-      best = score;
-    }
-    let x = target ? target.x : player.x;
-    let y = target ? target.y : player.y;
-    if (!target) {
-      for (let step = 0; step < 12; step++) {
-        const nextX = x + dir.x * 4;
-        const nextY = y + dir.y * 4;
-        if (this.world.isSolidAtPixel(nextX, nextY)) break;
-        x = nextX;
-        y = nextY;
-      }
-    }
-    player.attackTimer = Math.max(player.attackTimer, 18);
-    this.setPose('skill', 22);
-    this.addAction('kamui', x, y, dir, 34, { profile: this.damageProfile() });
-    this.world.addFloatingText(player.x, player.y - 34, 'Kamui!', KAKASHI_VIOLET);
-    pixelAudio.playTone(196, 0.18, 'sine', 0.075, 0);
-    this.send('burstQ', { targetX: x, targetY: y });
-    return true;
-  }
-
-  receive(msg) {
-    const width = this.world.mapW;
-    const height = this.world.mapH;
-    const isInMap = (x, y) => Number.isFinite(x) && Number.isFinite(y) && x >= 0 && y >= 0 && x < width && y < height;
-    if (!isInMap(msg.x, msg.y)) return;
-    const dir = getFacingAxis(msg.facingDir || (msg.facingLeft ? 'left' : 'right'));
-    const remote = this.world.remotePlayers.get(msg.senderId);
-    if (remote) remote.kakashiPose = {
-      state: msg.action === 'attack' || msg.action === 'charged' ? 'attack' : 'skill',
-      start: this.world.tick,
-      duration: 18
-    };
-    if (msg.action === 'attack') {
-      this.addAction('slash', msg.x, msg.y, dir, 12, {
-        combo: msg.combo === 2 ? 2 : 0, infused: !!msg.infused
-      });
-    } else if (msg.action === 'charged') {
-      this.addAction('shuriken', msg.x, msg.y, dir, 19, { infused: !!msg.infused });
-    } else if (msg.action === 'skillE' && isInMap(msg.targetX, msg.targetY)) {
-      if (Math.hypot(msg.targetX - msg.x, msg.targetY - msg.y) <= 54) {
-        this.addAction('lightning', msg.x, msg.y, dir, 15, { targetX: msg.targetX, targetY: msg.targetY });
-      }
-    } else if (msg.action === 'burstQ' && isInMap(msg.targetX, msg.targetY)) {
-      if (Math.hypot(msg.targetX - msg.x, msg.targetY - msg.y) <= 112) {
-        this.addAction('kamui', msg.targetX, msg.targetY, dir, 34);
-      }
-    }
+    return { x: tx, y: ty };
   }
 
   update() {
-    for (let i = this.actions.length - 1; i >= 0; i--) {
-      const action = this.actions[i];
-      if (action.type === 'shuriken') this.updateShuriken(action);
-      else if (action.type === 'kamui') this.updateKamui(action);
-      action.life--;
-      if (action.life <= 0) this.actions.splice(i, 1);
+    const { world, pending } = this;
+    if (pending) {
+      const age = world.tick - pending.start;
+      const { hit } = KAKASHI_POSES[pending.state];
+      if (pending.action === 'charged' && age > hit - 9 && age <= hit) this.dash(pending);
+      if (!pending.released && age === hit) this.release(pending, world.player);
+      if (age >= pending.duration) {
+        this.pending = null;
+        this.pose = null;
+      }
+    }
+
+    for (const [id, cast] of this.remoteCasts) {
+      if (world.tick - cast.start < KAKASHI_POSES[cast.state].hit) continue;
+      const remote = world.remotePlayers.get(id);
+      if (!remote || remote.charId === 'kakashi') this.release(cast, remote || cast);
+      this.remoteCasts.delete(id);
+    }
+
+    for (let index = this.actions.length - 1; index >= 0; index--) {
+      const effect = this.actions[index];
+      if (effect.start === world.tick) continue;
+      const age = world.tick - effect.start;
+      if (age >= effect.duration) {
+        this.actions.splice(index, 1);
+        continue;
+      }
+      if (effect.type === 'kunai' || effect.type === 'shuriken') {
+        if (this.projectileStep(effect)) this.actions.splice(index, 1);
+      } else if (effect.type === 'vortex' && effect.profile) {
+        this.updateVortex(effect, age);
+      }
     }
   }
 
-  updateShuriken(action) {
-    for (let step = 0; step < 2; step++) {
-      action.x += action.dir.x * 2.5;
-      action.y += action.dir.y * 2.5;
-      if (this.world.isSolidAtPixel(action.x, action.y)) {
-        action.life = 0;
-        return;
+  dash(cast) {
+    const { world } = this;
+    const p = world.player;
+    const axis = getFacingAxis(cast.direction);
+    let step = cast.armored ? 5.5 : 5;
+    for (const enemy of world.enemies) {
+      if (!this.validTarget(enemy)) continue;
+      const dx = enemy.x - p.x, dy = enemy.y - p.y;
+      const along = dx * axis.x + dy * axis.y;
+      const across = Math.abs(dx * axis.y - dy * axis.x);
+      if (along >= 0 && across < (cast.armored ? 13 : 9)) step = Math.min(step, Math.max(0, along - 9));
+    }
+    const x = p.x + axis.x * step, y = p.y + axis.y * step;
+    const domain = p.infiniteVoidTimer > 0 ? p.infiniteVoidDomain : null;
+    if (step <= 0 || (domain && Math.hypot(x-domain.x, y-domain.y) > domain.r - 6) ||
+      !world.canStandAt(x, y) || !world.hasClearLine(p.x, p.y, x, y)) return;
+    if ((world.tick - cast.start) % 2 === 0) {
+      this.effect('dashTrail', p.x, p.y, 10, { direction: cast.direction, armored: cast.armored });
+    }
+    p.x = x;
+    p.y = y;
+  }
+
+  effect(type, x, y, duration, extra = {}) {
+    this.actions.push({ type, x, y, start: this.world.tick, duration, ...extra });
+  }
+
+  release(cast, actor) {
+    const { world } = this;
+    const { armored, direction, state, combo, profile } = cast;
+    const { x, y } = actor;
+    const axis = getFacingAxis(direction);
+    const offset = getKakashiHandOffset(direction, state, KAKASHI_POSES[state].hit, armored);
+    const handX = x + offset.x, handY = y + offset.y;
+    cast.released = true;
+    if (state === 'kamui') {
+      const target = cast.target;
+      this.effect('vortex', target.x, target.y, 42, { profile });
+      if (profile) {
+        this.label(x, y, 'Kamui!', KAKASHI_VIOLET);
+        pixelAudio.playTone(221, 0.18, 'triangle', 0.07, 0);
       }
-      if (!action.profile) continue;
-      const enemy = this.world.enemies.find(e =>
-        this.validTarget(e) && Math.hypot(e.x - action.x, e.y - action.y) <= 10 &&
-        this.world.hasClearLine(action.x, action.y, e.x, e.y)
-      );
-      if (!enemy) continue;
-      const { atk, em } = action.profile.stats;
-      this.hit(enemy, 14500 + 8 * atk + (action.infused ? em * 12 : 0), action.infused ? 'electro' : 'phys', action.profile);
-      action.life = 0;
       return;
     }
+    if (state === 'kunaiThrow' || state === 'kamuiShuriken') {
+      if (armored) {
+        const hit = KAKASHI_POSES[state].hit;
+        const hands = [0, 1].map(i => getKakashiHandOffset(direction, state, hit, true, i));
+        const sideAxis = { x: -axis.y, y: axis.x };
+        for (let i = 0; i < 2; i++) {
+          const hand = hands[i], other = hands[1 - i];
+          const lateral = (hand.x - other.x) * sideAxis.x + (hand.y - other.y) * sideAxis.y;
+          const spread = Math.sign(lateral) || (i === 0 ? 1 : -1);
+          const lane = spread * Math.max(4, Math.min(10, Math.abs(lateral) / 2));
+          const angle = Math.atan2(axis.y, axis.x) + spread * 0.17;
+          this.effect('shuriken', x + hand.x, y + hand.y, 24, {
+            groundX: x + sideAxis.x * lane, groundY: y + sideAxis.y * lane,
+            vx: Math.cos(angle) * 6.4, vy: Math.sin(angle) * 6.4, profile, spin: spread
+          });
+        }
+        if (profile) this.label(x, y, world.engine.state.lang === 'vi' ? 'Song Phi Tiêu Kamui!' : 'Twin Kamui Shuriken!', KAKASHI_LIGHT);
+      } else {
+        this.effect('kunai', handX, handY, 21, {
+          groundX: x, groundY: y, vx: axis.x * 6.2, vy: axis.y * 6.2, profile
+        });
+      }
+      if (profile) pixelAudio.playTone(660, 0.08, 'triangle', 0.055, 0);
+      return;
+    }
+
+    const charged = cast.action === 'charged';
+    const lightning = state === 'chidori';
+    this.effect(lightning ? 'lightning' : 'slash', handX, handY, charged ? 16 : 11,
+      { direction, armored, charged, reverse: state.endsWith('Backhand') });
+    if (!profile) return;
+    const { atk, em } = profile.stats;
+    const range = lightning ? 33 : armored ? (charged ? 56 : 42 + combo * 3) : 28;
+    const base = lightning ? 23000 + 12 * atk + 17 * em
+      : armored ? (charged ? 26000 + 10 * atk + 12 * em : (10500 + 7 * atk) * (combo === 2 ? 1.35 : 1))
+      : 6800 + 5 * atk;
+    for (const enemy of world.enemies) {
+      if (!this.validTarget(enemy)) continue;
+      const dx = enemy.x - x, dy = enemy.y - y;
+      if (dx * axis.x + dy * axis.y < 0 || Math.hypot(dx, dy) > range ||
+        !world.hasClearLine(x, y, enemy.x, enemy.y)) continue;
+      this.hit(enemy, base, charged || armored ? 'electro' : 'phys', profile);
+    }
+    if (charged) {
+      world.player.shakeTimer = Math.max(world.player.shakeTimer, armored ? 10 : 7);
+      this.label(x, y, lightning ? 'Chidori!' : world.engine.state.lang === 'vi' ? 'Trảm Kích Susanoo!' : 'Susanoo Lunge!', KAKASHI_LIGHT);
+    }
+    pixelAudio.playTone(charged ? 173 : 450 + combo * 72, charged ? 0.13 : 0.07, charged ? 'sawtooth' : 'triangle', 0.055, 0);
   }
 
-  updateKamui(action) {
-    const elapsed = action.maxLife - action.life;
-    if (elapsed > KAKASHI_TIMING.warpCharge) return;
-    if (elapsed === KAKASHI_TIMING.warpCharge) {
-      this.world.spawnElementalBurst(action.x, action.y - 8, 'electro', 20);
-      if (!action.profile) return;
-      this.world.player.shakeTimer = Math.max(this.world.player.shakeTimer, 9);
-      pixelAudio.playTone(115, 0.22, 'triangle', 0.075, 0);
+  projectileStep(effect) {
+    const { world } = this;
+    const { vx, vy, profile, type } = effect;
+    const x = effect.groundX + vx, y = effect.groundY + vy;
+    if (!world.hasClearLine(effect.groundX, effect.groundY, x, y)) {
+      this.effect('impact', effect.x, effect.y, 11, { armored: type === 'shuriken' });
+      return true;
     }
-    if (!action.profile) return;
-    const { atk, em } = action.profile.stats;
-    for (const enemy of this.world.enemies) {
+    effect.groundX = x;
+    effect.groundY = y;
+    effect.x += vx;
+    effect.y += vy;
+    const range = type === 'shuriken' ? 12 : 9;
+    const enemy = world.enemies.find(en => this.validTarget(en) && (en.x - x) * vx + (en.y - y) * vy >= -range * 3 &&
+      Math.hypot(en.x-x, en.y-y) < range && world.hasClearLine(x, y, en.x, en.y));
+    if (!enemy) return false;
+    this.effect('impact', effect.x, effect.y, 14, { armored: type === 'shuriken' });
+    if (profile) {
+      const { atk, em } = profile.stats;
+      this.hit(enemy, type === 'shuriken' ? 12500 + 8 * atk + 8 * em : 9000 + 6 * atk, type === 'shuriken' ? 'electro' : 'phys', profile);
+    }
+    return true;
+  }
+
+  updateVortex(effect, age) {
+    const { world } = this;
+    if (age > 23) return;
+    for (const enemy of world.enemies) {
       if (!this.validTarget(enemy)) continue;
-      const dist = Math.hypot(action.x - enemy.x, action.y - enemy.y);
-      if (dist > 45 || !this.world.hasClearLine(action.x, action.y, enemy.x, enemy.y)) continue;
-      if (elapsed === KAKASHI_TIMING.warpCharge) {
-        const marked = enemy.kakashiMarkTimer > 0;
-        enemy.kakashiMarkTimer = 0;
-        this.hit(enemy, (44000 + 16 * atk + 21 * em) * (marked ? 1.35 : 1), 'electro', action.profile, true);
-        if (enemy.kind !== 'dummy' && this.validTarget(enemy)) {
-          const hold = enemy.kind === 'boss' ? (marked ? 40 : 24) : (marked ? 105 : 70);
-          enemy.freezeTimer = Math.max(enemy.freezeTimer || 0, hold);
-        }
-      } else if (enemy.kind !== 'boss' && enemy.kind !== 'dummy' && dist > 6) {
-        const x = enemy.x + (action.x - enemy.x) / dist * 0.85;
-        const y = enemy.y + (action.y - enemy.y) / dist * 0.85;
-        if (this.world.canStandAt(x, y)) {
-          enemy.x = x;
-          enemy.y = y;
-        }
-        enemy.freezeTimer = Math.max(enemy.freezeTimer || 0, 2);
+      const dx = effect.x - enemy.x, dy = effect.y - enemy.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 39 || !world.hasClearLine(effect.x, effect.y, enemy.x, enemy.y)) continue;
+      if (age === 21) {
+        const { atk, em } = effect.profile.stats;
+        this.hit(enemy, 25500 + 9 * atk + 16 * em, 'electro', effect.profile);
+        continue;
       }
+      if (age < 5 || enemy.kind === 'boss' || enemy.isBoss || enemy.kind === 'dummy') continue;
+      if (dist > 8) {
+        const nx = enemy.x + dx / dist, ny = enemy.y + dy / dist;
+        if (world.canStandAt(nx, ny)) {
+          enemy.x = nx;
+          enemy.y = ny;
+        }
+      }
+      enemy.freezeTimer = Math.max(enemy.freezeTimer || 0, 2);
     }
+    if (age === 21) {
+      world.player.shakeTimer = Math.max(world.player.shakeTimer, 7);
+      pixelAudio.playTone(127, 0.19, 'sawtooth', 0.065, 0);
+    }
+  }
+
+  hit(enemy, base, element, profile) {
+    const { stats, fanfare } = profile;
+    const crit = Math.random() * 100 < stats.critRate;
+    const amount = Math.round(base * fanfare * (crit ? 1 + stats.critDmg / 100 : 1));
+    this.world.damageEnemy(enemy, amount, element, crit, false, { sourceChar: ITEMS.kakashi, sourceStats: stats });
+  }
+
+  label(x, y, text, color) {
+    this.world.addFloatingText(x, y - (this.showSusanoo ? 54 : 34), text, color);
+  }
+
+  transform(x, y) {
+    this.effect('transform', x, y, 20);
+    this.world.spawnElementalBurst(x, y - 11, 'electro', 13);
   }
 
   draw(ctx) {
-    for (const action of this.actions) {
-      const elapsed = action.maxLife - action.life;
-      const { dir } = action;
-      ctx.save();
-      ctx.translate(Math.round(action.x), Math.round(action.y - 9));
-      if (action.type === 'shuriken') {
-        ctx.rotate(elapsed * Math.PI / 4);
-        pixelShape(ctx, '#202738', [-7, 0, -2, -2, 0, -7, 2, -2, 7, 0, 2, 2, 0, 7, -2, 2]);
-        const edge = action.infused ? KAKASHI_BLUE : '#afc5d7';
-        pixelShape(ctx, edge, [-5, 0, -1, -1, 0, -5, 1, -1, 5, 0, 1, 1, 0, 5, -1, 1]);
-        pixelRect(ctx, KAKASHI_LIGHT, -1, -1, 2, 2);
-      } else if (action.type === 'slash') {
-        ctx.rotate(Math.atan2(dir.y, dir.x));
-        ctx.globalAlpha = action.life / action.maxLife;
-        const spread = 12 + action.combo * 3;
-        pixelShape(ctx, action.infused ? KAKASHI_BLUE : '#94b6cc', [7, -spread, 17, -10, 23, 0, 18, 10, 5, spread, 14, 7, 18, 0, 14, -6]);
-        pixelShape(ctx, '#f2fbfc', [13, -11, 19, -6, 22, 0, 19, 5, 17, 1, 16, -5]);
-      } else if (action.type === 'lightning') {
-        this.drawLightning(ctx, action, elapsed);
-      } else if (action.type === 'kamui') {
-        this.drawKamui(ctx, action, elapsed);
-      }
-      ctx.restore();
-    }
-  }
-
-  drawLightning(ctx, action, elapsed) {
-    const dx = action.targetX - action.x;
-    const dy = action.targetY - action.y;
-    const duration = action.life / action.maxLife;
-    ctx.globalAlpha = duration;
-    ctx.strokeStyle = KAKASHI_BLUE;
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    for (let i = 1; i < 6; i++) {
-      const bend = Math.round(Math.sin(i * 2.9 + elapsed) * (i < 5 ? 5 : 1));
-      ctx.lineTo(Math.round(dx * i / 6 - action.dir.y * bend), Math.round(dy * i / 6 + action.dir.x * bend));
-    }
-    ctx.lineTo(dx, dy);
-    ctx.stroke();
-    ctx.lineWidth = 1.2;
-    ctx.strokeStyle = KAKASHI_LIGHT;
-    ctx.stroke();
-    for (let i = 0; i < 7; i++) {
-      const angle = i * Math.PI * 2 / 7;
-      const x = dx + Math.cos(angle) * (3 + elapsed);
-      const y = dy + Math.sin(angle) * (3 + elapsed * 0.7);
-      pixelRect(ctx, i % 2 ? KAKASHI_LIGHT : '#4b83f7', Math.round(x), Math.round(y), 2, 2);
-    }
-  }
-
-  drawKamui(ctx, action, elapsed) {
-    const charging = elapsed < KAKASHI_TIMING.warpCharge;
-    const radius = charging ? 9 + elapsed * 0.9 : 26 + (elapsed - KAKASHI_TIMING.warpCharge) * 1.2;
-    ctx.globalAlpha = charging ? 0.84 : action.life / 14;
-    ctx.scale(1, 0.72);
-    ctx.fillStyle = '#241638';
-    ctx.beginPath();
-    ctx.arc(0, 0, radius * (charging ? 0.72 : 0.38), 0, Math.PI * 2);
-    ctx.fill();
-    for (let i = 0; i < 3; i++) {
-      ctx.strokeStyle = i % 2 ? '#edc5ff' : '#a082f4';
-      ctx.lineWidth = i === 0 ? 2 : 1;
-      const start = elapsed * 0.23 + i * 2.1;
-      ctx.beginPath();
-      ctx.arc(0, 0, radius - i * 4, start, start + 2.4);
-      ctx.stroke();
-      pixelRect(ctx, '#f1c5ff', Math.round(Math.cos(start) * radius), Math.round(Math.sin(start) * radius), 2, 2);
-    }
-  }
-
-  drawHeldKunai(ctx, actor) {
-    if (this.pose?.state !== 'attack' || this.world.tick - this.pose.start >= this.pose.duration) return;
-    const dir = getFacingAxis(actor.facingDir);
-    ctx.save();
-    ctx.translate(Math.round(actor.x + dir.x * 8), Math.round(actor.y - 12 + dir.y * 4));
-    ctx.rotate(Math.atan2(dir.y, dir.x));
-    pixelShape(ctx, '#232940', [-4, -1, 1, -2, 5, -3, 8, 0, 5, 3, 1, 2, -4, 1]);
-    pixelShape(ctx, this.world.player.eTimer > 0 ? KAKASHI_BLUE : '#aabed1', [1, 0, 5, -2, 7, 0, 5, 2]);
-    pixelRect(ctx, '#a26259', -4, -1, 2, 2);
-    ctx.restore();
+    for (const effect of this.actions) drawKakashiEffect(ctx, effect, this.world.tick);
   }
 }

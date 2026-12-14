@@ -102,6 +102,12 @@ const ITEMS = {
     quoteVi: 'Mình sẽ bảo vệ những người đang tin tưởng vào mình.',
     quoteEn: 'I will protect the people who are counting on me.'
   },
+  frieren: {
+    id: 'frieren', name: 'Frieren', titleVi: 'Pháp Sư Du Hành', titleEn: 'Wandering Mage',
+    rarity: 5, type: 'character', element: 'anemo', weaponType: 'catalyst', sprite: 'char_frieren', crossover: true,
+    quoteVi: 'Vẫn còn nhiều phép thuật để khám phá.',
+    quoteEn: 'There is still plenty of magic to discover.'
+  },
 
   // === 5-STAR STANDARD CHARACTERS ===
   diluc: {

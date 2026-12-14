@@ -1,16 +1,18 @@
 // Original island layout. Coordinates are in 16px tiles.
 const MONDSTADT_TILE = 16;
+const MONDSTADT_CHUNK_TILES = 8;
+const MONDSTADT_CHUNK_SIZE = MONDSTADT_CHUNK_TILES * MONDSTADT_TILE;
 const MONDSTADT_SPAWN = { x: 26.5 * MONDSTADT_TILE, y: 15.5 * MONDSTADT_TILE };
 const MONDSTADT_LANDING = { x: 33.5 * MONDSTADT_TILE, y: 37.5 * MONDSTADT_TILE };
 const MONDSTADT_DOMAIN_EXIT = { x: 12.5 * MONDSTADT_TILE, y: 45.5 * MONDSTADT_TILE };
 const MONDSTADT_ARENA = { x: 37.5 * MONDSTADT_TILE, y: 47.5 * MONDSTADT_TILE };
 const MONDSTADT_SOUTH_SHORE = 36 * MONDSTADT_TILE;
-const MONDSTADT_SOLIDS = new Set(['~', '#', 'H', 'C', 'M', 'F', 'O', 'K', 'T', 'r']);
+const MONDSTADT_SOLIDS = new Set(['~', '#', 'H', 'C', 'M', 'F', 'O', 'K', 'T', 'r', 'n', 'k']);
 const MONDSTADT_MINIMAP = {
   '~': '#368eae', '#': '#a8ab9d', H: '#b46346', C: '#607593', M: '#825c44',
   F: '#59b6bd', O: '#c4b68c', K: '#bb8354', T: '#35704d', r: '#626c65',
   p: '#d0c1a5', q: '#d9caab', d: '#bba17d', S: '#dbc4a1', b: '#bf986c',
-  f: '#8aa569', a: '#8c826b'
+  f: '#8aa569', a: '#8c826b', g: '#719371', G: '#426855', v: '#859482', n: '#2f5d4e', k: '#b38b58'
 };
 
 // The rampart follows the island's stepped shoreline and turns inland at the quay.
@@ -67,7 +69,7 @@ const MONDSTADT_RUIN_COLUMNS = [[7, 41], [17, 41], [7, 47], [17, 47], [30, 40], 
 
 const MONDSTADT_GRID = (() => {
   const width = 50;
-  const height = 56;
+  const height = MONDSTADT_VALLEY_HEIGHT;
   const grid = Array.from({ length: height }, () => Array(width).fill('~'));
   const paint = (x, y, w, h, tile) => {
     for (let row = y; row < y + h; row++) grid[row].fill(tile, x, x + w);
@@ -138,6 +140,7 @@ const MONDSTADT_GRID = (() => {
   for (const [x, y, w, h] of [[7, 11, 3, 2], [14, 7, 3, 2], [15, 15, 3, 2], [33, 10, 1, 3], [38, 10, 1, 3], [7, 20, 3, 1], [16, 26, 4, 1], [24, 27, 2, 1], [36, 26, 3, 1], [6, 46, 1, 3], [19, 43, 2, 1], [26, 51, 2, 2], [44, 48, 2, 3]]) {
     paint(x, y, w, h, 'f');
   }
+  paintMondstadtValley(paint);
 
   const footprints = { house: 'H', chapel: 'C', mill: 'M', fountain: 'F', monument: 'O', stall: 'K' };
   for (const { type, x, y, w, h } of MONDSTADT_BUILDINGS) paint(x, y, w, h, footprints[type]);
@@ -160,16 +163,80 @@ const MONDSTADT_ROOFS = {
   blue: ['#25385d', '#426579', '#6488a0', '#90b4ba']
 };
 
-function createMondstadtTerrain() {
-  const canvas = document.createElement('canvas');
-  canvas.width = MONDSTADT_GRID[0].length * MONDSTADT_TILE;
-  canvas.height = MONDSTADT_GRID.length * MONDSTADT_TILE;
-  const ctx = canvas.getContext('2d');
-  const land = (x, y) => !['~', 'S', 'b'].includes(MONDSTADT_GRID[y]?.[x] ?? '~');
-  const paved = { p: '#c3b6a0', q: '#dbcaab', d: '#bba071', a: '#958e76' };
+const MONDSTADT_OBJECT_EXTENTS = {
+  fountain: [14, 21, 4],
+  monument: [10, 32, 1],
+  wall: [11, 32, 4],
+  tree: [15, 31, 5],
+  valleyPine: [16, 40, 5],
+  valleyTent: [21, 26, 6],
+  valleyCampfire: [15, 19, 6],
+  valleySign: [13, 18, 1],
+  valleyWatermill: [28, 29, 8],
+  valleyRuinArch: [31, 32, 5],
+  column: [9, 25, 1],
+  bird: [6, 6, 1],
+  lamp: [5, 22, 1],
+  boat: [19, 11, 5]
+};
 
-  for (let ty = 0; ty < MONDSTADT_GRID.length; ty++) {
-    for (let tx = 0; tx < MONDSTADT_GRID[ty].length; tx++) {
+function mondstadtObjectExtents({ type, w, depth, vertical }) {
+  switch (type) {
+    case 'house': return [w / 2 + 8, 50, 4];
+    case 'chapel': return [w / 2 + 10, 91, 5];
+    case 'mill': return [33, depth + 31, 5];
+    case 'stall': return [w / 2 + 1, 26, 1];
+    case 'gate': return [w / 2 + 18, 57, 1];
+    case 'wallArch': return vertical ? [11, w + 36, 1] : [w / 2 + 1, 33, 1];
+    default: return MONDSTADT_OBJECT_EXTENTS[type];
+  }
+}
+
+const MONDSTADT_INLAYS = (() => {
+  const stones = [];
+  for (let i = 0; i < 8; i++) {
+    for (const y of [14 * 16 + 3, 20 * 16 + 10]) {
+      stones.push([(24 + i) * 16 + 8, y, 4, 2, '#baa58a']);
+    }
+  }
+  for (let i = 0; i < 24; i++) {
+    const angle = i * Math.PI / 12;
+    const x = Math.round(MONDSTADT_ARENA.x + Math.cos(angle) * 40);
+    const y = Math.round(MONDSTADT_ARENA.y + Math.sin(angle) * 40);
+    stones.push([x, y, 3, 3, '#b3a28a']);
+  }
+  for (let i = 0; i < 16; i++) {
+    const angle = i * Math.PI / 8;
+    const x = 39.5 * 16 + Math.round(Math.cos(angle) * 26);
+    const y = 77.5 * 16 + Math.round(Math.sin(angle) * 19);
+    stones.push([x, y, 4, 2, '#9c9e92']);
+  }
+  return stones;
+})();
+
+function createMondstadtTerrainChunk(column, row) {
+  const firstCol = column * MONDSTADT_CHUNK_TILES;
+  const firstRow = row * MONDSTADT_CHUNK_TILES;
+  const endCol = Math.min(firstCol + MONDSTADT_CHUNK_TILES, MONDSTADT_GRID[0].length);
+  const endRow = Math.min(firstRow + MONDSTADT_CHUNK_TILES, MONDSTADT_GRID.length);
+  const left = firstCol * MONDSTADT_TILE;
+  const top = firstRow * MONDSTADT_TILE;
+  const canvas = document.createElement('canvas');
+  canvas.width = (endCol - firstCol) * MONDSTADT_TILE;
+  canvas.height = (endRow - firstRow) * MONDSTADT_TILE;
+  const ctx = canvas.getContext('2d');
+  ctx.translate(-left, -top);
+  const land = (x, y) => !['~', 'S', 'b'].includes(MONDSTADT_GRID[y]?.[x] ?? '~');
+  const paved = { p: '#c3b6a0', q: '#dbcaab', d: '#bba071', a: '#958e76', k: '#bba071' };
+  const valleyGrass = {
+    g: ['#74926b','#76966f','#7c9b73','#72936d'],
+    G: ['#507a60','#547e61','#50765c','#588365'],
+    v: ['#789375','#7c9679','#809a7c','#779477'],
+    n: ['#507a60','#547e61','#50765c','#588365']
+  };
+
+  for (let ty = firstRow; ty < endRow; ty++) {
+    for (let tx = firstCol; tx < endCol; tx++) {
       const x = tx * MONDSTADT_TILE;
       const y = ty * MONDSTADT_TILE;
       const tile = MONDSTADT_GRID[ty][tx];
@@ -181,7 +248,8 @@ function createMondstadtTerrain() {
 
       if (tile === '~') {
         const near = land(tx, ty - 1) || land(tx, ty + 1) || land(tx - 1, ty) || land(tx + 1, ty);
-        rect(near ? '#468c8d' : '#386f87', 0, 0, 16, 16);
+        const valley = ty >= MONDSTADT_VALLEY_ROW;
+        rect(valley ? (near ? '#45898b' : '#346f80') : (near ? '#468c8d' : '#386f87'), 0, 0, 16, 16);
         if (land(tx, ty - 1)) {
           rect('#325f69', 0, 0, 16, 3);
           rect('#71b9b8', 0, 3, 16, 1);
@@ -193,6 +261,11 @@ function createMondstadtTerrain() {
           const rippleY = 5 + (seed % 8);
           rect('#4e8f9f', seed % 7, rippleY, 5 + (seed % 4), 1);
           rect('#4e8f9f', 9 + seed % 4, rippleY + 2, 2, 1);
+        }
+        if (valley && near && seed % 9 === 0) {
+          rect('#427469', 9, 10, 5, 3);
+          rect('#80a978', 9, 10, 4, 2);
+          rect('#d7c5e5', 10, 9, 2, 1);
         }
         continue;
       }
@@ -232,7 +305,7 @@ function createMondstadtTerrain() {
 
       if (paved[tile]) {
         rect(paved[tile], 0, 0, 16, 16);
-        if (tile === 'd') {
+        if (tile === 'd' || tile === 'k') {
           rect('#c8ad7a', seed % 8, 3 + seed % 8, 5, 2);
           rect('#967f5d', 8 + seed % 3, 12, 2, 1);
         } else {
@@ -250,7 +323,7 @@ function createMondstadtTerrain() {
       }
 
       const foundation = tile === 'H' || tile === 'C' || tile === 'O' || tile === 'F' || tile === 'K';
-      const grasses = ['#77915f', '#7c9865', '#809966', '#75935f'];
+      const grasses = valleyGrass[tile] || ['#77915f', '#7c9865', '#809966', '#75935f'];
       rect(foundation ? '#c3b6a0' : grasses[seed % 4], 0, 0, 16, 16);
       if (foundation) continue;
       if (!land(tx, ty + 1)) {
@@ -263,8 +336,8 @@ function createMondstadtTerrain() {
         rect('#8ea46e', 1 + seed % 7, 10, 5, 2);
         rect('#658155', 2 + seed % 7, 12, 4, 1);
       }
-      if (tile === 'f' || seed % 13 === 0) {
-        const bloom = seed % 2 ? '#e5bb73' : '#e78b83';
+      if (tile === 'f' || tile === 'v' || seed % 13 === 0) {
+        const bloom = tile === 'v' ? (seed % 2 ? '#b5ace1' : '#8fbcd2') : (seed % 2 ? '#e5bb73' : '#e78b83');
         rect('#557d50', 4, 5, 1, 5);
         rect(bloom, 3, 3, 3, 3);
         rect('#f7dca7', 4, 4, 1, 1);
@@ -274,31 +347,40 @@ function createMondstadtTerrain() {
     }
   }
 
-  // Inlaid stones distinguish the market square and the circular ruin court.
-  for (let i = 0; i < 8; i++) {
-    for (const y of [14 * 16 + 3, 20 * 16 + 10]) {
-      const x = (24 + i) * 16 + 8;
-      pixelShape(ctx, '#baa58a', [x - 4, y, x, y - 2, x + 4, y, x, y + 2]);
-    }
-  }
-  for (let i = 0; i < 24; i++) {
-    const angle = i * Math.PI / 12;
-    const x = Math.round(MONDSTADT_ARENA.x + Math.cos(angle) * 40);
-    const y = Math.round(MONDSTADT_ARENA.y + Math.sin(angle) * 40);
-    pixelShape(ctx, '#b3a28a', [x - 3, y, x, y - 3, x + 3, y, x, y + 3]);
+  for (const [x, y, w, h, color] of MONDSTADT_INLAYS) {
+    if (x + w <= left || x - w >= left + canvas.width ||
+        y + h <= top || y - h >= top + canvas.height) continue;
+    pixelShape(ctx, color, [x - w, y, x, y - h, x + w, y, x, y + h]);
   }
   return canvas;
 }
 
 class MondstadtScenery {
   constructor() {
-    this.terrain = createMondstadtTerrain();
+    this.terrainChunks = new Map();
+    this.objectChunks = new Map();
     this.objects = MONDSTADT_BUILDINGS.map(({ type, x, y, w, h, roof }) => ({
       type, x: (x + w / 2) * 16, y: (y + h) * 16 - 2, w: w * 16 - 4, depth: h * 16, roof
     }));
     for (const [x, y] of MONDSTADT_TREES) this.objects.push({ type: 'tree', x: x * 16 + 8, y: y * 16 + 13 });
     for (const [x, y] of MONDSTADT_LAMPS) this.objects.push({ type: 'lamp', x: x * 16, y: y * 16 });
     for (const [x, y] of MONDSTADT_RUIN_COLUMNS) this.objects.push({ type: 'column', x: x * 16 + 8, y: y * 16 + 14 });
+    for (const [x, y] of MONDSTADT_VALLEY_PINES) {
+      this.objects.push({ type: 'valleyPine', x: x * 16 + 8, y: y * 16 + 13, variant: (x + 2 * y) % 3 });
+    }
+    for (const [x, y] of MONDSTADT_VALLEY_COLUMNS) {
+      this.objects.push({ type: 'column', x: x * 16 + 8, y: y * 16 + 14 });
+    }
+    for (const { x, y, color } of MONDSTADT_VALLEY_CAMPS) {
+      this.objects.push({ type: 'valleyTent', x: (x + 1) * 16, y: (y + 2) * 16 - 2, color });
+    }
+    this.objects.push(
+      { type: 'valleyCampfire', x: 9.5 * 16, y: 64.5 * 16 },
+      { type: 'valleySign', x: 20.5 * 16, y: 54.75 * 16 },
+      { type: 'valleySign', x: 24.25 * 16, y: 64 * 16 },
+      { type: 'valleyWatermill', x: 23.25 * 16, y: 67.9 * 16 },
+      { type: 'valleyRuinArch', x: 39.5 * 16, y: 72 * 16 }
+    );
 
     for (const [ty, row] of MONDSTADT_GRID.entries()) {
       for (let tx = 0; tx < row.length; tx++) {
@@ -322,14 +404,63 @@ class MondstadtScenery {
       { type: 'bird', x: 33.2 * 16, y: 33.1 * 16 },
       { type: 'bird', x: 34.3 * 16, y: 33.5 * 16 }
     );
+    for (const [order, object] of this.objects.entries()) {
+      object.order = order;
+      const [halfWidth, above, below] = mondstadtObjectExtents(object);
+      const bounds = {
+        left: object.x - halfWidth,
+        right: object.x + halfWidth,
+        top: object.y - above,
+        bottom: object.y + below
+      };
+      object.bounds = bounds;
+      // A roof can enter the viewport before its ground-level anchor does.
+      const endCol = Math.ceil(bounds.right / MONDSTADT_CHUNK_SIZE);
+      const endRow = Math.ceil(bounds.bottom / MONDSTADT_CHUNK_SIZE);
+      for (let row = Math.floor(bounds.top / MONDSTADT_CHUNK_SIZE); row < endRow; row++) {
+        for (let column = Math.floor(bounds.left / MONDSTADT_CHUNK_SIZE); column < endCol; column++) {
+          const key = `${column},${row}`;
+          if (!this.objectChunks.has(key)) this.objectChunks.set(key, []);
+          this.objectChunks.get(key).push(object);
+        }
+      }
+    }
   }
 
-  drawTerrain(ctx, camX, camY, width, height, tick) {
-    ctx.drawImage(this.terrain, camX, camY, width, height, camX, camY, width, height);
-    const firstX = Math.floor(camX / 16);
-    const firstY = Math.floor(camY / 16);
-    for (let y = firstY; y < (camY + height) / 16; y++) {
-      for (let x = firstX; x < (camX + width) / 16; x++) {
+  drawTerrain(ctx, view, tick) {
+    const left = Math.max(0, view.left);
+    const top = Math.max(0, view.top);
+    const right = Math.min(MONDSTADT_GRID[0].length * MONDSTADT_TILE, view.right);
+    const bottom = Math.min(MONDSTADT_GRID.length * MONDSTADT_TILE, view.bottom);
+    const firstCol = Math.floor(left / MONDSTADT_CHUNK_SIZE);
+    const firstRow = Math.floor(top / MONDSTADT_CHUNK_SIZE);
+    const endCol = Math.ceil(right / MONDSTADT_CHUNK_SIZE);
+    const endRow = Math.ceil(bottom / MONDSTADT_CHUNK_SIZE);
+
+    // Keep one ring of already painted chunks for quick turns at a boundary.
+    for (const [key, { column, row }] of this.terrainChunks) {
+      if (column < firstCol - 1 || column > endCol || row < firstRow - 1 || row > endRow) {
+        this.terrainChunks.delete(key);
+      }
+    }
+    for (let row = firstRow; row < endRow; row++) {
+      for (let column = firstCol; column < endCol; column++) {
+        const key = `${column},${row}`;
+        let chunk = this.terrainChunks.get(key);
+        if (!chunk) {
+          chunk = { column, row, canvas: createMondstadtTerrainChunk(column, row) };
+          this.terrainChunks.set(key, chunk);
+        }
+        ctx.drawImage(chunk.canvas, column * MONDSTADT_CHUNK_SIZE, row * MONDSTADT_CHUNK_SIZE);
+      }
+    }
+
+    const firstX = Math.floor(left / MONDSTADT_TILE);
+    const firstY = Math.floor(top / MONDSTADT_TILE);
+    const endX = Math.ceil(right / MONDSTADT_TILE);
+    const endY = Math.ceil(bottom / MONDSTADT_TILE);
+    for (let y = firstY; y < endY; y++) {
+      for (let x = firstX; x < endX; x++) {
         if (MONDSTADT_GRID[y]?.[x] !== '~' || (x * 7 + y * 11) % 13 > 3) continue;
         const phase = (tick + x * 19 + y * 13) % 100;
         if (phase > 70) continue;
@@ -337,6 +468,24 @@ class MondstadtScenery {
         ctx.fillRect(x * 16 + phase % 4, y * 16 + 4 + (x + y) % 8, 4 + (x + y) % 5, 1);
       }
     }
+  }
+
+  getVisibleObjects(view) {
+    const objects = new Set();
+    const endCol = Math.ceil(view.right / MONDSTADT_CHUNK_SIZE);
+    const endRow = Math.ceil(view.bottom / MONDSTADT_CHUNK_SIZE);
+    for (let row = Math.floor(view.top / MONDSTADT_CHUNK_SIZE); row < endRow; row++) {
+      for (let column = Math.floor(view.left / MONDSTADT_CHUNK_SIZE); column < endCol; column++) {
+        const chunk = this.objectChunks.get(`${column},${row}`);
+        if (!chunk) continue;
+        for (const object of chunk) {
+          const { bounds } = object;
+          if (bounds.right > view.left && bounds.left < view.right &&
+              bounds.bottom > view.top && bounds.top < view.bottom) objects.add(object);
+        }
+      }
+    }
+    return [...objects];
   }
 
   drawObject(ctx, object, tick) {
@@ -353,6 +502,12 @@ class MondstadtScenery {
       case 'wallArch': this.drawWallArch(ctx, object); break;
       case 'gate': this.drawGate(ctx, object, tick); break;
       case 'tree': this.drawTree(ctx, object); break;
+      case 'valleyPine': drawValleyPine(ctx, object.variant); break;
+      case 'valleyTent': drawValleyTent(ctx, object.color); break;
+      case 'valleyCampfire': drawValleyCampfire(ctx, tick); break;
+      case 'valleySign': drawValleySign(ctx); break;
+      case 'valleyWatermill': drawValleyWatermill(ctx, tick); break;
+      case 'valleyRuinArch': drawValleyRuinArch(ctx); break;
       case 'column': {
         const height = object.x % 3 === 0 ? 24 : 17;
         pixelShape(ctx, '#616961', [-7, 0, -7, -height + 3, -2, -height, 4, -height + 2, 7, -height + 1, 7, 0]);
