@@ -443,7 +443,8 @@ class StarterWorldMap {
   isCompletedChar(id) {
     return id === 'aether' || id === 'lumine' || id === 'hutao' || id === 'raiden' ||
       id === 'furina' || id === 'nahida' || id === 'gojo' || id === 'kakashi' || id === 'naruto' ||
-      id === 'broly' || id === 'sukuna' || id === 'sasuke' || id === 'emilia' || id === 'frieren';
+      id === 'broly' || id === 'sukuna' || id === 'sasuke' || id === 'emilia' || id === 'frieren' ||
+      id === 'eren';
   }
 
   getStarterParty() {
@@ -4016,6 +4017,7 @@ class StarterWorldMap {
       const isSasuke = a.sprite === 'char_sasuke';
       const isEmilia = a.sprite === 'char_emilia';
       const isFrieren = a.sprite === 'char_frieren';
+      const isEren = a.sprite === 'char_eren';
       const isTraveler = hasTravelerModel(a.sprite);
       const own = a.kind === 'player';
       const kakashiPose = own ? this.kakashi.pose : a.remote?.kakashiPose;
@@ -4043,7 +4045,7 @@ class StarterWorldMap {
       let spr = getSpriteCanvas(a.sprite);
       let travelerVisual;
       const directional = isKakashi || isRaiden || isNahida || isFurina || isGojo || isHuTao || isNaruto ||
-        isBroly || isSukuna || isSasuke || isEmilia || isFrieren || isTraveler;
+        isBroly || isSukuna || isSasuke || isEmilia || isFrieren || isEren || isTraveler;
       if (directional) {
         const pose = isRaiden ? raidenPose : isNahida ? nahidaPose : isFurina ? furinaPose
           : isGojo ? gojoPose : isHuTao ? huTaoPose : isNaruto ? narutoPose : isBroly ? brolyPose
@@ -4103,8 +4105,8 @@ class StarterWorldMap {
         spr = getDirectionalCharFrame(a.sprite, a.facingDir || 'down', cState, animTick);
       }
       const brolySize = brolySuper ? BROLY_SPRITE_SIZE.super : BROLY_SPRITE_SIZE.base;
-      const dw = isTraveler ? TRAVELER_SPRITE_SIZE.w : isFrieren ? FRIEREN_SPRITE_SIZE.w : kakashiSusanoo ? KAKASHI_SUSANOO_SIZE.w : susanoo ? 50 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isBroly ? brolySize.w : isEmilia ? EMILIA_SPRITE_SIZE.w : isHuTao ? 28 : directional && !isNahida ? 24 : 22;
-      const dh = isTraveler ? TRAVELER_SPRITE_SIZE.h : isFrieren ? FRIEREN_SPRITE_SIZE.h : kakashiSusanoo ? KAKASHI_SUSANOO_SIZE.h : susanoo ? 55 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 16 : isBroly ? brolySize.h : isEmilia ? EMILIA_SPRITE_SIZE.h : isHuTao ? 42 : isNahida ? 33 : directional ? 36 : 26;
+      const dw = isTraveler ? TRAVELER_SPRITE_SIZE.w : isFrieren ? FRIEREN_SPRITE_SIZE.w : isEren ? EREN_SPRITE_SIZE.w : kakashiSusanoo ? KAKASHI_SUSANOO_SIZE.w : susanoo ? 50 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isBroly ? brolySize.w : isEmilia ? EMILIA_SPRITE_SIZE.w : isHuTao ? 28 : directional && !isNahida ? 24 : 22;
+      const dh = isTraveler ? TRAVELER_SPRITE_SIZE.h : isFrieren ? FRIEREN_SPRITE_SIZE.h : isEren ? EREN_SPRITE_SIZE.h : kakashiSusanoo ? KAKASHI_SUSANOO_SIZE.h : susanoo ? 55 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 16 : isBroly ? brolySize.h : isEmilia ? EMILIA_SPRITE_SIZE.h : isHuTao ? 42 : isNahida ? 33 : directional ? 36 : 26;
       const preciseOrigin = isBroly || isEmilia || isGojo || isSukuna || isKakashi;
       const dx = preciseOrigin ? a.x - dw / 2 : Math.floor(a.x - dw / 2);
       const dy = preciseOrigin ? a.y - dh + 2 : Math.floor(a.y - dh + 2 + a.bob);
@@ -4216,7 +4218,7 @@ class StarterWorldMap {
       if (a.kind === 'player') {
         if (isTraveler) {
           if (direction !== 'up') this.drawTravelerEquipment(ctx, a, travelerVisual, dx, dy, direction);
-        } else if (!isKakashi && !isRaiden && !isFurina && !isHuTao && !isNaruto && !isBroly && !isSukuna && !isSasuke && !isEmilia && !isFrieren) {
+        } else if (!isKakashi && !isRaiden && !isFurina && !isHuTao && !isNaruto && !isBroly && !isSukuna && !isSasuke && !isEmilia && !isFrieren && !isEren) {
           this.drawEquippedWeapon(ctx, a, dx, dy, dw, dh);
         }
 

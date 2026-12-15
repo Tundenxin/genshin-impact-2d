@@ -108,6 +108,12 @@ const ITEMS = {
     quoteVi: 'Vẫn còn nhiều phép thuật để khám phá.',
     quoteEn: 'There is still plenty of magic to discover.'
   },
+  eren: {
+    id: 'eren', name: 'Eren Yeager', titleVi: 'Titan Tiến Công', titleEn: 'Attack Titan',
+    rarity: 5, type: 'character', element: 'pyro', weaponType: 'sword', sprite: 'char_eren', crossover: true,
+    quoteVi: 'Tiến lên phía trước. Dù có chết, dù sau khi chết.',
+    quoteEn: 'Keep moving forward. Even if you die, even after you die.'
+  },
 
   // === 5-STAR STANDARD CHARACTERS ===
   diluc: {

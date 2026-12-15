@@ -1907,6 +1907,189 @@ const susanooSheet = loadDirectionalSheet('assets/sheets/sasuke-susanoo.png?v=20
 const emiliaSheet = loadDirectionalSheet('assets/sheets/emilia.png');
 const frierenSheet = loadDirectionalSheet('assets/sheets/frieren.png?v=20261215c', false, { width: 76 });
 const FRIEREN_SPRITE_SIZE = { w: 30, h: 38 };
+
+// Eren Yeager (Season 4) procedural 4-direction 8-frame HD pixel art sheet (64x96 per frame)
+const erenSheet = (() => {
+  const cache = new Map();
+  const P = {
+    out: '#16131c',
+    hairD: '#241916',
+    hair: '#3a2822',
+    hairHi: '#563c33',
+    skin: '#f0c4a3',
+    skinSh: '#cf9877',
+    eye: '#4b8f7a',
+    eyeW: '#f7f9fc',
+    shirt: '#c7cad1',
+    shirtSh: '#9499a6',
+    shirtHi: '#e3e6ed',
+    coatD: '#191c26',
+    coat: '#262b38',
+    coatHi: '#394054',
+    pants: '#181b24',
+    boot: '#101218'
+  };
+  const gaitBob = [0, -1, -2, -1, 0, -1, -2, -1];
+  const legL = [0, 3, 5, 3, 0, -3, -5, -3];
+  const legR = [0, -3, -5, -3, 0, 3, 5, 3];
+
+  const drawFrame = (dir, col) => {
+    const c = makePixelCanvas(64, 96);
+    const ctx = c.getContext('2d');
+    const bob = gaitBob[col % 8];
+    const lOff = legL[col % 8];
+    const rOff = legR[col % 8];
+    const isSide = dir === 'left' || dir === 'right';
+    const flip = dir === 'left';
+
+    ctx.save();
+    if (flip) {
+      ctx.translate(64, 0);
+      ctx.scale(-1, 1);
+    }
+
+    const r = (x, y, w, h, fill) => {
+      ctx.fillStyle = fill;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    };
+
+    if (!isSide) {
+      const isBack = dir === 'up';
+      // Legs & Boots (walking stride)
+      const ly = 66 + bob + Math.min(0, -Math.abs(lOff) * 0.4);
+      const ry = 66 + bob + Math.min(0, -Math.abs(rOff) * 0.4);
+      r(22, ly, 7, 15, P.out); r(23, ly + 1, 5, 10, P.pants); r(23, ly + 11, 5, 4, P.boot);
+      r(35, ry, 7, 15, P.out); r(36, ry + 1, 5, 10, P.pants); r(36, ry + 11, 5, 4, P.boot);
+
+      // Long black hooded coat back/flaps & torso
+      r(17, 44 + bob, 30, 26, P.out);
+      r(18, 45 + bob, 28, 24, P.coat);
+      r(19, 46 + bob, 4, 21, P.coatHi);
+      r(41, 46 + bob, 4, 21, P.coatD);
+
+      if (!isBack) {
+        // Light gray lace-up V-neck shirt
+        r(25, 45 + bob, 14, 19, P.shirt);
+        r(26, 46 + bob, 12, 16, P.shirtHi);
+        r(25, 59 + bob, 14, 5, P.shirtSh);
+        // V-neck skin & laces
+        r(29, 45 + bob, 6, 6, P.skin);
+        r(30, 47 + bob, 4, 1, P.out);
+        r(30, 49 + bob, 4, 1, P.out);
+      } else {
+        // Hood fold on back
+        r(21, 45 + bob, 22, 7, P.coatD);
+        r(23, 46 + bob, 18, 4, P.coatHi);
+      }
+
+      // Arms swinging
+      const armLY = 46 + bob + Math.round(rOff * 0.5);
+      const armRY = 46 + bob + Math.round(lOff * 0.5);
+      r(13, armLY, 6, 16, P.out); r(14, armLY + 1, 4, 11, P.coat); r(14, armLY + 12, 4, 3, P.skin);
+      r(45, armRY, 6, 16, P.out); r(46, armRY + 1, 4, 11, P.coatD); r(46, armRY + 12, 4, 3, P.skin);
+
+      // Neck
+      r(28, 39 + bob, 8, 6, P.out);
+      r(29, 40 + bob, 6, 5, P.skinSh);
+
+      // Head
+      r(17, 13 + bob, 30, 27, P.out);
+      r(18, 14 + bob, 28, 25, isBack ? P.hair : P.skin);
+
+      if (!isBack) {
+        // Jaw shadow & serious eyes
+        r(19, 35 + bob, 26, 4, P.skinSh);
+        // Hair crown & framing side locks
+        r(16, 10 + bob, 32, 11, P.out);
+        r(17, 11 + bob, 30, 9, P.hair);
+        r(20, 12 + bob, 18, 3, P.hairHi);
+        // Messy front bangs
+        r(17, 19 + bob, 4, 12, P.hair);
+        r(43, 19 + bob, 4, 12, P.hair);
+        r(23, 18 + bob, 3, 6, P.hairD);
+        r(31, 18 + bob, 2, 7, P.hairD);
+        r(38, 18 + bob, 3, 6, P.hairD);
+        // Serious brows & green-gray eyes
+        r(21, 24 + bob, 6, 2, P.out);
+        r(37, 24 + bob, 6, 2, P.out);
+        r(22, 26 + bob, 5, 4, P.eyeW);
+        r(37, 26 + bob, 5, 4, P.eyeW);
+        r(23, 26 + bob, 3, 4, P.eye);
+        r(38, 26 + bob, 3, 4, P.eye);
+        r(24, 27 + bob, 2, 2, P.out);
+        r(39, 27 + bob, 2, 2, P.out);
+        // Serious mouth
+        r(29, 34 + bob, 6, 2, P.skinSh);
+        r(30, 34 + bob, 4, 1, P.out);
+      } else {
+        // Back hair & iconic Season 4 man-bun!
+        r(16, 10 + bob, 32, 29, P.out);
+        r(17, 11 + bob, 30, 27, P.hair);
+        r(20, 13 + bob, 20, 6, P.hairHi);
+        r(18, 30 + bob, 28, 8, P.hairD);
+        // Man-bun tied at back
+        r(26, 20 + bob, 12, 10, P.out);
+        r(27, 21 + bob, 10, 8, P.hairHi);
+        r(29, 23 + bob, 6, 4, P.hairD);
+      }
+    } else {
+      // Side profile (facing right; flipped for left)
+      // Back & front legs striding horizontally
+      r(28 - lOff, 66 + bob, 8, 15, P.out);
+      r(29 - lOff, 67 + bob, 6, 10, P.pants);
+      r(29 - lOff, 77 + bob, 7, 4, P.boot);
+
+      r(28 + rOff, 66 + bob, 8, 15, P.out);
+      r(29 + rOff, 67 + bob, 6, 10, P.pants);
+      r(29 + rOff, 77 + bob, 7, 4, P.boot);
+
+      // Coat & gray shirt edge
+      r(21, 44 + bob, 22, 26, P.out);
+      r(22, 45 + bob, 20, 24, P.coat);
+      r(23, 46 + bob, 11, 21, P.coatHi);
+      r(38, 46 + bob, 4, 16, P.shirt);
+      // Hood draped at back of shoulders
+      r(19, 44 + bob, 8, 8, P.out);
+      r(20, 45 + bob, 6, 6, P.coatD);
+
+      // Swinging side arm
+      const armX = 29 + Math.round(lOff * 0.7);
+      r(armX, 47 + bob, 7, 16, P.out);
+      r(armX + 1, 48 + bob, 5, 11, P.coatHi);
+      r(armX + 1, 59 + bob, 5, 3, P.skin);
+
+      // Neck & Head
+      r(27, 39 + bob, 8, 6, P.out);
+      r(28, 40 + bob, 6, 5, P.skinSh);
+      r(20, 13 + bob, 25, 27, P.out);
+      r(21, 14 + bob, 23, 25, P.skin);
+      // Hair & side man-bun
+      r(17, 10 + bob, 27, 12, P.out);
+      r(18, 11 + bob, 25, 10, P.hair);
+      r(21, 12 + bob, 14, 4, P.hairHi);
+      r(18, 20 + bob, 12, 16, P.hair);
+      // Man-bun at back of head
+      r(13, 18 + bob, 7, 9, P.out);
+      r(14, 19 + bob, 5, 7, P.hairHi);
+      // Bangs & side eye
+      r(37, 18 + bob, 4, 8, P.hairD);
+      r(36, 24 + bob, 6, 2, P.out);
+      r(37, 26 + bob, 5, 4, P.eyeW);
+      r(39, 26 + bob, 3, 4, P.eye);
+      r(40, 27 + bob, 2, 2, P.out);
+      r(38, 34 + bob, 4, 1, P.out);
+    }
+    ctx.restore();
+    return c;
+  };
+
+  return (direction = 'down', col = 0) => {
+    const key = `${direction}_${col % 8}`;
+    if (!cache.has(key)) cache.set(key, drawFrame(direction, col % 8));
+    return cache.get(key);
+  };
+})();
+const EREN_SPRITE_SIZE = { w: 28, h: 38 };
 // Gojo's source has seven masked poses in the front and first profile row, and three open poses.
 // The back and second profile rows contain five poses per form.
 const GOJO_GAITS = {
@@ -2228,6 +2411,7 @@ function getDirectionalCharFrame(spriteKey, dir = 'down', state = 'idle', tick =
   if (hasTravelerModel(spriteKey)) return getTravelerVisual(spriteKey, dir, state, tick).canvas;
   if (spriteKey === 'char_kakashi') return getKakashiFrame(dir, state, tick) || getSpriteCanvas('char_traveler');
   if (spriteKey === 'char_frieren') return getSheetCharacterFrame(frierenSheet, null, dir, state, tick) || getSpriteCanvas('char_traveler');
+  if (spriteKey === 'char_eren') return getSheetCharacterFrame(erenSheet, null, dir, state, tick) || getSpriteCanvas('char_traveler');
   if (spriteKey === 'char_emilia') {
     const frame = getEmiliaFrame(dir, state, tick);
     if (frame) return frame;
@@ -2517,6 +2701,7 @@ function getPixelSpriteCanvas(spriteKey, item = null) {
   if (hasTravelerModel(spriteKey)) return getTravelerVisual(spriteKey).canvas;
   if (spriteKey === 'char_kakashi') return getKakashiFrame() || getPixelSpriteCanvas('char_traveler');
   if (spriteKey === 'char_frieren') return frierenSheet('down', 0) || getPixelSpriteCanvas('char_traveler');
+  if (spriteKey === 'char_eren') return erenSheet('down', 0) || getPixelSpriteCanvas('char_traveler');
   if (spriteKey === 'char_emilia') {
     const frame = getEmiliaFrame();
     if (frame) return frame;
