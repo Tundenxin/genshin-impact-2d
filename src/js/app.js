@@ -91,7 +91,6 @@ class App {
     this.engine.switchAccountSave(this.auth.currentUser?.key || 'guest');
     this.authMode = 'login';
     this.pendingStartAfterAuth = false;
-    this.selectedTravelerId = 'aether';
     this.coop = new CoopManager({
       onStatusChange: () => this.updateCoopUI(),
       onRemoteState: (msg) => this.worldMap?.updateRemotePlayer(msg),
@@ -198,7 +197,7 @@ class App {
       }
       if (passEl) passEl.value = '';
       this.engine.switchAccountSave(res.user.key);
-      this.worldMap?.syncRolledCharacters?.();
+      this.worldMap.setPartyIds(this.worldMap.getStarterParty());
       this.updateUI();
       this.updateAuthUI();
       this.updateCoopUI();
@@ -239,8 +238,9 @@ class App {
         this.showWorldNotice('Tên Nhà Lữ Hành phải từ 1 đến 12 ký tự!');
         return;
       }
-      this.engine.state.travelerName = nextName;
-      this.engine.save();
+      const firstName = !this.engine.state.travelerName;
+      this.engine.setTravelerName(nextName);
+      if (firstName) this.worldMap.setPartyIds(this.worldMap.getStarterParty());
       this.renderWorldPartyList();
       this.updateCombatHud();
       this.showWorldNotice(`Đã đổi tên Nhà Lữ Hành thành: ${nextName}`);
@@ -261,43 +261,20 @@ class App {
       this.openAuthModal();
     });
 
-    const selectPick = (id) => {
-      this.selectedTravelerId = id;
-      document.getElementById('pick-aether')?.classList.toggle('active', id === 'aether');
-      document.getElementById('pick-lumine')?.classList.toggle('active', id === 'lumine');
-    };
-    document.getElementById('pick-aether')?.addEventListener('click', () => selectPick('aether'));
-    document.getElementById('pick-lumine')?.addEventListener('click', () => selectPick('lumine'));
-
-    const confirmTraveler = () => {
-      const inp = document.getElementById('traveler-name-input');
+    document.getElementById('traveler-name-form').addEventListener('submit', event => {
+      event.preventDefault();
       const errEl = document.getElementById('traveler-name-error');
-      const cleanName = (inp ? inp.value : '').trim();
+      const cleanName = document.getElementById('traveler-name-input').value.trim();
       if (!cleanName || cleanName.length > 12) {
-        if (errEl) errEl.textContent = 'Tên Nhà Lữ Hành phải từ 1 đến 12 ký tự!';
+        errEl.textContent = 'Tên Nhà Lữ Hành phải từ 1 đến 12 ký tự!';
         return;
       }
-      if (errEl) errEl.textContent = '';
-      const chosen = this.selectedTravelerId === 'lumine' ? 'lumine' : 'aether';
-      this.engine.state.travelerChoice = chosen;
-      this.engine.state.travelerName = cleanName;
-      this.engine.save();
-
-      this.worldMap?.setPartyIds([chosen]);
-      if (this.worldMap) {
-        this.worldMap.activeCharId = chosen;
-        this.worldMap.syncRolledCharacters();
-        this.worldMap.loadMap('mondstadt');
-      }
-      document.getElementById('traveler-select-backdrop')?.classList.add('hidden');
-      document.getElementById('title-cover-screen')?.classList.add('hidden');
-      this.setMode('world');
+      errEl.textContent = '';
+      this.engine.setTravelerName(cleanName);
+      this.worldMap.setPartyIds(this.worldMap.getStarterParty());
+      this.enterGameFlow();
       this.updateAuthUI();
-      this.showWorldNotice(`Chào mừng ${cleanName} đến Thành Mondstadt! Nhấn F3 để mở Cầu Nguyện.`);
-    };
-    document.getElementById('btn-confirm-traveler')?.addEventListener('click', confirmTraveler);
-    document.getElementById('traveler-name-input')?.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') confirmTraveler();
+      this.showWorldNotice(`Chào mừng ${cleanName} đến Thành Mondstadt!`);
     });
 
     this.bindCoopEvents();
@@ -427,8 +404,8 @@ class App {
   }
 
   enterGameFlow() {
-    if (!this.engine.state.travelerChoice) {
-      this.openTravelerSelectModal();
+    if (!this.engine.state.travelerName) {
+      this.openTravelerNamingModal();
       return;
     }
     if (window.matchMedia?.('(pointer: coarse)')?.matches) {
@@ -447,16 +424,14 @@ class App {
     return this.worldMap.isCompletedChar(id);
   }
 
-  openTravelerSelectModal() {
-    const aImg = document.getElementById('pick-aether-img');
-    const lImg = document.getElementById('pick-lumine-img');
-    if (aImg) aImg.src = getSpriteDataUrl('char_aether', 5);
-    if (lImg) lImg.src = getSpriteDataUrl('char_lumine', 5);
-    const inp = document.getElementById('traveler-name-input');
-    if (inp) inp.value = this.engine.state.travelerName || '';
-    const errEl = document.getElementById('traveler-name-error');
-    if (errEl) errEl.textContent = '';
-    document.getElementById('traveler-select-backdrop')?.classList.remove('hidden');
+  openTravelerNamingModal() {
+    document.getElementById('traveler-aether-img').src = getSpriteDataUrl('char_aether', 5);
+    document.getElementById('traveler-lumine-img').src = getSpriteDataUrl('char_lumine', 5);
+    const input = document.getElementById('traveler-name-input');
+    input.value = this.engine.state.travelerName;
+    document.getElementById('traveler-name-error').textContent = '';
+    document.getElementById('traveler-select-backdrop').classList.remove('hidden');
+    input.focus();
   }
 
   openAuthModal() {
@@ -564,11 +539,15 @@ class App {
   }
 
   getItemName(item) {
-    if ((item.id === 'aether' || item.id === 'lumine') && this.engine.state.travelerName) {
+    if (TRAVELER_IDS.includes(item.id) && this.engine.state.travelerName) {
       return this.engine.state.travelerName;
     }
     if (this.engine.state.lang === 'vi' && item.nameVi) return item.nameVi;
     return item.name;
+  }
+
+  getItemNameHtml(item) {
+    return this.getItemName(item).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   }
 
   initStaticIcons() {
@@ -1276,7 +1255,7 @@ class App {
       card.innerHTML = `
         ${slotBadge}
         <img src="${this.getCharacterPortrait(ch, 3)}" />
-        <div class="party-name" style="color:${isActive ? 'var(--gold)' : '#fff'}">${this.getItemName(ch)}</div>
+        <div class="party-name" style="color:${isActive ? 'var(--gold)' : '#fff'}">${this.getItemNameHtml(ch)}</div>
         <div style="font-size:11px;color:${elColor}">★${ch.rarity} • C${con}${shardTxt}</div>
       `;
       card.onclick = () => this.worldMap.selectCharacter(ch.id);
@@ -1301,9 +1280,10 @@ class App {
       const btn = document.createElement('button');
       btn.className = `hud-party-slot ${isActive ? 'active' : ''}`;
       btn.dataset.charId = ch.id;
+      btn.title = ch.name;
       btn.innerHTML = `
         <div class="slot-info">
-          <div class="slot-name">${this.getItemName(ch)}</div>
+          <div class="slot-name">${this.getItemNameHtml(ch)}</div>
           <div class="slot-hp-track"><div class="slot-hp-fill ${pct <= 50 ? 'low' : ''}" style="width:${pct}%"></div></div>
         </div>
         <img class="slot-avatar" src="${this.getCharacterPortrait(ch, 2)}" alt="" />
@@ -1363,7 +1343,7 @@ class App {
         const elInfo = ELEMENTS[ch.element] || ELEMENTS.anemo;
         ped.innerHTML = `
           <span class="pedestal-slot-tag">${i + 1}</span>
-          <div style="font-size:12px;font-weight:700;color:${elInfo.color}">✦ ${this.getItemName(ch)}</div>
+          <div style="font-size:12px;font-weight:700;color:${elInfo.color}">✦ ${this.getItemNameHtml(ch)}</div>
           <div style="font-size:11px;color:#b8d0f2">Lv.90</div>
           <img class="pedestal-sprite" src="${this.getCharacterPortrait(ch, 3)}" alt="" />
           <div class="pedestal-plate"></div>
@@ -1408,6 +1388,8 @@ class App {
       const elInfo = ELEMENTS[ch.element] || ELEMENTS.anemo;
       const card = document.createElement('button');
       card.className = `party-roster-card ${inIdx >= 0 ? 'in-party' : ''} ${completed && owned ? '' : 'locked-wip'}`;
+      card.dataset.charId = ch.id;
+      card.title = ch.name;
       const subText = !completed
         ? '⊘ Chưa hoàn thiện'
         : !owned
@@ -1417,7 +1399,7 @@ class App {
       card.innerHTML = `
         <img src="${this.getCharacterPortrait(ch, 2)}" alt="" />
         <div>
-          <div style="font-size:12px;font-weight:700;color:${elInfo.color}">${this.getItemName(ch)}</div>
+          <div style="font-size:12px;font-weight:700;color:${elInfo.color}">${this.getItemNameHtml(ch)}</div>
           <div style="font-size:11px;color:${subColor}">${subText}</div>
         </div>
       `;
@@ -2353,7 +2335,7 @@ class App {
         card.innerHTML = `
           <img src="${imgUrl}" />
           <div class="${it.rarity === 5 ? 'gold' : it.rarity === 4 ? 'purple' : 'blue'}" style="font-size:11px">${'★'.repeat(it.rarity)}</div>
-          <div style="font-size:13px;font-weight:700">${this.getItemName(it)}</div>
+          <div style="font-size:13px;font-weight:700">${this.getItemNameHtml(it)}</div>
           ${badge}
         `;
         grid.appendChild(card);
@@ -2708,7 +2690,7 @@ class App {
     left.innerHTML = `
       <img src="${this.getCharacterPortrait(ch, 4)}" />
       <div class="${ch.rarity === 5 ? 'gold' : 'purple'}" style="font-size:16px">${'★'.repeat(ch.rarity)}</div>
-      <div style="font-size:20px;font-weight:700">${this.getItemName(ch)}</div>
+      <div style="font-size:20px;font-weight:700">${this.getItemNameHtml(ch)}</div>
       <div style="font-size:13px;color:${elInfo.color}">${lang === 'vi' ? elInfo.nameVi : elInfo.nameEn} • ${(ch.weaponType || 'sword').toUpperCase()}</div>
       <div class="px-tag tag-const">C${st.constLevel} (+${Math.round(st.constDmgBonus * 100)}% ST)</div>
       <div style="font-size:12px;color:var(--text-muted)">${lang === 'vi' ? 'Chòm sao có sẵn' : 'Stella Fortuna'}: <b class="gold">${shards}</b></div>

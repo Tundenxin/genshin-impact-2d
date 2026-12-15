@@ -446,34 +446,38 @@ class StarterWorldMap {
       id === 'broly' || id === 'sukuna' || id === 'sasuke' || id === 'emilia' || id === 'frieren';
   }
 
+  getStarterParty() {
+    const { travelerChoice, travelerName } = this.engine.state;
+    const lead = travelerChoice === 'lumine' ? 'lumine' : 'aether';
+    if (!travelerName) return [lead];
+    return lead === 'lumine' ? ['lumine', 'aether'] : [...TRAVELER_IDS];
+  }
+
   isOwnedChar(id) {
-    const travelerId = this.engine.state.travelerChoice || 'aether';
-    return id === travelerId || ((this.engine.state.inventory || {})[id] || 0) > 0;
+    return (this.engine.state.inventory[id] || 0) > 0 ||
+      (TRAVELER_IDS.includes(id) && this.getStarterParty().includes(id));
   }
 
   getPartyRoster() {
     const inv = this.engine.state.inventory || {};
-    const travelerId = this.engine.state.travelerChoice || 'aether';
-    const otherTraveler = travelerId === 'aether' ? 'lumine' : 'aether';
-    const list = [];
-    if (ITEMS[travelerId]) list.push(ITEMS[travelerId]);
+    const list = this.getStarterParty().map(id => ITEMS[id]);
     // Owned completed characters first
     Object.values(ITEMS).forEach(it => {
-      if (it.type === 'character' && it.id !== travelerId && it.id !== otherTraveler &&
+      if (it.type === 'character' && !TRAVELER_IDS.includes(it.id) &&
           this.isCompletedChar(it.id) && (inv[it.id] || 0) > 0) {
         list.push(it);
       }
     });
     // Modeled / completed characters not yet owned
     Object.values(ITEMS).forEach(it => {
-      if (it.type === 'character' && it.id !== travelerId && it.id !== otherTraveler &&
+      if (it.type === 'character' && !TRAVELER_IDS.includes(it.id) &&
           this.isCompletedChar(it.id) && (inv[it.id] || 0) <= 0) {
         list.push(it);
       }
     });
     // Any other rolled uncompleted characters
     Object.values(ITEMS).forEach(it => {
-      if (it.type === 'character' && it.id !== travelerId && it.id !== otherTraveler &&
+      if (it.type === 'character' && !TRAVELER_IDS.includes(it.id) &&
           !this.isCompletedChar(it.id) && (inv[it.id] || 0) > 0) {
         list.push(it);
       }
@@ -489,32 +493,23 @@ class StarterWorldMap {
   }
 
   syncRolledCharacters() {
-    const inv = this.engine.state.inventory || {};
-    const travelerId = this.engine.state.travelerChoice || 'aether';
     const valid = (this.partyIds || []).filter(id =>
-      this.isCompletedChar(id) && (id === travelerId || (inv[id] || 0) > 0)
+      this.isCompletedChar(id) && this.isOwnedChar(id)
     );
-    if (valid.length === 0) {
-      this.partyIds = [travelerId];
-    } else {
-      this.partyIds = valid.slice(0, 4);
-    }
+    this.partyIds = valid.length ? valid.slice(0, 4) : this.getStarterParty();
     if (!this.activeCharId || !this.partyIds.includes(this.activeCharId)) {
-      this.activeCharId = this.partyIds[0] || travelerId;
+      this.activeCharId = this.partyIds[0];
     }
   }
 
   setPartyIds(newIds) {
-    const inv = this.engine.state.inventory || {};
-    const travelerId = this.engine.state.travelerChoice || 'aether';
     const clean = [];
     for (const id of newIds) {
-      if (id && !clean.includes(id) && ITEMS[id] && this.isCompletedChar(id) && (id === travelerId || (inv[id] || 0) > 0)) {
+      if (id && !clean.includes(id) && ITEMS[id] && this.isCompletedChar(id) && this.isOwnedChar(id)) {
         clean.push(id);
       }
     }
-    if (clean.length === 0) clean.push(travelerId);
-    this.partyIds = clean.slice(0, 4);
+    this.partyIds = clean.length ? clean.slice(0, 4) : this.getStarterParty();
     if (!this.partyIds.includes(this.activeCharId)) {
       this.selectCharacter(this.partyIds[0]);
     } else if (this.callbacks.onPartyUpdate) {

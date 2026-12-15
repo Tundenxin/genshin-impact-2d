@@ -2277,23 +2277,47 @@ img[src^="assets/"] {
   letter-spacing: 1px;
 }
 
-.traveler-pick-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+.traveler-modal {
+  max-width: 420px;
 }
 
-.traveler-pick-card {
-  background: var(--bg-panel-2);
-  border: 3px solid var(--border-light);
-  padding: 12px;
+.traveler-pair {
+  display: flex;
+  justify-content: center;
+  gap: clamp(24px, 10vw, 56px);
+}
+
+.traveler-pair > div {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  cursor: pointer;
-  color: var(--text-main);
-  font-family: var(--font-px);
+}
+
+.traveler-pair img {
+  width: 72px;
+  height: 86px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.traveler-name-field {
+  display: grid;
+  gap: 6px;
+}
+
+.traveler-name-field label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+#traveler-name-error {
+  font-size: 12px;
+  color: #ff8d76;
+}
+
+#traveler-name-error:empty {
+  display: none;
 }
 
 @media (max-width: 520px) {
@@ -2767,23 +2791,6 @@ img[src^="assets/"] {
   .wish-btn-cost {
     font-size: 9px;
   }
-}
-
-.traveler-pick-card:hover {
-  border-color: #7c96db;
-}
-
-.traveler-pick-card.active {
-  border-color: var(--gold);
-  background: #242138;
-  box-shadow: 0 0 14px rgba(255, 209, 102, 0.25);
-}
-
-.traveler-pick-card img {
-  width: 72px;
-  height: 86px;
-  object-fit: contain;
-  image-rendering: pixelated;
 }
 
 /* WIP / Unfinished Character Ban Logo */

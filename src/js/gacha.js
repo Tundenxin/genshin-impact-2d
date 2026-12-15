@@ -1,7 +1,14 @@
 // Genshin Impact 2D Pixel Wish Simulator - Exact Wish RNG & Persistence Engine
 
 const SAVE_KEY = 'genshin_2d_pixel_wish_save_v1';
+const TRAVELER_IDS = ['aether', 'lumine'];
 const LEGACY_CROSSOVER_BANNERS = new Set(['banner_gojo', 'banner_kakashi', 'banner_naruto']);
+
+function grantTravelerPair(inventory) {
+  for (const id of TRAVELER_IDS) {
+    if (!(inventory[id] > 0)) inventory[id] = 1;
+  }
+}
 
 function createDefaultSave() {
   return {
@@ -69,6 +76,8 @@ class GachaEngine {
       const merged = {
         ...def,
         ...parsed,
+        inventory: parsed.inventory || {},
+        travelerName: typeof parsed.travelerName === 'string' ? parsed.travelerName.trim() : '',
         constellations: parsed.constellations || {},
         constellationShards: parsed.constellationShards || {},
         equippedWeapons: parsed.equippedWeapons || {},
@@ -98,6 +107,7 @@ class GachaEngine {
           }
         }
       }
+      if (merged.travelerName) grantTravelerPair(merged.inventory);
       return merged;
     } catch {
       return createDefaultSave();
@@ -110,6 +120,12 @@ class GachaEngine {
     } catch {
       // Ignore quota issues
     }
+  }
+
+  setTravelerName(name) {
+    this.state.travelerName = name;
+    grantTravelerPair(this.state.inventory);
+    this.save();
   }
 
   reset() {
