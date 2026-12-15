@@ -114,6 +114,12 @@ const ITEMS = {
     quoteVi: 'Tiến lên phía trước. Dù có chết, dù sau khi chết.',
     quoteEn: 'Keep moving forward. Even if you die, even after you die.'
   },
+  asuna: {
+    id: 'asuna', name: 'Asuna Yuuki', titleVi: 'Tia Chớp', titleEn: 'The Flash',
+    rarity: 5, type: 'character', element: 'cryo', weaponType: 'sword', sprite: 'char_asuna', crossover: true,
+    quoteVi: 'Hãy cùng nhau sống sót và phá đảo thế giới này!',
+    quoteEn: 'Let us survive and clear this world together!'
+  },
 
   // === 5-STAR STANDARD CHARACTERS ===
   diluc: {

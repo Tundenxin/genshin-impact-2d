@@ -1872,9 +1872,9 @@ function buildDirectionalCharFrame(spriteKey, dir, state, frameIdx) {
 }
 
 const suppliedPortraits = new Map();
-for (const id of ['raiden', 'nahida', 'furina', 'gojo', 'hutao', 'naruto', 'broly', 'sukuna', 'sasuke', 'emilia', 'frieren', 'eren']) {
+for (const id of ['raiden', 'nahida', 'furina', 'gojo', 'hutao', 'naruto', 'broly', 'sukuna', 'sasuke', 'emilia', 'frieren', 'eren', 'asuna']) {
   const image = new Image();
-  const ver = id === 'frieren' ? '?v=20261215c' : id === 'eren' ? '?v=20261215p' : '';
+  const ver = id === 'frieren' ? '?v=20261215c' : id === 'eren' ? '?v=20261215p' : id === 'asuna' ? '?v=20261216a' : '';
   image.src = `assets/sheets/${id}-portrait.png${ver}`;
   suppliedPortraits.set(`char_${id}`, image);
 }
@@ -2228,8 +2228,9 @@ function getGojoFrame(direction = 'down', state = 'idle', tick = 0, unmasked = f
 function getDirectionalCharFrame(spriteKey, dir = 'down', state = 'idle', tick = 0, pneuma = false) {
   if (hasTravelerModel(spriteKey)) return getTravelerVisual(spriteKey, dir, state, tick).canvas;
   if (spriteKey === 'char_kakashi') return getKakashiFrame(dir, state, tick) || getSpriteCanvas('char_traveler');
-  if (spriteKey === 'char_frieren') return getSheetCharacterFrame(frierenSheet, null, dir, state, tick) || getSpriteCanvas('char_traveler');
+  if (spriteKey === 'char_frieren') return getFrierenFrame(dir, state, tick) || getSpriteCanvas('char_traveler');
   if (spriteKey === 'char_eren') return getErenFrame(dir, state, tick) || getSpriteCanvas('char_traveler');
+  if (spriteKey === 'char_asuna') return getAsunaFrame(dir, state, tick) || getSpriteCanvas('char_traveler');
   if (spriteKey === 'char_emilia') {
     const frame = getEmiliaFrame(dir, state, tick);
     if (frame) return frame;
@@ -2520,6 +2521,7 @@ function getPixelSpriteCanvas(spriteKey, item = null) {
   if (spriteKey === 'char_kakashi') return getKakashiFrame() || getPixelSpriteCanvas('char_traveler');
   if (spriteKey === 'char_frieren') return frierenSheet('down', 0) || getPixelSpriteCanvas('char_traveler');
   if (spriteKey === 'char_eren') return erenSheet('down', 0) || getPixelSpriteCanvas('char_traveler');
+  if (spriteKey === 'char_asuna') return asunaSheet('down', 0) || getPixelSpriteCanvas('char_traveler');
   if (spriteKey === 'char_emilia') {
     const frame = getEmiliaFrame();
     if (frame) return frame;

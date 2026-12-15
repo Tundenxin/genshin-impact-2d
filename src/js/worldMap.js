@@ -274,6 +274,8 @@ class StarterWorldMap {
     this.gojo = new GojoCombat(this);
     this.traveler = new TravelerCombat(this);
     this.eren = new ErenCombat(this);
+    this.asuna = new AsunaCombat(this);
+    this.frieren = new FrierenCombat(this);
 
     // Flying Miniature Paimon Companion!
     this.paimon = {
@@ -426,6 +428,8 @@ class StarterWorldMap {
     this.player.raidenPose = null;
     this.player.raidenComboEnd = -1;
     this.eren.reset();
+    this.asuna.reset();
+    this.frieren.reset();
     this.player.furinaPose = null;
     this.player.furinaComboEnd = -1;
     this.player.hutaoPose = null;
@@ -453,7 +457,7 @@ class StarterWorldMap {
     return id === 'aether' || id === 'lumine' || id === 'hutao' || id === 'raiden' ||
       id === 'furina' || id === 'nahida' || id === 'gojo' || id === 'kakashi' || id === 'naruto' ||
       id === 'broly' || id === 'sukuna' || id === 'sasuke' || id === 'emilia' || id === 'frieren' ||
-      id === 'eren';
+      id === 'eren' || id === 'asuna';
   }
 
   getStarterParty() {
@@ -580,6 +584,8 @@ class StarterWorldMap {
       this.player.raidenPose = null;
       this.player.raidenComboEnd = -1;
       this.eren.reset();
+    this.asuna.reset();
+    this.frieren.reset();
       this.player.furinaPose = null;
       this.player.furinaComboEnd = -1;
       this.gojo.clearPose();
@@ -687,6 +693,8 @@ class StarterWorldMap {
 
   getCharacterAttackRange(ch = this.getActiveChar()) {
     if (ch.id === 'eren') return this.eren.attackRange;
+    if (ch.id === 'asuna') return this.asuna.attackRange;
+    if (ch.id === 'frieren') return this.frieren.attackRange;
     const meleeCatalysts = new Set(['gojo', 'sukuna', 'broly', 'naruto', 'sasuke', 'kakashi']);
     if (ch.weaponType === 'bow') return 135;
     if (ch.weaponType === 'catalyst' && !meleeCatalysts.has(ch.id)) return 118;
@@ -984,6 +992,14 @@ class StarterWorldMap {
     if (msg.mapId && msg.mapId !== this.currentMapId) return;
     if (msg.charId === 'eren' && ['attack', 'charged', 'skillE', 'burstQ'].includes(msg.action)) {
       this.eren.receive(msg);
+      return;
+    }
+    if (msg.charId === 'asuna' && ['attack', 'charged', 'skillE', 'burstQ'].includes(msg.action)) {
+      this.asuna.receive(msg);
+      return;
+    }
+    if (msg.charId === 'frieren' && ['attack', 'charged', 'skillE', 'burstQ'].includes(msg.action)) {
+      this.frieren.receive(msg);
       return;
     }
     if (hasTravelerModel(ITEMS[msg.charId]?.sprite)) {
@@ -1306,6 +1322,14 @@ class StarterWorldMap {
       this.eren.startPunch(false);
       return;
     }
+    if (ch.id === 'asuna') {
+      this.asuna.startAttack(false);
+      return;
+    }
+    if (ch.id === 'frieren') {
+      this.frieren.castZoltraak();
+      return;
+    }
     if (hasTravelerModel(ch.sprite)) {
       this.traveler.start('attack', ch);
       return;
@@ -1511,6 +1535,14 @@ class StarterWorldMap {
     const ch = this.getActiveChar();
     if (ch.id === 'eren') {
       this.eren.startPunch(true);
+      return;
+    }
+    if (ch.id === 'asuna') {
+      this.asuna.startAttack(true);
+      return;
+    }
+    if (ch.id === 'frieren') {
+      this.frieren.castDefensive();
       return;
     }
     if (hasTravelerModel(ch.sprite)) {
@@ -1865,6 +1897,14 @@ class StarterWorldMap {
       this.eren.castSkill();
       return;
     }
+    if (ch.id === 'asuna') {
+      this.asuna.castSkill();
+      return;
+    }
+    if (ch.id === 'frieren') {
+      this.frieren.castJudradjim();
+      return;
+    }
     if (hasTravelerModel(ch.sprite)) {
       this.traveler.start('skillE', ch);
       return;
@@ -2026,6 +2066,14 @@ class StarterWorldMap {
     const ch = this.getActiveChar();
     if (ch.id === 'eren') {
       if (this.eren.castBurst()) this.player.raidenResolve = Math.min(60, this.player.raidenResolve + 15);
+      return;
+    }
+    if (ch.id === 'asuna') {
+      if (this.asuna.castBurst()) this.player.raidenResolve = Math.min(60, this.player.raidenResolve + 15);
+      return;
+    }
+    if (ch.id === 'frieren') {
+      if (this.frieren.castVollzanbel()) this.player.raidenResolve = Math.min(60, this.player.raidenResolve + 15);
       return;
     }
     if (hasTravelerModel(ch.sprite)) {
@@ -2530,6 +2578,7 @@ class StarterWorldMap {
     if (ch.id === 'sasuke' && this.sasuke.showSusanoo) {
       amount = Math.max(1, Math.round(amount * 0.75));
     }
+    if (ch.id === 'frieren' && this.frieren.tryBlockHit()) return;
     amount = this.emilia.absorb(amount);
     if (amount === 0) return;
     this.player.hp = Math.max(0, this.player.hp - amount);
@@ -2539,6 +2588,8 @@ class StarterWorldMap {
     if (this.player.hp <= 0) {
       this.player.hp = this.player.maxHp;
       if (ch.id === 'eren') this.eren.reset();
+      if (ch.id === 'asuna') this.asuna.reset();
+      if (ch.id === 'frieren') this.frieren.reset();
       if (hasTravelerModel(ch.sprite)) this.traveler.reset();
       if (ch.id === 'naruto') this.naruto.clearActions();
       if (ch.id === 'broly') this.broly.clearActions();
@@ -2792,6 +2843,8 @@ class StarterWorldMap {
     this.gojo.update();
     this.traveler.update();
     this.eren.update();
+    this.asuna.update();
+    this.frieren.update();
 
     // Movement (WASD only)
     let dx = this.dpadDir.dx;
@@ -2810,6 +2863,8 @@ class StarterWorldMap {
       (activeChForMove.id === 'gojo' && this.gojo.locksMovement) ||
       (activeChForMove.id === 'kakashi' && this.kakashi.locksMovement) ||
       (activeChForMove.id === 'eren' && this.eren.locksMovement) ||
+      (activeChForMove.id === 'asuna' && this.asuna.locksMovement) ||
+      (activeChForMove.id === 'frieren' && this.frieren.locksMovement) ||
       this.traveler.locksMovement) {
       dx = 0;
       dy = 0;
@@ -3979,6 +4034,9 @@ class StarterWorldMap {
       const isSasuke = a.sprite === 'char_sasuke';
       const isEmilia = a.sprite === 'char_emilia';
       const isFrieren = a.sprite === 'char_frieren';
+      const frierenPose = isFrieren ? (own ? this.frieren.pose : a.remote?.frierenPose) : null;
+      const isAsuna = a.sprite === 'char_asuna';
+      const asunaPose = isAsuna ? (own ? this.asuna.pose : a.remote?.asunaPose) : null;
       const isTraveler = hasTravelerModel(a.sprite);
       const kakashiPose = own ? this.kakashi.pose : a.remote?.kakashiPose;
       const kakashiSusanoo = isKakashi && ((own ? this.kakashi.showSusanoo : a.remote?.kakashiSusanoo) ||
@@ -4006,19 +4064,19 @@ class StarterWorldMap {
       let travelerVisual;
       const travelerPose = isTraveler ? (own ? this.traveler.pose : a.remote?.travelerPose) : null;
       const directional = isKakashi || isRaiden || isNahida || isFurina || isGojo || isHuTao || isNaruto ||
-        isBroly || isSukuna || isSasuke || isEmilia || isFrieren || isEren || isTraveler;
+        isBroly || isSukuna || isSasuke || isEmilia || isFrieren || isEren || isAsuna || isTraveler;
       if (directional) {
         const pose = isRaiden ? raidenPose : isNahida ? nahidaPose : isFurina ? furinaPose
           : isGojo ? gojoPose : isHuTao ? huTaoPose : isNaruto ? narutoPose : isBroly ? brolyPose
           : isSukuna ? sukunaPose : isSasuke ? sasukePose : isEmilia ? emiliaPose
-          : isEren ? erenPose : isKakashi ? kakashiPose : null;
+          : isEren ? erenPose : isAsuna ? asunaPose : isFrieren ? frierenPose : isKakashi ? kakashiPose : null;
         const elapsed = pose ? this.tick - pose.start : Infinity;
         let state = 'idle';
         let animTick = own ? this.player.walkTimer : this.tick;
         const casting = pose && elapsed < pose.duration &&
           ((isBroly && Object.hasOwn(BROLY_MOVES, pose.state)) || (isEmilia && Object.hasOwn(EMILIA_POSE_TIMINGS, pose.state)) ||
             (isGojo && Object.hasOwn(GOJO_MOVES, pose.state)) || (isSukuna && Object.hasOwn(SUKUNA_POSE_TIMINGS, pose.state)) ||
-            (isKakashi && Object.hasOwn(KAKASHI_POSES, pose.state)) || isEren);
+            (isKakashi && Object.hasOwn(KAKASHI_POSES, pose.state)) || isEren || isAsuna || isFrieren);
         if (own && this.player.hitTimer > 10 && !casting) {
           state = 'hit';
         } else if (isNahida && own && this.player.nahidaHoldFrames >= NAHIDA_AIM_DELAY) {
@@ -4068,8 +4126,10 @@ class StarterWorldMap {
       const brolySize = brolySuper ? BROLY_SPRITE_SIZE.super : BROLY_SPRITE_SIZE.base;
       const titanDetail = erenTitan && spr.width === EREN_TITAN_CELL.width;
       const erenSize = titanDetail ? EREN_TITAN_SIZE : EREN_SPRITE_SIZE;
-      const dw = isTraveler ? TRAVELER_SPRITE_SIZE.w : isFrieren ? FRIEREN_SPRITE_SIZE.w : isEren ? erenSize.w : kakashiSusanoo ? KAKASHI_SUSANOO_SIZE.w : susanoo ? 50 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isBroly ? brolySize.w : isEmilia ? EMILIA_SPRITE_SIZE.w : isHuTao ? 28 : directional && !isNahida ? 24 : 22;
-      const dh = isTraveler ? TRAVELER_SPRITE_SIZE.h : isFrieren ? FRIEREN_SPRITE_SIZE.h : isEren ? erenSize.h : kakashiSusanoo ? KAKASHI_SUSANOO_SIZE.h : susanoo ? 55 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 16 : isBroly ? brolySize.h : isEmilia ? EMILIA_SPRITE_SIZE.h : isHuTao ? 42 : isNahida ? 33 : directional ? 36 : 26;
+      const asunaSize = isAsuna && spr.width === 112 ? ASUNA_COMBAT_SIZE : ASUNA_SPRITE_SIZE;
+      const frierenSize = isFrieren && spr.width === 96 ? FRIEREN_CAST_SIZE : FRIEREN_SPRITE_SIZE;
+      const dw = isTraveler ? TRAVELER_SPRITE_SIZE.w : isFrieren ? frierenSize.w : isEren ? erenSize.w : isAsuna ? asunaSize.w : kakashiSusanoo ? KAKASHI_SUSANOO_SIZE.w : susanoo ? 50 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isBroly ? brolySize.w : isEmilia ? EMILIA_SPRITE_SIZE.w : isHuTao ? 28 : directional && !isNahida ? 24 : 22;
+      const dh = isTraveler ? TRAVELER_SPRITE_SIZE.h : isFrieren ? frierenSize.h : isEren ? erenSize.h : isAsuna ? asunaSize.h : kakashiSusanoo ? KAKASHI_SUSANOO_SIZE.h : susanoo ? 55 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 16 : isBroly ? brolySize.h : isEmilia ? EMILIA_SPRITE_SIZE.h : isHuTao ? 42 : isNahida ? 33 : directional ? 36 : 26;
       const preciseOrigin = isBroly || isEmilia || isGojo || isSukuna || isKakashi || titanDetail;
       const dx = preciseOrigin ? a.x - dw / 2 : Math.floor(a.x - dw / 2);
       const dy = preciseOrigin ? a.y - dh + 2 : Math.floor(a.y - dh + 2 + a.bob);
@@ -4077,6 +4137,9 @@ class StarterWorldMap {
       if (brolySuper) this.broly.drawAura(ctx, a.x, a.y);
       if (susanoo) this.sasuke.drawAura(ctx, a.x, a.y);
       if (kakashiSusanoo) drawKakashiAura(ctx, a.x, a.y, this.tick);
+      if (isFrieren && own && this.frieren.barrierActive) {
+        drawFrierenBarrier(ctx, a.x, a.y, this.tick, this.frieren.barrierCharges, this.frieren.barrierFlash);
+      }
 
       if ((own && this.player.eTimer > 0) || musou || huTaoInfused) {
         // Subtle glowing elemental ground ring under infused character (no boxy rectangle!)
@@ -4196,7 +4259,7 @@ class StarterWorldMap {
 
       // Draw Equipped Weapon in Player's Hand!
       if (a.kind === 'player') {
-        if (!isTraveler && !isKakashi && !isRaiden && !isFurina && !isHuTao && !isNaruto && !isBroly && !isSukuna && !isSasuke && !isEmilia && !isFrieren && !isEren) {
+        if (!isTraveler && !isKakashi && !isRaiden && !isFurina && !isHuTao && !isNaruto && !isBroly && !isSukuna && !isSasuke && !isEmilia && !isFrieren && !isEren && !isAsuna) {
           this.drawEquippedWeapon(ctx, a, dx, dy, dw, dh);
         }
 
@@ -4539,6 +4602,10 @@ class StarterWorldMap {
         drawTravelerTornado(ctx, ef);
       } else if (ef.type === 'eren_impact' || ef.type === 'eren_transform' || ef.type === 'eren_steam') {
         if (inView(ef.x, ef.y, 110)) drawErenEffect(ctx, ef);
+      } else if (ef.type && ef.type.startsWith('asuna_')) {
+        if (inView(ef.x, ef.y, 120)) drawAsunaEffect(ctx, ef);
+      } else if (ef.type && ef.type.startsWith('frieren_')) {
+        if (inView(ef.x, ef.y, 220)) drawFrierenEffect(ctx, ef);
       } else if (ef.type === 'nahida_camera_wave') {
         const p = 1 - ef.life / ef.maxLife;
         const sz = 24 + p * 80;

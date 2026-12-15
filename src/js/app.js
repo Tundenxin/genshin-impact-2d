@@ -997,6 +997,8 @@ class App {
     const sasuke = ch.id === 'sasuke' ? this.worldMap.sasuke : null;
     const emilia = ch.id === 'emilia' ? this.worldMap.emilia : null;
     const eren = ch.id === 'eren' ? this.worldMap.eren : null;
+    const asuna = ch.id === 'asuna' ? this.worldMap.asuna : null;
+    const frieren = ch.id === 'frieren' ? this.worldMap.frieren : null;
     document.getElementById('skill-ca-label').textContent = kakashi
       ? (kakashi.showSusanoo ? (lang === 'vi' ? 'Trảm Kích (K)' : 'Blade Rush (K)') : 'Chidori (K)')
       : naruto ? (naruto.showSage ? (lang === 'vi' ? 'Bom Vĩ Thú (K)' : 'Beast Bomb (K)') : 'Rasengan (K)')
@@ -1006,6 +1008,8 @@ class App {
       : sasuke ? (sasuke.showSusanoo ? (lang === 'vi' ? 'Trảm Kích (K)' : 'Blade Wave (K)') : 'Chidori (K)')
       : emilia ? (lang === 'vi' ? 'Búa Băng (K)' : 'Ice Hammer (K)')
       : eren ? (lang === 'vi' ? 'Đấm Hóa Cứng (K)' : 'Hardened Punch (K)')
+      : asuna ? (lang === 'vi' ? 'Xuyên Phá Tia Chớp (K)' : 'Flashing Penetrator (K)')
+      : frieren ? (lang === 'vi' ? 'Phòng Ngự Lục Giác (K)' : 'Defensive Magic (K)')
       : ch.id === 'gojo' ? (lang === 'vi' ? 'Hắc Thiểm (K)' : 'Black Flash (K)')
       : ch.id === 'furina' ? `${lang === 'vi' ? 'Đổi' : 'Switch to'} ${p.furinaPneuma ? 'Ousia' : 'Pneuma'} (K)`
       : ch.id === 'hutao' && p.eTimer > 0 ? (lang === 'vi' ? 'Thương Hỏa (K)' : 'Pyro Thrust (K)')
@@ -1028,6 +1032,10 @@ class App {
     eBtn.classList.toggle('active-infusion', eActive);
     if (eren) {
       eLbl.textContent = lang === 'vi' ? 'E: Cột Hóa Cứng' : 'E: Hardening Pillar';
+    } else if (asuna) {
+      eLbl.textContent = lang === 'vi' ? 'E: Mưa Sao Băng' : 'E: Star Splash';
+    } else if (frieren) {
+      eLbl.textContent = lang === 'vi' ? 'E: Lôi Phạt Judradjim' : 'E: Judradjim';
     } else if (emilia) {
       const time = emilia.guarding ? ` ${((emilia.guardEnd - this.worldMap.tick) / 60).toFixed(1)}s` : '';
       eLbl.textContent = `E: ${lang === 'vi' ? 'Khiên Băng' : 'Ice Shield'}${time}`;
@@ -1086,12 +1094,20 @@ class App {
       : sasuke ? sasuke.susanooTimer > 0
       : emilia ? emilia.gardenTimer > 0
       : eren ? eren.showTitan
+      : asuna ? asuna.flashActive
+      : frieren ? frieren.manaReleaseActive
       : ch.id === 'raiden' ? p.musouTimer > 0
       : p.fanfareTimer > 0 || p.nahidaShrineTimer > 0 || (ch.id === 'gojo' && (p.infiniteVoidTimer || 0) > 0);
     qBtn.classList.toggle('active-infusion', qActive);
     if (eren) {
       const time = eren.showTitan ? ` ${(eren.titanTimer / 60).toFixed(1)}s` : '';
       qLbl.textContent = `Q: ${lang === 'vi' ? 'Titan Tiến Công' : 'Attack Titan'}${time}`;
+    } else if (asuna) {
+      const time = asuna.flashActive ? ` ${(asuna.flashTimer / 60).toFixed(1)}s` : '';
+      qLbl.textContent = `Q: ${lang === 'vi' ? 'Thánh Mẫu Mân Côi' : "Mother's Rosario"}${time}`;
+    } else if (frieren) {
+      const time = frieren.manaReleaseActive ? ` ${(frieren.manaReleaseTimer / 60).toFixed(1)}s` : '';
+      qLbl.textContent = `Q: ${lang === 'vi' ? 'Địa Ngục Hỏa Vollzanbel' : 'Vollzanbel'}${time}`;
     } else if (emilia) {
       const time = emilia.gardenTimer > 0 ? ` ${(emilia.gardenTimer / 60).toFixed(1)}s` : '';
       qLbl.textContent = `Q: ${lang === 'vi' ? 'Kết Giới' : 'Icicle Line'}${time}`;

@@ -1,7 +1,7 @@
 const { cpSync, mkdirSync, readFileSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 
-const productionEndpoint = 'wss://genshin-impact-2d-coop.genshin-impact-2d.workers.dev/coop';
+const productionEndpoint = 'wss://anaritsa.tech/coop';
 const configured = process.env.COOP_SERVER_URL?.trim() ?? productionEndpoint;
 let endpoint = '';
 if (configured) {

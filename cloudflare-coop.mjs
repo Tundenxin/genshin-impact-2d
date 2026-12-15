@@ -67,14 +67,22 @@ export class CoopLobby extends DurableObject {
 
 export default {
   fetch(request, env) {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url);
+    const { pathname } = url;
     if (request.method === 'GET' && pathname === '/health') return new Response('ok');
-    if (request.method !== 'GET' || pathname !== '/coop') return new Response('Not found', { status: 404 });
-    if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
-      return new Response('WebSocket upgrade required', { status: 426 });
+    if (pathname === '/coop') {
+      if (request.method !== 'GET') return new Response('Method not allowed', { status: 405 });
+      if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
+        return new Response('WebSocket upgrade required', { status: 426 });
+      }
+      const origin = request.headers.get('Origin') || '';
+      const origins = (env.COOP_ORIGINS || '').split(',').map(value => value.trim()).filter(Boolean);
+      if (origin !== url.origin && !origins.includes(origin)) {
+        return new Response('Forbidden', { status: 403 });
+      }
+      return env.COOP_LOBBY.getByName('mondstadt').fetch(request);
     }
-    const origins = (env.COOP_ORIGINS || '').split(',').map(value => value.trim());
-    if (!origins.includes(request.headers.get('Origin'))) return new Response('Forbidden', { status: 403 });
-    return env.COOP_LOBBY.getByName('mondstadt').fetch(request);
+    if (env.ASSETS) return env.ASSETS.fetch(request);
+    return new Response('Not found', { status: 404 });
   }
 };
