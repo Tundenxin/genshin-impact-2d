@@ -7,7 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="src/css/styles.css?v=20261215c" />
+  <link rel="stylesheet" href="src/css/styles.css?v=20261215f" />
+  <meta name="coop-server" content="" />
 </head>
 <body>
   <div id="app" class="pixel-app">
@@ -246,7 +247,7 @@
               <div class="joystick-ring"></div>
               <div id="joystick-knob" class="joystick-knob"></div>
             </div>
-            <div id="hud-uid" class="hud-uid">UID: 840022295</div>
+            <div id="hud-uid" class="hud-uid">UID: —</div>
           </div>
           <div class="action-pad genshin-skill-cluster">
             <button id="btn-world-interact" class="px-btn px-btn-sm px-btn-gold interact-pill" disabled>
@@ -381,47 +382,56 @@
 
   <!-- Multiplayer Co-op Modal -->
   <div id="coop-backdrop" class="modal-backdrop hidden">
-    <div class="modal-window" style="width:min(480px,94vw)">
+    <div class="modal-window coop-modal" role="dialog" aria-modal="true" aria-labelledby="coop-modal-title">
       <div class="modal-header">
-        <h3 class="modal-title">🌐 Nhiều Người Chơi (Co-op Mondstadt)</h3>
-        <button id="btn-close-coop" class="px-btn px-btn-sm">✕</button>
+        <h3 id="coop-modal-title" class="modal-title">Co-op Mondstadt</h3>
+        <button id="btn-close-coop" type="button" class="px-btn px-btn-sm" aria-label="Đóng Co-op">✕</button>
       </div>
-      <div class="modal-body" style="display:flex;flex-direction:column;gap:10px">
-        <div class="shop-card">
-          <div style="font-size:12px;color:var(--text-muted)">Trạng thái:</div>
-          <div id="coop-status-label" class="gold" style="font-weight:700">Chưa kết nối Co-op</div>
-        </div>
-        <div class="shop-card" style="display:flex;flex-direction:column;gap:6px">
-          <div style="font-size:12px;color:#ffd452;font-weight:700">✦ Tạo Phòng Mới (Mọi mạng / Không cần chung Wi-Fi)</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <input id="coop-room-name-input" class="coop-input" style="flex:1;min-width:150px" type="text" maxlength="24" placeholder="Tên phòng (bắt buộc)..." />
-            <input id="coop-room-pass-input" class="coop-input" style="flex:1;min-width:130px" type="password" maxlength="20" placeholder="Mật khẩu (không bắt buộc)..." />
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-            <button id="btn-coop-create" class="px-btn px-btn-sm px-btn-gold">✦ Tạo Phòng Co-op</button>
-            <button id="btn-coop-copy" class="px-btn px-btn-sm hidden">📋 Copy Mã Phòng</button>
-            <button id="btn-coop-leave" class="px-btn px-btn-sm hidden">Rời Phòng</button>
+      <div class="modal-body">
+        <div class="shop-card coop-form">
+          <div id="coop-status-label" class="gold" role="status">Chưa vào phòng</div>
+          <div class="coop-row">
+            <span id="coop-own-uid"></span>
+            <button id="btn-coop-copy-uid" type="button" class="px-btn px-btn-sm">Sao chép UID</button>
           </div>
         </div>
-        <div class="shop-card" style="display:flex;flex-direction:column;gap:6px">
-          <div style="font-size:12px;color:#8ce8ff;font-weight:700">🔍 Tìm Phòng Theo UID Người Chơi</div>
-          <div style="display:flex;gap:6px;align-items:center">
-            <input id="coop-uid-search-input" class="coop-input" style="flex:1" type="text" maxlength="12" placeholder="Nhập UID người khác (VD: 800000)..." />
-            <button id="btn-coop-uid-search" class="px-btn px-btn-sm px-btn-accent">Tìm UID</button>
+        <div id="coop-room-controls">
+          <form id="coop-search-form" class="shop-card coop-form">
+            <label for="coop-uid-search-input">Tìm phòng theo UID chủ phòng</label>
+            <div class="coop-row">
+              <input id="coop-uid-search-input" class="coop-input" type="text" inputmode="numeric" pattern="[1-9][0-9]{4,14}" maxlength="15" placeholder="Ví dụ 80000" required />
+              <button id="btn-coop-uid-search" type="submit" class="px-btn px-btn-sm px-btn-accent">Tìm phòng</button>
+            </div>
+            <div id="coop-search-result" class="coop-result hidden">
+              <span id="coop-uid-result" aria-live="polite"></span>
+              <button id="btn-coop-use-result" type="button" class="px-btn px-btn-sm hidden">Chọn phòng</button>
+            </div>
+          </form>
+          <form id="coop-join-form" class="shop-card coop-form">
+            <label for="coop-room-input">Vào bằng mã phòng</label>
+            <div class="coop-row">
+              <input id="coop-room-input" class="coop-input" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Mã phòng 6 số" required />
+              <input id="coop-join-pass-input" class="coop-input" type="password" maxlength="32" placeholder="Mật khẩu nếu có" aria-label="Mật khẩu phòng cần vào" autocomplete="off" />
+              <button id="btn-coop-join" type="submit" class="px-btn px-btn-sm px-btn-accent">Vào phòng</button>
+            </div>
+          </form>
+          <form id="coop-create-form" class="shop-card coop-form">
+            <label for="coop-room-name-input">Tạo phòng</label>
+            <div class="coop-row">
+              <input id="coop-room-name-input" class="coop-input" type="text" maxlength="32" placeholder="Tên phòng bắt buộc" required />
+              <input id="coop-room-pass-input" class="coop-input" type="password" maxlength="32" placeholder="Mật khẩu tùy chọn" aria-label="Mật khẩu phòng mới tùy chọn" autocomplete="new-password" />
+              <button id="btn-coop-create" type="submit" class="px-btn px-btn-sm px-btn-gold">Tạo phòng</button>
+            </div>
+          </form>
+        </div>
+        <div id="coop-current-room" class="shop-card coop-form hidden">
+          <div id="coop-members-list"></div>
+          <div class="coop-row">
+            <button id="btn-coop-copy" type="button" class="px-btn px-btn-sm">Sao chép mã phòng</button>
+            <button id="btn-coop-leave" type="button" class="px-btn px-btn-sm">Rời phòng</button>
           </div>
-          <div id="coop-uid-result" style="font-size:12px;color:#b8c7e0">Nhập UID để kiểm tra xem người chơi đó có đang mở phòng hay không.</div>
         </div>
-        <div class="shop-card" style="display:flex;flex-direction:column;gap:6px">
-          <div style="font-size:12px;color:#d6e4ff;font-weight:700">🚪 Vào Phòng Bằng Mã</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-            <input id="coop-room-input" class="coop-input" style="flex:1;min-width:130px" type="text" maxlength="10" placeholder="Mã phòng (VD: 482195)" />
-            <input id="coop-join-pass-input" class="coop-input" style="flex:1;min-width:120px" type="password" maxlength="20" placeholder="Mật khẩu phòng (nếu có)" />
-            <button id="btn-coop-join" class="px-btn px-btn-sm px-btn-accent">Vào Phòng</button>
-          </div>
-        </div>
-        <div id="coop-members-list" class="shop-card" style="font-size:12px;color:#d6e4ff">
-          Chưa có đồng đội nào trong phòng. Tìm UID hoặc gửi mã phòng cho bạn bè!
-        </div>
+        <div id="coop-feedback" class="coop-feedback" aria-live="polite"></div>
       </div>
     </div>
   </div>
@@ -497,7 +507,6 @@
     </div>
   </div>
 
-  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="src/js/data.js?v=20261215b"></script>
   <script src="src/js/pixelArt.js?v=20261215a"></script>
   <script src="src/js/kakashiAnimation.js?v=20261215a"></script>
@@ -517,11 +526,11 @@
   <script src="src/js/gojo.js?v=20261214z"></script>
   <script src="src/js/audio.js?v=20261213h"></script>
   <script src="src/js/gacha.js?v=20261214h"></script>
-  <script src="src/js/multiplayer.js?v=20261213h"></script>
+  <script src="src/js/multiplayer.js?v=20261215g"></script>
   <script src="src/js/wishAnim.js?v=20261214n"></script>
   <script src="src/js/mondstadtValley.js?v=20261215d"></script>
   <script src="src/js/mondstadt.js?v=20261215e"></script>
   <script src="src/js/worldMap.js?v=20261215e"></script>
-  <script src="src/js/app.js?v=20261215d"></script>
+  <script src="src/js/app.js?v=20261215g"></script>
 </body>
 </html>

@@ -1797,6 +1797,45 @@ img[src^="assets/"] {
   border-color: var(--gold);
 }
 
+.coop-modal {
+  max-width: 560px;
+}
+
+.coop-form, #coop-room-controls, .coop-result {
+  display: grid;
+  gap: 8px;
+}
+
+.coop-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.coop-row .coop-input {
+  min-width: 0;
+  flex-basis: 130px;
+}
+
+.coop-result, #coop-members-list, .coop-feedback {
+  font-size: 13px;
+}
+
+.coop-result {
+  background: var(--bg-panel);
+  padding: 8px;
+  justify-items: start;
+}
+
+.coop-feedback {
+  color: var(--gold);
+}
+
+.coop-feedback:empty {
+  display: none;
+}
+
 .coop-chat-box {
   width: 240px;
   background: rgba(8, 12, 24, 0.85);

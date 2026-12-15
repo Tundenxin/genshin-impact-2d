@@ -68,7 +68,21 @@ Bố cục thành phố đảo được thiết kế riêng cho game 2.5D này. 
 - Kênh, phố lát đá và quảng trường lấy cảm hứng từ [Trung tâm lịch sử Brugge của UNESCO](https://whc.unesco.org/en/list/996). Cối xay lấy cảm hứng từ [Sint-Janshuismolen của Visit Bruges](https://www.visitbruges.be/en/things-to-do/culture-and-heritage/sint-janshuismolen-sint-janshuis-mill).
 - Tường thành, tháp cổng và nhà khung gỗ tham khảo [tường thành Rothenburg ob der Tauber](https://www.rothenburg.de/en/entdecken/top-10/stadtmauer-und-tuerme) và [tài liệu kiến trúc của Bayern Tourismus](https://traveltrade.bayern/dam/jcr%3A738b98a8-e3a9-4aad-950c-30ad95a14e36/Factsheet_Rothenburg.pdf).
 
-## Deploy lên Vercel
+## Chạy Co-op qua Internet
+
+Game có máy chủ WebSocket cho phòng tối đa 4 người. Đặt tên khi tạo phòng và có thể để trống mật khẩu. Gửi mã phòng hoặc UID của chủ phòng cho bạn bè. Tìm UID hiển thị tên phòng, số chỗ và trạng thái mật khẩu.
+
+1. Cài Node.js 22.13 trở lên. Chạy `npm ci` và `npm start` trong thư mục game.
+2. Chơi trên máy đang chạy máy chủ tại `http://127.0.0.1:8787`. Các tab Live Server trên localhost cũng dùng cổng này.
+3. Để mời bạn bè qua Internet, mở máy chủ qua HTTPS có hỗ trợ WebSocket. Có thể thử với `cloudflared tunnel --url http://127.0.0.1:8787`, rồi gửi đường dẫn HTTPS được in trong terminal. Hai người mở cùng đường dẫn. Link thử dùng được trong khi máy chủ và tunnel còn chạy. [Tài liệu Cloudflare Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/)
+
+Nếu trang game và máy chủ chạy ở hai tên miền khác nhau, điền địa chỉ `wss://ten-may-chu/coop` vào thẻ `meta[name="coop-server"]` trong `index.html` và đặt `COOP_ORIGINS` trên máy chủ bằng origin HTTPS của trang game. Đặt `COOP_RELAY_ONLY=1` nếu máy chủ chỉ cần phục vụ WebSocket. Máy chủ mặc định lắng nghe trên `127.0.0.1:8787`. Dùng `HOST` và `PORT` khi nền tảng lưu trữ yêu cầu cổng hoặc địa chỉ khác.
+
+Máy chủ xử lý đăng ký và đăng nhập cho cả trang game tĩnh. Tài khoản đăng ký cũ trên từng trình duyệt được đặt lại khi mở bản mới. Người chơi đăng ký lại với UID cấp chung từ **80000**, rồi **80001**, **80002**. Người chơi có thể đăng nhập cùng tài khoản từ thiết bị khác qua cùng máy chủ. Tiến trình game lưu trong trình duyệt và tài khoản mới bắt đầu với bản lưu mới.
+
+Máy chủ lưu tài khoản và bộ đếm UID trong `.data/accounts.sqlite`. Trên máy chủ triển khai, đặt `ACCOUNTS_DB_PATH` trỏ tới ổ đĩa lưu lâu dài để giữ tài khoản và dãy UID qua các lần khởi động lại. Phòng Co-op kết thúc khi chủ phòng rời hoặc máy chủ khởi động lại.
+
+## Deploy trang game tĩnh lên Vercel
 
 1. Đẩy mã nguồn lên GitHub.
 2. Truy cập [vercel.com/new](https://vercel.com/new), chọn repository vừa tạo.
