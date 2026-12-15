@@ -9,7 +9,7 @@ const roomCodePattern = /^[0-9]{6}$/;
 const uidPattern = /^[1-9][0-9]{4,14}$/;
 const characterIds = new Set([
   'aether', 'lumine', 'hutao', 'furina', 'raiden', 'nahida', 'gojo', 'kakashi',
-  'naruto', 'broly', 'sukuna', 'sasuke', 'emilia', 'frieren'
+  'naruto', 'broly', 'sukuna', 'sasuke', 'emilia', 'frieren', 'eren'
 ]);
 const directions = new Set(['up', 'down', 'left', 'right']);
 

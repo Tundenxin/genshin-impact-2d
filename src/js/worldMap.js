@@ -272,6 +272,8 @@ class StarterWorldMap {
     this.sasuke = new SasukeCombat(this);
     this.emilia = new EmiliaCombat(this);
     this.gojo = new GojoCombat(this);
+    this.traveler = new TravelerCombat(this);
+    this.eren = new ErenCombat(this);
 
     // Flying Miniature Paimon Companion!
     this.paimon = {
@@ -408,6 +410,12 @@ class StarterWorldMap {
     this.slashes = [];
     this.effects = [];
     this.floatingTexts = [];
+    this.traveler.reset();
+    for (const player of this.remotePlayers.values()) {
+      player.travelerPose = null;
+      player.erenPose = null;
+      player.erenGait = null;
+    }
     this.kakashi.clearActions();
     this.naruto.clearActions();
     this.broly.clearActions();
@@ -417,6 +425,7 @@ class StarterWorldMap {
     this.gojo.clearActions();
     this.player.raidenPose = null;
     this.player.raidenComboEnd = -1;
+    this.eren.reset();
     this.player.furinaPose = null;
     this.player.furinaComboEnd = -1;
     this.player.hutaoPose = null;
@@ -561,6 +570,7 @@ class StarterWorldMap {
     const ch = ITEMS[charId] || STARTER_TRAVELER;
     const switched = this.activeCharId !== ch.id;
     if (switched) {
+      this.traveler.reset();
       this.naruto.clearPose();
       this.broly.clearPose();
       this.sukuna.clearPose();
@@ -569,6 +579,7 @@ class StarterWorldMap {
       this.player.musouTimer = 0;
       this.player.raidenPose = null;
       this.player.raidenComboEnd = -1;
+      this.eren.reset();
       this.player.furinaPose = null;
       this.player.furinaComboEnd = -1;
       this.gojo.clearPose();
@@ -675,6 +686,7 @@ class StarterWorldMap {
   }
 
   getCharacterAttackRange(ch = this.getActiveChar()) {
+    if (ch.id === 'eren') return this.eren.attackRange;
     const meleeCatalysts = new Set(['gojo', 'sukuna', 'broly', 'naruto', 'sasuke', 'kakashi']);
     if (ch.weaponType === 'bow') return 135;
     if (ch.weaponType === 'catalyst' && !meleeCatalysts.has(ch.id)) return 118;
@@ -872,8 +884,19 @@ class StarterWorldMap {
     const gojoUnmasked = msg.charId === 'gojo' && !!msg.gojoUnmasked;
     const hutaoInfused = msg.charId === 'hutao' && !!msg.hutaoInfused;
     const hutaoWeapon = msg.charId === 'hutao' && ITEMS[msg.hutaoWeapon]?.weaponType === 'polearm' ? msg.hutaoWeapon : 'homa';
+    const travelerWeapon = hasTravelerModel(ITEMS[msg.charId]?.sprite) && ITEMS[msg.weaponId]?.weaponType === 'sword'
+      ? msg.weaponId : undefined;
+    const erenTitan = msg.charId === 'eren' && msg.erenTitan === true;
     const existing = this.remotePlayers.get(msg.senderId);
     if (existing) {
+      if (existing.charId !== msg.charId || existing.mapId !== (msg.mapId || 'mondstadt')) {
+        existing.travelerPose = null;
+        existing.erenPose = null;
+        existing.erenRevealAt = 0;
+      }
+      if (existing.erenTitan && !erenTitan && existing.erenPose?.titan) existing.erenPose = null;
+      if (existing.erenTitan !== erenTitan || existing.mapId !== (msg.mapId || 'mondstadt')) existing.erenGait = null;
+      existing.erenTitan = erenTitan;
       if (existing.charId !== msg.charId) {
         existing.kakashiPose = null;
         existing.emiliaPose = null;
@@ -908,6 +931,7 @@ class StarterWorldMap {
       existing.kakashiSusanoo = msg.charId === 'kakashi' && msg.kakashiSusanoo === true;
       existing.hutaoInfused = hutaoInfused;
       existing.hutaoWeapon = hutaoWeapon;
+      existing.travelerWeapon = travelerWeapon;
       Object.assign(existing, raidenVisuals, furinaVisuals);
       existing.lastSeen = Date.now();
     } else {
@@ -925,6 +949,7 @@ class StarterWorldMap {
         facingDir: msg.facingDir || 'down',
         moving: !!msg.moving,
         running: !!msg.running,
+        erenTitan,
         narutoSage: msg.charId === 'naruto' && !!msg.narutoSage,
         brolySuper: msg.charId === 'broly' && !!msg.brolySuper,
         sasukeSusanoo: msg.charId === 'sasuke' && msg.sasukeSusanoo === true,
@@ -933,6 +958,7 @@ class StarterWorldMap {
         kakashiSusanoo: msg.charId === 'kakashi' && msg.kakashiSusanoo === true,
         hutaoInfused,
         hutaoWeapon,
+        travelerWeapon,
         ...raidenVisuals,
         ...furinaVisuals,
         chatText: '',
@@ -956,6 +982,14 @@ class StarterWorldMap {
 
   spawnRemoteAction(msg) {
     if (msg.mapId && msg.mapId !== this.currentMapId) return;
+    if (msg.charId === 'eren' && ['attack', 'charged', 'skillE', 'burstQ'].includes(msg.action)) {
+      this.eren.receive(msg);
+      return;
+    }
+    if (hasTravelerModel(ITEMS[msg.charId]?.sprite)) {
+      this.traveler.receive(msg);
+      return;
+    }
     if (msg.charId === 'kakashi') {
       this.kakashi.receive(msg);
       return;
@@ -1268,6 +1302,14 @@ class StarterWorldMap {
   // === COMBAT ACTIONS: NORMAL ATTACK, SKILL E, BURST Q ===
   normalAttack() {
     const ch = this.getActiveChar();
+    if (ch.id === 'eren') {
+      this.eren.startPunch(false);
+      return;
+    }
+    if (hasTravelerModel(ch.sprite)) {
+      this.traveler.start('attack', ch);
+      return;
+    }
     if (ch.id === 'gojo') {
       this.gojo.normal();
       return;
@@ -1299,7 +1341,6 @@ class StarterWorldMap {
     }
     const isNahida = ch.id === 'nahida';
     if (isNahida && this.player.nahidaHoldE) return;
-    if ((this.player.anemoPalmTimer || 0) > 0 && (ch.id === 'aether' || ch.id === 'lumine')) return;
     const isRaiden = ch.id === 'raiden';
     const isFurina = ch.id === 'furina';
     const isHuTao = ch.id === 'hutao';
@@ -1391,7 +1432,6 @@ class StarterWorldMap {
       }
     }
 
-    // Spawn slash visual arc
     this.slashes.push({
       x: this.player.x + axis.x * (isMusou ? 16 : 13),
       y: this.player.y - 8 + axis.y * (isMusou ? 16 : 13),
@@ -1469,6 +1509,14 @@ class StarterWorldMap {
 
   chargedAttack() {
     const ch = this.getActiveChar();
+    if (ch.id === 'eren') {
+      this.eren.startPunch(true);
+      return;
+    }
+    if (hasTravelerModel(ch.sprite)) {
+      this.traveler.start('charged', ch);
+      return;
+    }
     if (ch.id === 'gojo') {
       this.gojo.charged();
       return;
@@ -1500,7 +1548,6 @@ class StarterWorldMap {
     }
     const isNahida = ch.id === 'nahida';
     if (isNahida && this.player.nahidaHoldE) return;
-    if ((this.player.anemoPalmTimer || 0) > 0 && (ch.id === 'aether' || ch.id === 'lumine')) return;
     const lang = this.engine.state.lang;
     const staminaCost = ch.weaponType === 'bow' ? 20 : 25;
     if (this.player.stamina < staminaCost) {
@@ -1814,6 +1861,14 @@ class StarterWorldMap {
   }
   castSkillE() {
     const ch = this.getActiveChar();
+    if (ch.id === 'eren') {
+      this.eren.castSkill();
+      return;
+    }
+    if (hasTravelerModel(ch.sprite)) {
+      this.traveler.start('skillE', ch);
+      return;
+    }
     if (ch.id === 'gojo') {
       this.gojo.castSkill();
       return;
@@ -1940,22 +1995,6 @@ class StarterWorldMap {
           this.damageEnemy(en, dmg, 'dendro', isCrit, false, { skipCoordinated: true });
         }
       }
-    } else if (ch.id === 'aether' || ch.id === 'lumine') {
-      // Traveler (Anemo): Palm Vortex Hold (1.5s weapon hidden, stationary, no normal/charged attack, swirling Anemo sphere in hand, final blast!)
-      this.player.eTimer = 90;
-      this.player.anemoPalmTimer = 90; // 1.5s
-      this.player.anemoPalmTick = 0;
-      this.player.targetX = null;
-      this.player.targetY = null;
-      this.player.shakeTimer = 6;
-      const dir = this.player.facingLeft ? -1 : 1;
-      const vx = this.player.x + dir * 11;
-      const vy = this.player.y - 10;
-      this.effects.push({ type: 'ring', x: vx, y: vy, r: 4, maxR: 38, color: '#5cf2b8', life: 16, maxLife: 16 });
-      this.spawnElementalBurst(vx, vy, 'anemo', 18);
-      this.addFloatingText(this.player.x, this.player.y - 26, lang === 'vi' ? 'Kiếm Gió (1.5s)!' : 'Palm Vortex (1.5s)!', '#5cf2b8');
-      pixelAudio.playTone(587.33, 0.12, 'sine', 0.06, 0);
-      pixelAudio.playTone(880, 0.18, 'triangle', 0.06, 0.06);
     } else {
       // Other rolled characters: elemental skill + 6s infusion
       this.player.eTimer = 360;
@@ -1985,6 +2024,14 @@ class StarterWorldMap {
 
   castBurstQ() {
     const ch = this.getActiveChar();
+    if (ch.id === 'eren') {
+      if (this.eren.castBurst()) this.player.raidenResolve = Math.min(60, this.player.raidenResolve + 15);
+      return;
+    }
+    if (hasTravelerModel(ch.sprite)) {
+      if (this.traveler.start('burstQ', ch)) this.player.raidenResolve = Math.min(60, this.player.raidenResolve + 15);
+      return;
+    }
     if (ch.id === 'kakashi') {
       if (this.kakashi.castBurst()) this.player.raidenResolve = Math.min(60, this.player.raidenResolve + 15);
       return;
@@ -2149,32 +2196,6 @@ class StarterWorldMap {
           this.damageEnemy(en, 32000, 'dendro', true, false, { isBurstDmg: true, skipCoordinated: true });
         }
       }
-    } else if (ch.id === 'aether' || ch.id === 'lumine') {
-      // Traveler (Anemo): Gust Surge (moving Anemo Tornado that pulls & shreds enemies!)
-      this.player.shakeTimer = 10;
-      const dir = this.player.facingLeft ? -1 : 1;
-      const startX = this.player.x + dir * 16;
-      const startY = this.player.y - 6;
-      const st = this.engine.getCharacterStats(ch);
-      this.effects.push({
-        type: 'anemo_tornado',
-        x: startX,
-        y: startY,
-        vx: dir * 0.95,
-        vy: 0,
-        tickCd: 0,
-        critRate: st.critRate,
-        critDmg: st.critDmg,
-        em: st.em,
-        life: 165,
-        maxLife: 165
-      });
-      this.effects.push({ type: 'ring', x: startX, y: startY, r: 6, maxR: 52, color: '#5cf2b8', life: 22, maxLife: 22 });
-      this.spawnElementalBurst(startX, startY, 'anemo', 32);
-      this.addFloatingText(this.player.x, this.player.y - 30, lang === 'vi' ? 'GIÓ LỐC HỒI SINH!' : 'GUST SURGE!', '#78ffd0');
-      [440, 587.33, 783.99, 1046.5].forEach((f, i) => {
-        pixelAudio.playTone(f, 0.16, 'triangle', 0.06, i * 0.05);
-      });
     } else if (ch.id === 'gojo') {
       // Gojo Satoru Q: Requires Six Eyes equipped ("phải mở mắt mới có thể dùng bành chướng lãnh địa")
       if (this.engine.getEquippedWeapon(ch)?.id !== 'six_eyes') {
@@ -2517,6 +2538,8 @@ class StarterWorldMap {
     this.addFloatingText(this.player.x, this.player.y - 20, `-${amount.toLocaleString()}`, '#ff5252');
     if (this.player.hp <= 0) {
       this.player.hp = this.player.maxHp;
+      if (ch.id === 'eren') this.eren.reset();
+      if (hasTravelerModel(ch.sprite)) this.traveler.reset();
       if (ch.id === 'naruto') this.naruto.clearActions();
       if (ch.id === 'broly') this.broly.clearActions();
       if (ch.id === 'sukuna') this.sukuna.clearActions();
@@ -2767,6 +2790,8 @@ class StarterWorldMap {
     this.sasuke.update();
     this.emilia.update();
     this.gojo.update();
+    this.traveler.update();
+    this.eren.update();
 
     // Movement (WASD only)
     let dx = this.dpadDir.dx;
@@ -2783,72 +2808,15 @@ class StarterWorldMap {
       (activeChForMove.id === 'naruto' && this.naruto.locksMovement) ||
       (activeChForMove.id === 'broly' && this.broly.locksMovement) ||
       (activeChForMove.id === 'gojo' && this.gojo.locksMovement) ||
-      (activeChForMove.id === 'kakashi' && this.kakashi.locksMovement)) {
+      (activeChForMove.id === 'kakashi' && this.kakashi.locksMovement) ||
+      (activeChForMove.id === 'eren' && this.eren.locksMovement) ||
+      this.traveler.locksMovement) {
       dx = 0;
       dy = 0;
       this.player.targetX = null;
       this.player.targetY = null;
     }
-    const isPalmHolding = (this.player.anemoPalmTimer || 0) > 0 && (activeChForMove.id === 'aether' || activeChForMove.id === 'lumine');
-    if (isPalmHolding) {
-      dx = 0;
-      dy = 0;
-      this.player.targetX = null;
-      this.player.targetY = null;
-      this.player.anemoPalmTimer--;
-      const dir = this.player.facingLeft ? -1 : 1;
-      const vx = this.player.x + dir * 11;
-      const vy = this.player.y - 10;
-      if (this.tick % 4 === 0) {
-        const ang = Math.random() * Math.PI * 2;
-        this.particles.push({
-          x: vx + Math.cos(ang) * 16,
-          y: vy + Math.sin(ang) * 14,
-          vx: -Math.cos(ang) * 0.9,
-          vy: -Math.sin(ang) * 0.8,
-          color: Math.random() < 0.5 ? '#5cf2b8' : '#d2fff0',
-          size: 2,
-          life: 14
-        });
-      }
-      this.player.anemoPalmTick = (this.player.anemoPalmTick || 0) - 1;
-      if (this.player.anemoPalmTick <= 0) {
-        this.player.anemoPalmTick = 18;
-        const st = this.engine.getCharacterStats(activeChForMove);
-        for (const en of this.enemies) {
-          if (en.respawnTimer !== 0) continue;
-          const dist = Math.hypot(en.x - vx, en.y - vy);
-          if (dist <= 68) {
-            if (!en.isBoss && dist > 6) {
-              en.x += ((vx - en.x) / dist) * Math.min(10, dist * 0.35);
-              en.y += ((vy - en.y) / dist) * Math.min(10, dist * 0.35);
-            }
-            const isCrit = Math.random() * 100 < st.critRate;
-            let dmg = 12500 + st.em * 10;
-            if (isCrit) dmg = Math.round(dmg * (1 + st.critDmg / 100));
-            this.damageEnemy(en, dmg, 'anemo', isCrit, false);
-          }
-        }
-      }
-      if (this.player.anemoPalmTimer <= 0) {
-        // Final Anemo burst blast when 3s hold completes
-        this.player.shakeTimer = 8;
-        this.effects.push({ type: 'ring', x: vx, y: vy, r: 6, maxR: 64, color: '#5cf2b8', life: 20, maxLife: 20 });
-        this.effects.push({ type: 'ring', x: vx, y: vy, r: 4, maxR: 42, color: '#ffffff', life: 16, maxLife: 16 });
-        this.spawnElementalBurst(vx, vy, 'anemo', 30);
-        pixelAudio.playTone(783.99, 0.16, 'triangle', 0.07, 0);
-        const st = this.engine.getCharacterStats(activeChForMove);
-        for (const en of this.enemies) {
-          if (en.respawnTimer !== 0) continue;
-          if (Math.hypot(en.x - vx, en.y - vy) <= 70) {
-            const isCrit = Math.random() * 100 < st.critRate;
-            let dmg = 26000 + st.em * 16;
-            if (isCrit) dmg = Math.round(dmg * (1 + st.critDmg / 100));
-            this.damageEnemy(en, dmg, 'anemo', isCrit, false);
-          }
-        }
-      }
-    } else if (dx !== 0 || dy !== 0) {
+    if (dx !== 0 || dy !== 0) {
       this.player.targetX = null;
       this.player.targetY = null;
     } else if (this.player.targetX !== null && this.player.targetY !== null) {
@@ -2864,6 +2832,8 @@ class StarterWorldMap {
       }
     }
 
+    const moveStartX = this.player.x;
+    const moveStartY = this.player.y;
     const mag = Math.hypot(dx, dy);
     if (mag > 0.01) {
       dx /= mag;
@@ -2924,6 +2894,10 @@ class StarterWorldMap {
       this.player.moveAxis = null;
       this.player.isRunning = false;
       this.player.walkTimer = 0;
+    }
+    if (activeChForMove.id === 'eren' && this.eren.showTitan && !this.eren.transforming) {
+      const distance = Math.hypot(this.player.x - moveStartX, this.player.y - moveStartY);
+      this.eren.gait = advanceErenTitanGait(this.eren.gait, distance);
     }
 
     if (this.isTouchControl()) {
@@ -3291,11 +3265,8 @@ class StarterWorldMap {
       } else if (ef.type === 'anemo_tornado') {
         ef.x += ef.vx;
         ef.y += ef.vy;
-        if (this.tick % 3 === 0) {
-          this.spawnElementalBurst(ef.x, ef.y - 8, 'anemo', 4);
-        }
         ef.tickCd = (ef.tickCd || 0) - 1;
-        for (const en of this.enemies) {
+        for (const en of ef.visualOnly ? [] : this.enemies) {
           if (en.respawnTimer !== 0) continue;
           const dist = Math.hypot(en.x - ef.x, en.y - ef.y);
           if (dist <= 50) {
@@ -3348,30 +3319,7 @@ class StarterWorldMap {
       if (f.life <= 0) this.floatingTexts.splice(i, 1);
     }
 
-    // Flying Miniature Paimon Companion follows player smoothly
-    const paimonOffset = activeChForMove.id === 'sasuke' && this.sasuke.susanooTimer > 0 ? 35 : 15;
-    const pTargetX = this.player.x + (this.player.facingLeft ? paimonOffset : -paimonOffset);
-    const pTargetY = this.player.y - 8;
-    const pdx = pTargetX - this.paimon.x;
-    const pdy = pTargetY - this.paimon.y;
-    this.paimon.x += pdx * 0.085;
-    this.paimon.y += pdy * 0.085;
-    if (Math.abs(pdx) > 1.2) {
-      this.paimon.facingLeft = pdx < 0;
-    } else {
-      this.paimon.facingLeft = this.player.facingLeft;
-    }
-    if (Math.hypot(pdx, pdy) > 5 && this.tick % 6 === 0) {
-      this.particles.push({
-        x: this.paimon.x + (Math.random() * 4 - 2),
-        y: this.paimon.y - 6,
-        vx: -pdx * 0.03,
-        vy: 0.1,
-        color: Math.random() < 0.5 ? '#ffd452' : '#ffffff',
-        size: 1.5,
-        life: 14
-      });
-    }
+    // Paimon companion hidden per user request
 
     if (this.portalCooldown > 0) {
       this.portalCooldown--;
@@ -3380,8 +3328,14 @@ class StarterWorldMap {
     // Interpolate Co-op remote players & emit local state
     const now = Date.now();
     for (const [rid, rp] of this.remotePlayers.entries()) {
-      rp.x += (rp.tx - rp.x) * 0.25;
-      rp.y += (rp.ty - rp.y) * 0.25;
+      const stepX = (rp.tx - rp.x) * 0.25;
+      const stepY = (rp.ty - rp.y) * 0.25;
+      rp.x += stepX;
+      rp.y += stepY;
+      if (rp.erenTitan && rp.mapId === this.currentMapId) {
+        const distance = Math.hypot(stepX, stepY);
+        rp.erenGait = advanceErenTitanGait(rp.erenGait || { distance: 0, weight: 0 }, distance);
+      }
       if (rp.chatTimer > 0) rp.chatTimer--;
       if (now - rp.lastSeen > 12000) this.remotePlayers.delete(rid);
     }
@@ -3393,6 +3347,7 @@ class StarterWorldMap {
         facingDir: this.player.facingDir || 'down',
         moving: this.player.moving,
         running: this.player.isRunning,
+        erenTitan: activeChForMove.id === 'eren' && this.eren.showTitan,
         narutoSage: activeChForMove.id === 'naruto' && this.naruto.showSage,
         brolySuper: activeChForMove.id === 'broly' && this.broly.showSuper,
         sasukeSusanoo: activeChForMove.id === 'sasuke' && this.sasuke.showSusanoo,
@@ -3409,6 +3364,7 @@ class StarterWorldMap {
         furinaFanfare: this.player.fanfareTimer > 0 ? this.player.fanfareStacks : 0,
         charId: this.activeCharId || 'hutao',
         mapId: this.currentMapId,
+        ...(hasTravelerModel(activeChForMove.sprite) ? { weaponId: this.getEquippedWeapon(activeChForMove).id } : {}),
         ...(activeChForMove.id === 'raiden' ? {
           musou: this.player.musouTimer > 0,
           raidenResolve: this.player.raidenResolve,
@@ -3428,6 +3384,8 @@ class StarterWorldMap {
   render() {
     let ctx = this.sceneCtx;
     const S = this.renderScale;
+    const output = this.ctx;
+    const presentScene = () => output.drawImage(this.sceneCanvas, 0, 0, this.canvas.width, this.canvas.height);
 
     const { camX, camY } = this.getCamera();
     const shakeX = this.player.shakeTimer > 0 ? Math.round((Math.random() - 0.5) * 4) : 0;
@@ -3911,6 +3869,9 @@ class StarterWorldMap {
       ...scenery.map(object => ({ kind: 'scenery', y: object.y, object })),
       ...this.sukuna.effects.filter(effect => effect.action === 'burstQ')
         .map(effect => ({ kind: 'sukunaShrine', y: effect.y - 12, effect })),
+      ...this.effects.filter(effect => (effect.type === 'eren_pillar' || effect.type === 'eren_fissure') &&
+          inView(effect.x, effect.y, 46, 94, 12))
+        .map(effect => ({ kind: 'erenPillar', y: effect.y, effect })),
       ...this.naruto.clones.filter(clone => inView(clone.x, clone.y, 13, 39, 4))
         .map(clone => ({ kind: 'narutoClone', y: clone.y, clone })),
       ...this.npcs
@@ -3924,15 +3885,6 @@ class StarterWorldMap {
           facingLeft: false,
           bob: 0
         })),
-      {
-        kind: 'companion',
-        x: this.paimon.x,
-        y: this.paimon.y,
-        sprite: 'npc_paimon',
-        name: 'Paimon',
-        facingLeft: this.paimon.facingLeft,
-        bob: -6 + Math.round(Math.sin(this.tick * 0.12) * 2.5)
-      },
       ...this.enemies.filter(e => e.respawnTimer === 0 && inView(e.x, e.y)).map(e => ({
         kind: 'enemy',
         enemy: e,
@@ -3985,6 +3937,10 @@ class StarterWorldMap {
         drawSukunaShrine(ctx, a.effect);
         continue;
       }
+      if (a.kind === 'erenPillar') {
+        drawErenPillar(ctx, a.effect);
+        continue;
+      }
       if (a.kind === 'narutoClone') {
         this.naruto.drawClone(ctx, a.clone);
         continue;
@@ -3993,10 +3949,16 @@ class StarterWorldMap {
         this.scenery.drawObject(ctx, a.object, this.tick);
         continue;
       }
+      const own = a.kind === 'player';
+      const isEren = a.sprite === 'char_eren';
+      const erenPose = isEren ? (own ? this.eren.pose : a.remote?.erenPose) : null;
+      const erenTitan = isEren && (own ? this.eren.showTitan
+        : erenPose?.titan || (a.remote?.erenTitan && this.tick >= (a.remote.erenRevealAt || 0)));
+
       // Eastward-style crisp dark contact shadow under character
       const isBoss = a.kind === 'enemy' && a.enemy.kind === 'boss';
-      const shW = a.kind === 'companion' ? 9 : isBoss ? 24 : 14;
-      const shH = isBoss ? 3.2 : 2.2;
+      const shW = erenTitan ? 30 : a.kind === 'companion' ? 9 : isBoss ? 24 : 14;
+      const shH = erenTitan ? 4.4 : isBoss ? 3.2 : 2.2;
       ctx.save();
       ctx.fillStyle = a.kind === 'companion' ? 'rgba(16,12,24,0.34)' : 'rgba(16,12,24,0.52)';
       ctx.beginPath();
@@ -4017,9 +3979,7 @@ class StarterWorldMap {
       const isSasuke = a.sprite === 'char_sasuke';
       const isEmilia = a.sprite === 'char_emilia';
       const isFrieren = a.sprite === 'char_frieren';
-      const isEren = a.sprite === 'char_eren';
       const isTraveler = hasTravelerModel(a.sprite);
-      const own = a.kind === 'player';
       const kakashiPose = own ? this.kakashi.pose : a.remote?.kakashiPose;
       const kakashiSusanoo = isKakashi && ((own ? this.kakashi.showSusanoo : a.remote?.kakashiSusanoo) ||
         (kakashiPose?.armored && this.tick - kakashiPose.start < kakashiPose.duration));
@@ -4044,20 +4004,21 @@ class StarterWorldMap {
       let direction = a.facingDir;
       let spr = getSpriteCanvas(a.sprite);
       let travelerVisual;
+      const travelerPose = isTraveler ? (own ? this.traveler.pose : a.remote?.travelerPose) : null;
       const directional = isKakashi || isRaiden || isNahida || isFurina || isGojo || isHuTao || isNaruto ||
         isBroly || isSukuna || isSasuke || isEmilia || isFrieren || isEren || isTraveler;
       if (directional) {
         const pose = isRaiden ? raidenPose : isNahida ? nahidaPose : isFurina ? furinaPose
           : isGojo ? gojoPose : isHuTao ? huTaoPose : isNaruto ? narutoPose : isBroly ? brolyPose
           : isSukuna ? sukunaPose : isSasuke ? sasukePose : isEmilia ? emiliaPose
-          : isKakashi ? kakashiPose : null;
+          : isEren ? erenPose : isKakashi ? kakashiPose : null;
         const elapsed = pose ? this.tick - pose.start : Infinity;
         let state = 'idle';
         let animTick = own ? this.player.walkTimer : this.tick;
         const casting = pose && elapsed < pose.duration &&
           ((isBroly && Object.hasOwn(BROLY_MOVES, pose.state)) || (isEmilia && Object.hasOwn(EMILIA_POSE_TIMINGS, pose.state)) ||
             (isGojo && Object.hasOwn(GOJO_MOVES, pose.state)) || (isSukuna && Object.hasOwn(SUKUNA_POSE_TIMINGS, pose.state)) ||
-            (isKakashi && Object.hasOwn(KAKASHI_POSES, pose.state)));
+            (isKakashi && Object.hasOwn(KAKASHI_POSES, pose.state)) || isEren);
         if (own && this.player.hitTimer > 10 && !casting) {
           state = 'hit';
         } else if (isNahida && own && this.player.nahidaHoldFrames >= NAHIDA_AIM_DELAY) {
@@ -4071,18 +4032,18 @@ class StarterWorldMap {
           state = (own ? this.player.isRunning : a.remote.running) ? 'run' : 'walk';
         }
         if (isTraveler) {
-          if (own && this.player.anemoPalmTimer > 0) {
-            state = 'cast';
-            direction = this.player.facingLeft ? 'left' : 'right';
-            animTick = this.tick;
-          } else if (own && this.player.attackTimer > 0) {
-            state = 'attack';
-            animTick = 1 - this.player.attackTimer / this.player.attackDuration;
+          if (travelerPose) {
+            state = travelerPose.state;
+            direction = travelerPose.direction;
+            animTick = this.tick - travelerPose.start;
           } else if (state === 'idle' || state === 'hit') {
             animTick = this.tick;
           }
           travelerVisual = getTravelerVisual(a.sprite, direction, state, animTick);
           spr = travelerVisual.canvas;
+        } else if (isEren) {
+          const gait = own ? this.eren.gait : a.remote?.erenGait;
+          spr = getErenFrame(direction, state, animTick, erenTitan, gait) || spr;
         } else {
           let sprKey = susanoo ? 'char_sasuke_susanoo' : brolySuper ? 'char_broly_super' : narutoSage ? 'char_naruto_sage' : a.sprite;
           if (isGojo && (own ? this.getEquippedWeapon(a.charItem).id === 'six_eyes' : a.remote?.gojoUnmasked)) {
@@ -4105,9 +4066,11 @@ class StarterWorldMap {
         spr = getDirectionalCharFrame(a.sprite, a.facingDir || 'down', cState, animTick);
       }
       const brolySize = brolySuper ? BROLY_SPRITE_SIZE.super : BROLY_SPRITE_SIZE.base;
-      const dw = isTraveler ? TRAVELER_SPRITE_SIZE.w : isFrieren ? FRIEREN_SPRITE_SIZE.w : isEren ? EREN_SPRITE_SIZE.w : kakashiSusanoo ? KAKASHI_SUSANOO_SIZE.w : susanoo ? 50 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isBroly ? brolySize.w : isEmilia ? EMILIA_SPRITE_SIZE.w : isHuTao ? 28 : directional && !isNahida ? 24 : 22;
-      const dh = isTraveler ? TRAVELER_SPRITE_SIZE.h : isFrieren ? FRIEREN_SPRITE_SIZE.h : isEren ? EREN_SPRITE_SIZE.h : kakashiSusanoo ? KAKASHI_SUSANOO_SIZE.h : susanoo ? 55 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 16 : isBroly ? brolySize.h : isEmilia ? EMILIA_SPRITE_SIZE.h : isHuTao ? 42 : isNahida ? 33 : directional ? 36 : 26;
-      const preciseOrigin = isBroly || isEmilia || isGojo || isSukuna || isKakashi;
+      const titanDetail = erenTitan && spr.width === EREN_TITAN_CELL.width;
+      const erenSize = titanDetail ? EREN_TITAN_SIZE : EREN_SPRITE_SIZE;
+      const dw = isTraveler ? TRAVELER_SPRITE_SIZE.w : isFrieren ? FRIEREN_SPRITE_SIZE.w : isEren ? erenSize.w : kakashiSusanoo ? KAKASHI_SUSANOO_SIZE.w : susanoo ? 50 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isBroly ? brolySize.w : isEmilia ? EMILIA_SPRITE_SIZE.w : isHuTao ? 28 : directional && !isNahida ? 24 : 22;
+      const dh = isTraveler ? TRAVELER_SPRITE_SIZE.h : isFrieren ? FRIEREN_SPRITE_SIZE.h : isEren ? erenSize.h : kakashiSusanoo ? KAKASHI_SUSANOO_SIZE.h : susanoo ? 55 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 16 : isBroly ? brolySize.h : isEmilia ? EMILIA_SPRITE_SIZE.h : isHuTao ? 42 : isNahida ? 33 : directional ? 36 : 26;
+      const preciseOrigin = isBroly || isEmilia || isGojo || isSukuna || isKakashi || titanDetail;
       const dx = preciseOrigin ? a.x - dw / 2 : Math.floor(a.x - dw / 2);
       const dy = preciseOrigin ? a.y - dh + 2 : Math.floor(a.y - dh + 2 + a.bob);
       if (narutoSage) this.naruto.drawAura(ctx, a.x, a.y);
@@ -4173,7 +4136,8 @@ class StarterWorldMap {
       if (isGojo && direction === 'up') this.gojo.drawCharge(ctx, a.x, a.y, gojoPose);
       if (isSukuna && direction === 'up') drawSukunaAim(ctx, a.x, a.y, sukunaPose, this.tick);
       if (isKakashi && direction === 'up') drawKakashiCast(ctx, a, kakashiPose, this.tick);
-      if (isTraveler && own && direction === 'up') this.drawTravelerEquipment(ctx, a, travelerVisual, dx, dy, direction);
+      const travelerGearBehind = isTraveler && (travelerVisual.behind ?? direction === 'up');
+      if (travelerGearBehind) this.traveler.drawEquipment(ctx, a, travelerVisual, direction, travelerPose);
       ctx.save();
       if (a.facingLeft && !directional) {
         ctx.translate(dx + dw, dy);
@@ -4189,7 +4153,22 @@ class StarterWorldMap {
       const padX = kakashiAttack ? KAKASHI_FRAME_MARGIN.x * dw / 64
         : emiliaAttack ? EMILIA_FRAME_MARGIN.x * dw / 64 : brolyPad + gojoPad + sukunaPad;
       const padY = kakashiAttack ? KAKASHI_FRAME_MARGIN.y * dh / 96 : emiliaAttack ? EMILIA_FRAME_MARGIN.y * dh / 96 : 0;
-      ctx.drawImage(spr, -padX, -padY, dw + padX * 2, dh + padY * 2);
+      if (titanDetail) {
+        // Draw the Titan at display resolution while keeping the low-resolution
+        // layers before and after it in their existing depth order.
+        presentScene();
+        output.save();
+        output.setTransform(S, 0, 0, S, Math.round((dx - view.left) * S), Math.round((dy - view.top) * S));
+        output.globalAlpha = ctx.globalAlpha;
+        output.drawImage(spr, 0, 0, dw, dh * spr.height / EREN_TITAN_CELL.height);
+        output.restore();
+        ctx.save();
+        ctx.resetTransform();
+        ctx.clearRect(0, 0, this.vw, this.vh);
+        ctx.restore();
+      } else {
+        ctx.drawImage(spr, -padX, -padY, dw + padX * 2, dh + padY * 2);
+      }
       ctx.restore();
       ctx.globalAlpha = 1;
       if (susanoo) this.sasuke.drawWeapon(ctx, a.x, a.y, direction, sasukePose);
@@ -4207,6 +4186,7 @@ class StarterWorldMap {
       if (isHuTao && direction !== 'up') this.drawDirectionalPolearm(ctx, a, direction, huTaoPose, false, huTaoInfused);
       if (isFurina && direction !== 'up') this.drawFurinaWeapon(ctx, a, direction, furinaPose, pneuma);
       if (isFurina) this.drawFurinaArkhe(ctx, Math.round(a.x + 13), dy - 10, pneuma);
+      if (isTraveler && !travelerGearBehind) this.traveler.drawEquipment(ctx, a, travelerVisual, direction, travelerPose);
 
       // Tiny floating golden halo above Paimon
       if (a.kind === 'companion') {
@@ -4216,9 +4196,7 @@ class StarterWorldMap {
 
       // Draw Equipped Weapon in Player's Hand!
       if (a.kind === 'player') {
-        if (isTraveler) {
-          if (direction !== 'up') this.drawTravelerEquipment(ctx, a, travelerVisual, dx, dy, direction);
-        } else if (!isKakashi && !isRaiden && !isFurina && !isHuTao && !isNaruto && !isBroly && !isSukuna && !isSasuke && !isEmilia && !isFrieren && !isEren) {
+        if (!isTraveler && !isKakashi && !isRaiden && !isFurina && !isHuTao && !isNaruto && !isBroly && !isSukuna && !isSasuke && !isEmilia && !isFrieren && !isEren) {
           this.drawEquippedWeapon(ctx, a, dx, dy, dw, dh);
         }
 
@@ -4555,56 +4533,12 @@ class StarterWorldMap {
         ctx.arc(ef.x, ef.y, 5.5 * sc, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
+      } else if (ef.type === 'traveler_palm_release') {
+        drawTravelerPalmRelease(ctx, ef);
       } else if (ef.type === 'anemo_tornado') {
-        const spin = this.tick * 0.42;
-        const alpha = Math.min(1, ef.life / 25);
-        ctx.save();
-        ctx.globalAlpha = alpha * 0.92;
-
-        // Ground wind shockwave ring
-        ctx.strokeStyle = 'rgba(130, 255, 212, 0.55)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.ellipse(ef.x, ef.y + 2, 18 + Math.sin(spin) * 3, 6, 0, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Glowing central wind core
-        const grad = ctx.createLinearGradient(ef.x, ef.y + 2, ef.x, ef.y - 42);
-        grad.addColorStop(0, 'rgba(92, 242, 184, 0.65)');
-        grad.addColorStop(0.5, 'rgba(176, 255, 228, 0.45)');
-        grad.addColorStop(1, 'rgba(255, 255, 255, 0.15)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.moveTo(ef.x - 5, ef.y + 2);
-        ctx.lineTo(ef.x + 5, ef.y + 2);
-        ctx.lineTo(ef.x + 20, ef.y - 42);
-        ctx.lineTo(ef.x - 20, ef.y - 42);
-        ctx.closePath();
-        ctx.fill();
-
-        // 6 stacked swirling tornado rings
-        for (let ring = 0; ring < 6; ring++) {
-          const ry = ef.y - ring * 6.8;
-          const rw = 6 + ring * 3.2 + Math.sin(spin + ring * 0.9) * 2;
-          const rh = 3 + ring * 0.9;
-          const ox = Math.cos(spin + ring * 1.1) * (1.5 + ring * 0.35);
-          ctx.strokeStyle = ring % 2 === 0 ? '#5cf2b8' : '#e0fff4';
-          ctx.lineWidth = ring % 2 === 0 ? 2.4 : 1.6;
-          ctx.beginPath();
-          ctx.ellipse(ef.x + ox, ry, rw, rh, 0, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-
-        // Orbiting wind shards & leaves
-        for (let s = 0; s < 6; s++) {
-          const sa = spin * 1.25 + s * (Math.PI / 3);
-          const sy = ef.y - 6 - ((s * 6 + this.tick * 0.6) % 34);
-          const sr = 8 + ((ef.y - sy) / 34) * 14;
-          const sx = ef.x + Math.cos(sa) * sr;
-          ctx.fillStyle = s % 2 === 0 ? '#ffffff' : '#7bffcf';
-          ctx.fillRect(Math.round(sx - 1), Math.round(sy - 1), 3, 2);
-        }
-        ctx.restore();
+        drawTravelerTornado(ctx, ef);
+      } else if (ef.type === 'eren_impact' || ef.type === 'eren_transform' || ef.type === 'eren_steam') {
+        if (inView(ef.x, ef.y, 110)) drawErenEffect(ctx, ef);
       } else if (ef.type === 'nahida_camera_wave') {
         const p = 1 - ef.life / ef.maxLife;
         const sz = 24 + p * 80;
@@ -4786,9 +4720,9 @@ class StarterWorldMap {
     }
 
     ctx.restore();
-    ctx = this.ctx;
+    ctx = output;
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(this.sceneCanvas, 0, 0, this.canvas.width, this.canvas.height);
+    presentScene();
 
     // Keep text readable above the native pixel frame.
     for (const cd of chestCountdowns) {
@@ -5144,45 +5078,6 @@ class StarterWorldMap {
       ctx.rotate(-Math.PI / 4);
       ctx.drawImage(sprite, -7, -15, 23, 23);
     }
-    ctx.restore();
-  }
-
-  drawTravelerEquipment(ctx, actor, visual, dx, dy, direction) {
-    const palmX = dx + visual.gripX;
-    const palmY = dy + visual.gripY;
-    if (this.player.anemoPalmTimer > 0) {
-      const spin = this.tick * 0.48;
-      ctx.save();
-
-      ctx.fillStyle = 'rgba(92, 242, 184, 0.35)';
-      ctx.beginPath();
-      ctx.arc(palmX, palmY, 9, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#e0fff4';
-      ctx.beginPath();
-      ctx.arc(palmX, palmY, 3.2 + Math.sin(spin * 0.7) * 0.6, 0, Math.PI * 2);
-      ctx.fill();
-
-      for (let i = 0; i < 3; i++) {
-        const a0 = spin + i * ((Math.PI * 2) / 3);
-        const r = 5.5 + (i % 2) * 2.5;
-        ctx.strokeStyle = i === 0 ? '#ffffff' : '#5cf2b8';
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.arc(palmX, palmY, r, a0, a0 + Math.PI * 1.15);
-        ctx.stroke();
-      }
-      ctx.restore();
-      return;
-    }
-    const weapon = this.getEquippedWeapon(actor.charItem);
-    const sprite = getPixelSpriteCanvas(weapon.sprite, weapon);
-    ctx.save();
-    ctx.translate(palmX, palmY);
-    if (direction === 'left') ctx.scale(-1, 1);
-    ctx.rotate(visual.swordAngle);
-    ctx.drawImage(sprite, -3, -13, 16, 16);
     ctx.restore();
   }
 

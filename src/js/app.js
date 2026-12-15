@@ -996,6 +996,7 @@ class App {
     const sukuna = ch.id === 'sukuna' ? this.worldMap.sukuna : null;
     const sasuke = ch.id === 'sasuke' ? this.worldMap.sasuke : null;
     const emilia = ch.id === 'emilia' ? this.worldMap.emilia : null;
+    const eren = ch.id === 'eren' ? this.worldMap.eren : null;
     document.getElementById('skill-ca-label').textContent = kakashi
       ? (kakashi.showSusanoo ? (lang === 'vi' ? 'Trảm Kích (K)' : 'Blade Rush (K)') : 'Chidori (K)')
       : naruto ? (naruto.showSage ? (lang === 'vi' ? 'Bom Vĩ Thú (K)' : 'Beast Bomb (K)') : 'Rasengan (K)')
@@ -1004,6 +1005,7 @@ class App {
       : sukuna ? (lang === 'vi' ? 'Nhát Chém Thế Giới (K)' : 'World Slash (K)')
       : sasuke ? (sasuke.showSusanoo ? (lang === 'vi' ? 'Trảm Kích (K)' : 'Blade Wave (K)') : 'Chidori (K)')
       : emilia ? (lang === 'vi' ? 'Búa Băng (K)' : 'Ice Hammer (K)')
+      : eren ? (lang === 'vi' ? 'Đấm Hóa Cứng (K)' : 'Hardened Punch (K)')
       : ch.id === 'gojo' ? (lang === 'vi' ? 'Hắc Thiểm (K)' : 'Black Flash (K)')
       : ch.id === 'furina' ? `${lang === 'vi' ? 'Đổi' : 'Switch to'} ${p.furinaPneuma ? 'Ousia' : 'Pneuma'} (K)`
       : ch.id === 'hutao' && p.eTimer > 0 ? (lang === 'vi' ? 'Thương Hỏa (K)' : 'Pyro Thrust (K)')
@@ -1021,10 +1023,12 @@ class App {
       : sukuna ? sukuna.effects.some(effect => effect.action === 'skillE' && effect.profile)
       : kakashi ? kakashi.actions.some(effect => effect.profile && (effect.type === 'vortex' || effect.type === 'shuriken'))
       : naruto ? naruto.showSage || naruto.clones.some(clone => clone.profile)
-      : broly ? broly.showSuper : ch.id === 'nahida' ? p.nahidaHoldE :
+      : eren ? eren.castingPillar : broly ? broly.showSuper : ch.id === 'nahida' ? p.nahidaHoldE :
       p.eTimer > 0 || p.salonTimer > 0 || p.singerTimer > 0 || p.raidenEyeTimer > 0;
     eBtn.classList.toggle('active-infusion', eActive);
-    if (emilia) {
+    if (eren) {
+      eLbl.textContent = lang === 'vi' ? 'E: Cột Hóa Cứng' : 'E: Hardening Pillar';
+    } else if (emilia) {
       const time = emilia.guarding ? ` ${((emilia.guardEnd - this.worldMap.tick) / 60).toFixed(1)}s` : '';
       eLbl.textContent = `E: ${lang === 'vi' ? 'Khiên Băng' : 'Ice Shield'}${time}`;
     } else if (sasuke) {
@@ -1069,9 +1073,9 @@ class App {
     } else {
       eLbl.textContent = lang === 'vi' ? 'E: Kỹ Năng' : 'E: Skill';
     }
-    const transforming = (naruto?.sageTimer > 0 && !naruto.showSage) ||
+    const transforming = !!eren?.transforming || (naruto?.sageTimer > 0 && !naruto.showSage) ||
       (broly?.superTimer > 0 && !broly.showSuper);
-    eBtn.disabled = transforming || !!broly?.locksMovement;
+    eBtn.disabled = transforming || !!broly?.locksMovement || !!eren?.castingPillar;
 
     const qBtn = document.getElementById('btn-world-skill-q');
     const qLbl = document.getElementById('skill-q-label');
@@ -1081,10 +1085,14 @@ class App {
       : sukuna ? sukuna.domainTimer > 0
       : sasuke ? sasuke.susanooTimer > 0
       : emilia ? emilia.gardenTimer > 0
+      : eren ? eren.showTitan
       : ch.id === 'raiden' ? p.musouTimer > 0
       : p.fanfareTimer > 0 || p.nahidaShrineTimer > 0 || (ch.id === 'gojo' && (p.infiniteVoidTimer || 0) > 0);
     qBtn.classList.toggle('active-infusion', qActive);
-    if (emilia) {
+    if (eren) {
+      const time = eren.showTitan ? ` ${(eren.titanTimer / 60).toFixed(1)}s` : '';
+      qLbl.textContent = `Q: ${lang === 'vi' ? 'Titan Tiến Công' : 'Attack Titan'}${time}`;
+    } else if (emilia) {
       const time = emilia.gardenTimer > 0 ? ` ${(emilia.gardenTimer / 60).toFixed(1)}s` : '';
       qLbl.textContent = `Q: ${lang === 'vi' ? 'Kết Giới' : 'Icicle Line'}${time}`;
     } else if (sasuke) {
@@ -1131,7 +1139,7 @@ class App {
     } else {
       qLbl.textContent = lang === 'vi' ? 'Q: Nộ' : 'Q: Burst';
     }
-    qBtn.disabled = transforming ||
+    qBtn.disabled = transforming || !!eren?.showTitan || !!eren?.castingPillar ||
       (ch.id === 'gojo' && this.engine.getEquippedWeapon(ch)?.id !== 'six_eyes');
 
     const boss = this.worldMap.getActiveBoss();
