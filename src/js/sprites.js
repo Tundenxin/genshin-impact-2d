@@ -895,8 +895,6 @@ const CHAR_DESIGNS = {
   char_chevreuse:  { hair: '#b88ae6', hairHi: '#e2c9ff', skin: '#ffe2d6', eye: '#8a5cf6', outfit: '#38223d', trim: '#eb4d4b', hat: 'cap', longHair: true, aura: '#ff6b4a' },
   char_charlotte:  { hair: '#f5cc70', hairHi: '#fff0bd', skin: '#ffe4d8', eye: '#60a8ff', outfit: '#5c2633', trim: '#f2f2f2', hat: 'beret', bob: true, aura: '#8ce8ff' },
   char_traveler:   { hair: '#f5d466', hairHi: '#fff4b3', skin: '#ffe2d0', eye: '#f2c144', outfit: '#2b2838', trim: '#5cf2b8', hat: 'ahoge', shortHair: true, aura: '#5cf2b8' },
-  char_aether:     { hair: '#f2cd5c', hairHi: '#fff3a8', skin: '#ffe2cc', eye: '#e8a832', outfit: '#3b2824', trim: '#f2f2f2', hat: 'ahoge', braid: true, cropTop: true, capeColor: '#e8b948', aura: '#5cf2b8' },
-  char_lumine:     { hair: '#f7dc7e', hairHi: '#fff7c4', skin: '#ffe4d4', eye: '#e8a832', outfit: '#f4f7fc', trim: '#e6bd4c', hat: 'inteyvat', sideTail: true, dress: true, scarfColor: '#85c8ff', aura: '#5cf2b8' },
   npc_katheryne:   { hair: '#2e2438', hairHi: '#564766', skin: '#ffe2d4', eye: '#4cb87a', outfit: '#1c5c43', trim: '#f2d479', hat: 'ribbon', bob: true, aura: '#5cf2b8' },
   npc_paimon:      { hair: '#f4f6ff', hairHi: '#ffffff', skin: '#ffe6de', eye: '#4c7cff', outfit: '#f0f2ff', trim: '#ffd452', hat: 'hairpin', bob: true, aura: '#ffd452' },
   npc_venti:       { hair: '#1d2b3a', hairHi: '#48e0b8', skin: '#ffe4d6', eye: '#4ae3a8', outfit: '#287a5b', trim: '#ffffff', hat: 'beret', bob: true, aura: '#5cf2b8' },
@@ -977,95 +975,6 @@ function buildCustomPixelSprite(rows, palette) {
 }
 
 const CUSTOM_CHAR_SPRITES = {
-  char_aether: {
-    palette: {
-      O: '#1c172b', // Eastward deep indigo outline
-      H: '#f5dc96', // pale blonde hair
-      L: '#fff7d6', // hair highlight
-      D: '#d4b36a', // hair shadow
-      S: '#ffe4d4', // skin
-      E: '#b88c52', // warm amber/hazel eye
-      B: '#1c1a29', // pupil
-      W: '#f4f7ff', // white coat
-      V: '#d6e0f2', // coat shadow
-      U: '#2e64cc', // royal blue shoulder accent
-      C: '#63b3ff', // light blue crystal/feather
-      R: '#c88fb8', // lilac shoulder trim
-      N: '#1f2842', // dark navy inner vest
-      P: '#c4cad6', // light grey trousers
-      G: '#e6be5a', // gold trim
-      A: '#2b242c', // dark boots & gloves
-    },
-    rows: [
-      '.........OO.........',
-      '........OLHO........',
-      '......OOOHOOO.......',
-      '.....OHHLHHHHO......',
-      '....OHLLHHHHHHO.....',
-      '....OHHHDDHHHHHO....',
-      '....OHHOSSOHHHHO....',
-      '...OHHOSSSSOHHHHO...',
-      '...ODHOBSSBOHDO.....',
-      '...ODHOSESSESHDO....',
-      '....O.OSSSSSSO......',
-      '.......OOOOOO.......',
-      '....OORWWNNWWUUO....',
-      '...OWRWWNNNNWWCUO...',
-      '...OWW.ONWWVO.CCO...',
-      '...OWO.OWVVWO.OWO...',
-      '...OAO.OWWWWO.OAO...',
-      '....O..OWGGWO..O....',
-      '......OOWPPWOO......',
-      '......OOVPPVOO......',
-      '.....OOVP..PVOO.....',
-      '.....OGGO..OGGO.....',
-      '.....OAAO..OAAO.....',
-      '.....OOOO..OOOO.....'
-    ]
-  },
-  char_lumine: {
-    palette: {
-      O: '#1c172b', // Eastward deep indigo outline
-      H: '#f7e09e', // pale blonde hair
-      L: '#fff9db', // hair highlight
-      D: '#d6b66e', // hair shadow
-      S: '#ffe6d8', // skin
-      E: '#b88c52', // warm eye
-      B: '#1c1a29', // pupil
-      F: '#ffffff', // white flower & dress
-      R: '#d89ec4', // rose-lilac brooch/ribbon
-      W: '#f7f9ff', // white dress & sleeves
-      V: '#dce4f5', // dress shade
-      T: '#4a3530', // dark brown skirt hem & boots
-      G: '#e6be5a', // gold trim
-    },
-    rows: [
-      '........OOOO........',
-      '......OOHLLHOO......',
-      '.....OHLLHHHHHO.....',
-      '....OHLHHHHFFFO.....',
-      '....OHHHHHFRFFFO....',
-      '....OHHHDDHFFFO.....',
-      '...OHHHOSSOHHHO.....',
-      '...OHHOSSSSOHHHO....',
-      '...ODHOBSSSBODHO....',
-      '...ODHOSESSESODHO...',
-      '...OHDOSSSSSSODHO...',
-      '....OO.OSSSSO.OO....',
-      '......OOWRRWOO......',
-      '.....OWWWRWWWO......',
-      '....OWSOWWWWOSWO....',
-      '....OWOOWVVWOOWO....',
-      '.....O.OWWWWWO.O....',
-      '......OWWWWWWO......',
-      '.....OWWTGGTWWWO....',
-      '.....OGTTTTTTTTGO...',
-      '.....OSSO..OSSO.....',
-      '.....OGGO..OGGO.....',
-      '.....OTTO..OTTO.....',
-      '.....OOOO..OOOO.....'
-    ]
-  },
   char_gojo: {
     palette: {
       O: '#0f1018', // crisp black outline
@@ -1808,8 +1717,6 @@ const CHAR_STYLE_META = {
   char_hutao:  { hair: '#593832', hairSh: '#38211d', coat: '#24171c', hatTop: 0.25, faceTop: 0.32, faceBot: 0.50 },
   char_raiden: { hair: '#3c2463', hairSh: '#271645', coat: '#7249a8', hatTop: 0.14, faceTop: 0.25, faceBot: 0.45 },
   char_nahida: { hair: '#f7fcf2', hairSh: '#dcead4', coat: '#237538', hatTop: 0.16, faceTop: 0.25, faceBot: 0.44 },
-  char_aether: { hair: '#f5dc96', hairSh: '#d4b36a', coat: '#f4f7ff', hatTop: 0.18, faceTop: 0.28, faceBot: 0.46 },
-  char_lumine: { hair: '#f7e09e', hairSh: '#d6b66e', coat: '#f7f9ff', hatTop: 0.18, faceTop: 0.28, faceBot: 0.46 },
 };
 
 function getCharMeta(spriteKey) {
@@ -2318,6 +2225,7 @@ function getGojoFrame(direction = 'down', state = 'idle', tick = 0, unmasked = f
 }
 
 function getDirectionalCharFrame(spriteKey, dir = 'down', state = 'idle', tick = 0, pneuma = false) {
+  if (hasTravelerModel(spriteKey)) return getTravelerVisual(spriteKey, dir, state, tick).canvas;
   if (spriteKey === 'char_kakashi') return getKakashiFrame(dir, state, tick) || getSpriteCanvas('char_traveler');
   if (spriteKey === 'char_frieren') return getSheetCharacterFrame(frierenSheet, null, dir, state, tick) || getSpriteCanvas('char_traveler');
   if (spriteKey === 'char_emilia') {
@@ -2606,6 +2514,7 @@ const FURINA_GUEST_GRIDS = {
 };
 
 function getPixelSpriteCanvas(spriteKey, item = null) {
+  if (hasTravelerModel(spriteKey)) return getTravelerVisual(spriteKey).canvas;
   if (spriteKey === 'char_kakashi') return getKakashiFrame() || getPixelSpriteCanvas('char_traveler');
   if (spriteKey === 'char_frieren') return frierenSheet('down', 0) || getPixelSpriteCanvas('char_traveler');
   if (spriteKey === 'char_emilia') {

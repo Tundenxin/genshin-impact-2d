@@ -4016,6 +4016,7 @@ class StarterWorldMap {
       const isSasuke = a.sprite === 'char_sasuke';
       const isEmilia = a.sprite === 'char_emilia';
       const isFrieren = a.sprite === 'char_frieren';
+      const isTraveler = hasTravelerModel(a.sprite);
       const own = a.kind === 'player';
       const kakashiPose = own ? this.kakashi.pose : a.remote?.kakashiPose;
       const kakashiSusanoo = isKakashi && ((own ? this.kakashi.showSusanoo : a.remote?.kakashiSusanoo) ||
@@ -4040,8 +4041,9 @@ class StarterWorldMap {
       const musou = isRaiden && (own ? this.player.musouTimer > 0 : a.remote?.raidenMusou);
       let direction = a.facingDir;
       let spr = getSpriteCanvas(a.sprite);
+      let travelerVisual;
       const directional = isKakashi || isRaiden || isNahida || isFurina || isGojo || isHuTao || isNaruto ||
-        isBroly || isSukuna || isSasuke || isEmilia || isFrieren;
+        isBroly || isSukuna || isSasuke || isEmilia || isFrieren || isTraveler;
       if (directional) {
         const pose = isRaiden ? raidenPose : isNahida ? nahidaPose : isFurina ? furinaPose
           : isGojo ? gojoPose : isHuTao ? huTaoPose : isNaruto ? narutoPose : isBroly ? brolyPose
@@ -4066,12 +4068,27 @@ class StarterWorldMap {
         } else if (own ? this.player.moving : a.remote?.moving) {
           state = (own ? this.player.isRunning : a.remote.running) ? 'run' : 'walk';
         }
-        let sprKey = susanoo ? 'char_sasuke_susanoo' : brolySuper ? 'char_broly_super' : narutoSage ? 'char_naruto_sage' : a.sprite;
-        if (isGojo && (own ? this.getEquippedWeapon(a.charItem).id === 'six_eyes' : a.remote?.gojoUnmasked)) {
-          sprKey = 'char_gojo_unmasked';
+        if (isTraveler) {
+          if (own && this.player.anemoPalmTimer > 0) {
+            state = 'cast';
+            direction = this.player.facingLeft ? 'left' : 'right';
+            animTick = this.tick;
+          } else if (own && this.player.attackTimer > 0) {
+            state = 'attack';
+            animTick = 1 - this.player.attackTimer / this.player.attackDuration;
+          } else if (state === 'idle' || state === 'hit') {
+            animTick = this.tick;
+          }
+          travelerVisual = getTravelerVisual(a.sprite, direction, state, animTick);
+          spr = travelerVisual.canvas;
+        } else {
+          let sprKey = susanoo ? 'char_sasuke_susanoo' : brolySuper ? 'char_broly_super' : narutoSage ? 'char_naruto_sage' : a.sprite;
+          if (isGojo && (own ? this.getEquippedWeapon(a.charItem).id === 'six_eyes' : a.remote?.gojoUnmasked)) {
+            sprKey = 'char_gojo_unmasked';
+          }
+          spr = isKakashi ? (getKakashiFrame(direction, state, animTick, kakashiSusanoo) || spr)
+            : getDirectionalCharFrame(sprKey, direction, state, animTick, pneuma);
         }
-        spr = isKakashi ? (getKakashiFrame(direction, state, animTick, kakashiSusanoo) || spr)
-          : getDirectionalCharFrame(sprKey, direction, state, animTick, pneuma);
       } else if (isHumanActor) {
         let cState = 'idle';
         if (a.kind === 'player') {
@@ -4086,8 +4103,8 @@ class StarterWorldMap {
         spr = getDirectionalCharFrame(a.sprite, a.facingDir || 'down', cState, animTick);
       }
       const brolySize = brolySuper ? BROLY_SPRITE_SIZE.super : BROLY_SPRITE_SIZE.base;
-      const dw = isFrieren ? FRIEREN_SPRITE_SIZE.w : kakashiSusanoo ? KAKASHI_SUSANOO_SIZE.w : susanoo ? 50 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isBroly ? brolySize.w : isEmilia ? EMILIA_SPRITE_SIZE.w : isHuTao ? 28 : directional && !isNahida ? 24 : 22;
-      const dh = isFrieren ? FRIEREN_SPRITE_SIZE.h : kakashiSusanoo ? KAKASHI_SUSANOO_SIZE.h : susanoo ? 55 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 16 : isBroly ? brolySize.h : isEmilia ? EMILIA_SPRITE_SIZE.h : isHuTao ? 42 : isNahida ? 33 : directional ? 36 : 26;
+      const dw = isTraveler ? TRAVELER_SPRITE_SIZE.w : isFrieren ? FRIEREN_SPRITE_SIZE.w : kakashiSusanoo ? KAKASHI_SUSANOO_SIZE.w : susanoo ? 50 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isBroly ? brolySize.w : isEmilia ? EMILIA_SPRITE_SIZE.w : isHuTao ? 28 : directional && !isNahida ? 24 : 22;
+      const dh = isTraveler ? TRAVELER_SPRITE_SIZE.h : isFrieren ? FRIEREN_SPRITE_SIZE.h : kakashiSusanoo ? KAKASHI_SUSANOO_SIZE.h : susanoo ? 55 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 16 : isBroly ? brolySize.h : isEmilia ? EMILIA_SPRITE_SIZE.h : isHuTao ? 42 : isNahida ? 33 : directional ? 36 : 26;
       const preciseOrigin = isBroly || isEmilia || isGojo || isSukuna || isKakashi;
       const dx = preciseOrigin ? a.x - dw / 2 : Math.floor(a.x - dw / 2);
       const dy = preciseOrigin ? a.y - dh + 2 : Math.floor(a.y - dh + 2 + a.bob);
@@ -4154,6 +4171,7 @@ class StarterWorldMap {
       if (isGojo && direction === 'up') this.gojo.drawCharge(ctx, a.x, a.y, gojoPose);
       if (isSukuna && direction === 'up') drawSukunaAim(ctx, a.x, a.y, sukunaPose, this.tick);
       if (isKakashi && direction === 'up') drawKakashiCast(ctx, a, kakashiPose, this.tick);
+      if (isTraveler && own && direction === 'up') this.drawTravelerEquipment(ctx, a, travelerVisual, dx, dy, direction);
       ctx.save();
       if (a.facingLeft && !directional) {
         ctx.translate(dx + dw, dy);
@@ -4196,7 +4214,11 @@ class StarterWorldMap {
 
       // Draw Equipped Weapon in Player's Hand!
       if (a.kind === 'player') {
-        if (!isKakashi && !isRaiden && !isFurina && !isHuTao && !isNaruto && !isBroly && !isSukuna && !isSasuke && !isEmilia && !isFrieren) this.drawEquippedWeapon(ctx, a, dx, dy, dw, dh);
+        if (isTraveler) {
+          if (direction !== 'up') this.drawTravelerEquipment(ctx, a, travelerVisual, dx, dy, direction);
+        } else if (!isKakashi && !isRaiden && !isFurina && !isHuTao && !isNaruto && !isBroly && !isSukuna && !isSasuke && !isEmilia && !isFrieren) {
+          this.drawEquippedWeapon(ctx, a, dx, dy, dw, dh);
+        }
 
         // Mini Genshin-style vertical Stamina Bar beside player when not full
         if (this.player.stamina < this.player.maxStamina) {
@@ -5123,24 +5145,11 @@ class StarterWorldMap {
     ctx.restore();
   }
 
-  drawEquippedWeapon(ctx, actor, dx, dy, dw, dh) {
-    const wpn = this.getEquippedWeapon(actor.charItem);
-    const wSpr = getPixelSpriteCanvas(wpn.sprite, wpn);
-    const dir = actor.facingLeft ? -1 : 1;
-
-    // Traveler E (Palm Vortex Hold): hide weapon for 3s and show swirling circular Anemo vortex in extended hand
-    if ((this.player.anemoPalmTimer || 0) > 0 && (actor.charItem.id === 'aether' || actor.charItem.id === 'lumine')) {
-      const palmX = actor.x + dir * 11;
-      const palmY = dy + dh * 0.56;
+  drawTravelerEquipment(ctx, actor, visual, dx, dy, direction) {
+    const palmX = dx + visual.gripX;
+    const palmY = dy + visual.gripY;
+    if (this.player.anemoPalmTimer > 0) {
       const spin = this.tick * 0.48;
-
-      // Pixel arm reaching toward the vortex sphere
-      ctx.fillStyle = '#181424';
-      ctx.fillRect(Math.round(actor.x + dir * 5) - 1, Math.round(palmY) - 1, 5, 3);
-      ctx.fillStyle = '#ffe0cc';
-      ctx.fillRect(Math.round(actor.x + dir * 6), Math.round(palmY), 4, 2);
-
-      // Circular swirling Anemo vortex sphere
       ctx.save();
 
       ctx.fillStyle = 'rgba(92, 242, 184, 0.35)';
@@ -5165,6 +5174,20 @@ class StarterWorldMap {
       ctx.restore();
       return;
     }
+    const weapon = this.getEquippedWeapon(actor.charItem);
+    const sprite = getPixelSpriteCanvas(weapon.sprite, weapon);
+    ctx.save();
+    ctx.translate(palmX, palmY);
+    if (direction === 'left') ctx.scale(-1, 1);
+    ctx.rotate(visual.swordAngle);
+    ctx.drawImage(sprite, -3, -13, 16, 16);
+    ctx.restore();
+  }
+
+  drawEquippedWeapon(ctx, actor, dx, dy, dw, dh) {
+    const wpn = this.getEquippedWeapon(actor.charItem);
+    const wSpr = getPixelSpriteCanvas(wpn.sprite, wpn);
+    const dir = actor.facingLeft ? -1 : 1;
 
     // Gojo's arms are drawn with the sprite. Render the Infinity barrier here.
     if (actor.charItem.id === 'gojo') {
