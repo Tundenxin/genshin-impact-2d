@@ -126,7 +126,11 @@ class CoopManager {
   }
 
   getEndpoint() {
-    const configured = document.querySelector('meta[name="coop-server"]')?.content.trim();
+    const setting = document.querySelector('meta[name="coop-server"]');
+    const configured = setting?.content.trim();
+    if (!configured && setting?.dataset.external === 'true') {
+      throw new Error('Trang này chưa được nối với máy chủ tài khoản và Co-op.');
+    }
     const loopback = ['localhost', '127.0.0.1', '[::1]'];
     if (!configured && location.protocol !== 'https:' && !loopback.includes(location.hostname)) {
       throw new Error('Mở game qua HTTPS hoặc localhost để kết nối máy chủ.');
@@ -248,7 +252,17 @@ class CoopManager {
     return true;
   }
 
-  sendState(state) { this.broadcast({ type: 'state', ...state }); }
+  sendState(state) {
+    if (!this.connected) return;
+    const snapshot = JSON.stringify({ type: 'state', ...state });
+    const now = performance.now();
+    // Refresh idle players before remote avatars expire, without sending every idle frame.
+    if (snapshot === this.lastSnapshot && now - this.lastSnapshotAt < 3000) return;
+    if (this.socket?.readyState !== WebSocket.OPEN || this.socket.bufferedAmount > 32_768) return;
+    this.socket.send(snapshot);
+    this.lastSnapshot = snapshot;
+    this.lastSnapshotAt = now;
+  }
   sendAction(action, fields) { this.broadcast({ type: 'action', ...fields, action }); }
   sendChat(text) { return this.broadcast({ type: 'chat', text }); }
 
@@ -256,6 +270,7 @@ class CoopManager {
     const hadRoom = this.room !== null;
     this.room = null;
     this.selfId = null;
+    this.lastSnapshot = null;
     this.members.clear();
     if (hadRoom) this.callbacks.onRoomLeave?.();
     this.setStatus(status);

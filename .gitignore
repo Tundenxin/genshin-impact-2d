@@ -8,6 +8,7 @@ desktop.ini
 # Dependencies & Build
 node_modules/
 .vercel/
+.wrangler/
 dist/
 build/
 .data/

@@ -1,0 +1,16 @@
+name = "genshin-impact-2d-coop"
+main = "cloudflare-coop.mjs"
+compatibility_date = "2026-01-15"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[vars]
+COOP_ORIGINS = "https://genshin-impact-2d-pearl.vercel.app"
+
+[[durable_objects.bindings]]
+name = "COOP_LOBBY"
+class_name = "CoopLobby"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["CoopLobby"]

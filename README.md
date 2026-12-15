@@ -1,6 +1,6 @@
 # Genshin Impact 2D Pixel - Wish Simulator & Mondstadt
 
-Game **Genshin Impact 2D Pixel** chạy thuần HTML/CSS/JavaScript (không cần build step), triển khai trực tiếp lên **Vercel** hoặc **GitHub Pages**.
+Giao diện game **Genshin Impact 2D Pixel** dùng HTML, CSS và JavaScript. Máy chủ Node.js xử lý tài khoản, UID và Co-op.
 
 ## Cấu trúc dự án
 
@@ -82,8 +82,10 @@ Máy chủ xử lý đăng ký và đăng nhập cho cả trang game tĩnh. Tài
 
 Máy chủ lưu tài khoản và bộ đếm UID trong `.data/accounts.sqlite`. Trên máy chủ triển khai, đặt `ACCOUNTS_DB_PATH` trỏ tới ổ đĩa lưu lâu dài để giữ tài khoản và dãy UID qua các lần khởi động lại. Phòng Co-op kết thúc khi chủ phòng rời hoặc máy chủ khởi động lại.
 
-## Deploy trang game tĩnh lên Vercel
+## Tài khoản và Co-op trên Cloudflare Workers Free
 
-1. Đẩy mã nguồn lên GitHub.
-2. Truy cập [vercel.com/new](https://vercel.com/new), chọn repository vừa tạo.
-3. Framework Preset: **Other** (Static), Output Directory để mặc định (`.`), bấm **Deploy**.
+Trang game tiếp tục ở Vercel. Một Durable Object chạy đăng nhập và Co-op, đồng thời lưu tài khoản và dãy UID trong SQLite trên Cloudflare. Gói Workers Free có giới hạn sử dụng theo ngày. [Hạn mức Durable Objects](https://developers.cloudflare.com/durable-objects/platform/pricing/)
+
+1. Đăng nhập tài khoản Cloudflare dùng gói Workers Free bằng `npx wrangler login`, sau đó chạy `npx wrangler deploy`. Cấu hình `wrangler.toml` đã cho phép trang `https://genshin-impact-2d-pearl.vercel.app` tham gia. Đổi `COOP_ORIGINS` nếu dùng tên miền khác. [Hướng dẫn triển khai Durable Objects](https://developers.cloudflare.com/durable-objects/get-started/)
+2. Máy chủ của dự án là `genshin-impact-2d-coop.genshin-impact-2d.workers.dev`. Vercel chạy `npm run build`, dùng WebSocket của máy chủ này và xuất trang game vào `dist`. Nếu chuyển sang máy chủ khác, đặt biến Production `COOP_SERVER_URL` với giá trị `wss://<worker>.workers.dev/coop` rồi triển khai lại. [Biến môi trường Vercel](https://vercel.com/docs/environment-variables)
+3. Mở trang Vercel, đăng ký, tạo phòng và tìm UID bằng trình duyệt thứ hai. Cả nhóm dùng cùng địa chỉ game khi chơi khác mạng hoặc lúc máy của nhà phát triển tắt.

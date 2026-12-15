@@ -1,7 +1,5 @@
 const { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } = require('node:crypto');
-const { mkdirSync } = require('node:fs');
-const { dirname } = require('node:path');
-const { DatabaseSync } = require('node:sqlite');
+const { Buffer } = require('node:buffer');
 const { promisify } = require('node:util');
 
 const derivePassword = promisify(scrypt);
@@ -19,13 +17,10 @@ function publicAccount(account) {
 }
 
 class AccountStore {
-  constructor(path) {
-    mkdirSync(dirname(path), { recursive: true });
-    this.db = new DatabaseSync(path);
+  constructor(db, transaction) {
+    this.db = db;
+    this.transaction = transaction;
     this.db.exec(`
-      PRAGMA busy_timeout = 3000;
-      PRAGMA journal_mode = WAL;
-      PRAGMA foreign_keys = ON;
       CREATE TABLE IF NOT EXISTS accounts (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         username TEXT NOT NULL,
@@ -73,29 +68,21 @@ class AccountStore {
     const key = name.toLowerCase();
     if (type === 'auth_login') {
       const account = this.findAccount.get(key);
-      const candidate = await derivePassword(password, account?.password_salt ?? Buffer.alloc(16), 32);
-      if (!account || !timingSafeEqual(account.password_hash, candidate)) return { error: 'invalid_credentials' };
+      const salt = account ? Buffer.from(account.password_salt) : Buffer.alloc(16);
+      const candidate = await derivePassword(password, salt, 32);
+      if (!account || !timingSafeEqual(Buffer.from(account.password_hash), candidate)) return { error: 'invalid_credentials' };
       return { user: this.issueSession(account) };
     }
 
     if (this.findAccount.get(key)) return { error: 'username_taken' };
     const salt = randomBytes(16);
     const hash = await derivePassword(password, salt, 32);
-    this.db.exec('BEGIN IMMEDIATE');
-    try {
+    return this.transaction(() => {
       // Check again under the write lock so rejected requests never consume a UID.
-      if (this.findAccount.get(key)) {
-        this.db.exec('ROLLBACK');
-        return { error: 'username_taken' };
-      }
+      if (this.findAccount.get(key)) return { error: 'username_taken' };
       const account = this.insertAccount.get(name, key, salt, hash, randomUUID());
-      const user = this.issueSession(account);
-      this.db.exec('COMMIT');
-      return { user };
-    } catch (error) {
-      this.db.exec('ROLLBACK');
-      throw error;
-    }
+      return { user: this.issueSession(account) };
+    });
   }
 
   getSession(token) {
