@@ -156,7 +156,7 @@ class TravelerCombat {
     }
     const state = this.actionState(action, this.combo);
     const move = TRAVELER_MOVES[state];
-    this.pose = { state, start: world.tick, direction: p.facingDir, ch, weaponId: world.getEquippedWeapon(ch).id };
+    this.pose = { state, start: world.tick, direction: p.facingDir, axis: aim, ch, weaponId: world.getEquippedWeapon(ch).id };
     if (state === 'charged') {
       p.stamina -= 25;
       p.staminaRegenDelay = 45;
@@ -209,13 +209,15 @@ class TravelerCombat {
     const { state, direction, ch } = pose;
     const move = TRAVELER_MOVES[state];
     if (frame >= move.duration) return false;
-    const axis = getFacingAxis(direction);
+    const axis = pose.axis || getFacingAxis(direction);
     if (move.hits?.includes(frame)) {
       if (!visualOnly) this.strike(actor, pose, axis);
       return true;
     }
     if (state === 'palm' && frame >= 9 && frame <= move.release) {
-      const orb = getTravelerPalmOrb(actor, getTravelerVisual(ch.sprite, direction, state, frame), direction);
+      const orb = pose.axis
+        ? { x: actor.x + axis.x * 24, y: actor.y - 12 + axis.y * 24 }
+        : getTravelerPalmOrb(actor, getTravelerVisual(ch.sprite, direction, state, frame), direction);
       if (frame === move.release) {
         this.windImpact(orb.x, orb.y, 64);
         world.effects.push({ type: 'traveler_palm_release', x: orb.x, y: orb.y, direction, life: 16, maxLife: 16 });

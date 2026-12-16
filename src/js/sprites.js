@@ -1872,9 +1872,9 @@ function buildDirectionalCharFrame(spriteKey, dir, state, frameIdx) {
 }
 
 const suppliedPortraits = new Map();
-for (const id of ['raiden', 'nahida', 'furina', 'gojo', 'hutao', 'naruto', 'broly', 'sukuna', 'sasuke', 'emilia', 'frieren', 'eren', 'asuna']) {
+for (const id of ['raiden', 'nahida', 'furina', 'gojo', 'hutao', 'naruto', 'broly', 'sukuna', 'sasuke', 'emilia', 'frieren', 'eren', 'asuna', 'kaguya', 'aatrox', 'kirito']) {
   const image = new Image();
-  const ver = id === 'frieren' ? '?v=20261215c' : id === 'eren' ? '?v=20261215p' : id === 'asuna' ? '?v=20261216a' : '';
+  const ver = id === 'frieren' ? '?v=20261215c' : id === 'eren' ? '?v=20261215p' : id === 'asuna' ? '?v=20261216a' : id === 'kaguya' ? '?v=20261216o' : id === 'aatrox' ? '?v=20261216r' : id === 'kirito' ? '?v=20261216aa' : '';
   image.src = `assets/sheets/${id}-portrait.png${ver}`;
   suppliedPortraits.set(`char_${id}`, image);
 }
@@ -1906,7 +1906,7 @@ const sukunaSheet = loadDirectionalSheet('assets/sheets/sukuna.png');
 const sasukeSheet = loadDirectionalSheet('assets/sheets/sasuke.png');
 const susanooSheet = loadDirectionalSheet('assets/sheets/sasuke-susanoo.png?v=20261214m', false, { width: 88 });
 const emiliaSheet = loadDirectionalSheet('assets/sheets/emilia.png');
-const frierenSheet = loadDirectionalSheet('assets/sheets/frieren.png?v=20261215c', false, { width: 76 });
+const frierenSheet = loadDirectionalSheet('assets/sheets/frieren.png?v=20261216d', false, { width: 76 });
 const FRIEREN_SPRITE_SIZE = { w: 30, h: 38 };
 // Gojo's source has seven masked poses in the front and first profile row, and three open poses.
 // The back and second profile rows contain five poses per form.
@@ -2229,6 +2229,9 @@ function getDirectionalCharFrame(spriteKey, dir = 'down', state = 'idle', tick =
   if (hasTravelerModel(spriteKey)) return getTravelerVisual(spriteKey, dir, state, tick).canvas;
   if (spriteKey === 'char_kakashi') return getKakashiFrame(dir, state, tick) || getSpriteCanvas('char_traveler');
   if (spriteKey === 'char_frieren') return getFrierenFrame(dir, state, tick) || getSpriteCanvas('char_traveler');
+  if (spriteKey === 'char_kaguya') return getKaguyaFrame(dir, state, tick) || getSpriteCanvas('char_traveler');
+  if (spriteKey === 'char_aatrox') return getAatroxFrame(dir, state, tick, false) || getSpriteCanvas('char_traveler');
+  if (spriteKey === 'char_kirito') return getKiritoFrame(dir, state, tick) || getSpriteCanvas('char_traveler');
   if (spriteKey === 'char_eren') return getErenFrame(dir, state, tick) || getSpriteCanvas('char_traveler');
   if (spriteKey === 'char_asuna') return getAsunaFrame(dir, state, tick) || getSpriteCanvas('char_traveler');
   if (spriteKey === 'char_emilia') {
@@ -2520,6 +2523,9 @@ function getPixelSpriteCanvas(spriteKey, item = null) {
   if (hasTravelerModel(spriteKey)) return getTravelerVisual(spriteKey).canvas;
   if (spriteKey === 'char_kakashi') return getKakashiFrame() || getPixelSpriteCanvas('char_traveler');
   if (spriteKey === 'char_frieren') return frierenSheet('down', 0) || getPixelSpriteCanvas('char_traveler');
+  if (spriteKey === 'char_kaguya') return getKaguyaFrame('down', 'idle', 0) || getPixelSpriteCanvas('char_traveler');
+  if (spriteKey === 'char_aatrox') return getAatroxFrame('down', 'idle', 0, false) || getPixelSpriteCanvas('char_traveler');
+  if (spriteKey === 'char_kirito') return getKiritoFrame('down', 'idle', 0) || getPixelSpriteCanvas('char_traveler');
   if (spriteKey === 'char_eren') return erenSheet('down', 0) || getPixelSpriteCanvas('char_traveler');
   if (spriteKey === 'char_asuna') return asunaSheet('down', 0) || getPixelSpriteCanvas('char_traveler');
   if (spriteKey === 'char_emilia') {

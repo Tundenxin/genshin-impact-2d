@@ -120,6 +120,24 @@ const ITEMS = {
     quoteVi: 'Hãy cùng nhau sống sót và phá đảo thế giới này!',
     quoteEn: 'Let us survive and clear this world together!'
   },
+  kaguya: {
+    id: 'kaguya', name: 'Kaguya Otsutsuki', titleVi: 'Thủy Tổ Chakra', titleEn: 'Progenitor of Chakra',
+    rarity: 5, type: 'character', element: 'electro', weaponType: 'catalyst', sprite: 'char_kaguya', crossover: true,
+    quoteVi: 'Mọi chakra trên thế gian này đều thuộc về ta.',
+    quoteEn: 'All chakra in this world belongs to me.'
+  },
+  aatrox: {
+    id: 'aatrox', name: 'Aatrox', titleVi: 'Quỷ Kiếm Darkin', titleEn: 'The Darkin Blade',
+    rarity: 5, type: 'character', element: 'pyro', weaponType: 'claymore', sprite: 'char_aatrox', crossover: true,
+    quoteVi: 'Ta không phải kẻ thù của ngươi. Ta là KẺ THÙ CỦA THẾ GIỚI!',
+    quoteEn: 'I am not your enemy. I am THE enemy!'
+  },
+  kirito: {
+    id: 'kirito', name: 'Kirito', titleVi: 'Hắc Kiếm Sĩ', titleEn: 'The Black Swordsman',
+    rarity: 5, type: 'character', element: 'electro', weaponType: 'sword', sprite: 'char_kirito', crossover: true,
+    quoteVi: 'Starburst Stream! Nhanh hơn nữa… vượt qua giới hạn hệ thống!',
+    quoteEn: 'Starburst Stream! Faster… push past the system limits!'
+  },
 
   // === 5-STAR STANDARD CHARACTERS ===
   diluc: {
@@ -749,7 +767,7 @@ const MATERIALS = {
     nameEn: 'Chaos Core',
     rarity: 4,
     sprite: 'mat_core',
-    descVi: 'Linh kiện quý hiếm rơi ra khi hạ Boss Thủ Vệ Di Tích.',
-    descEn: 'Dropped by Ruin Guard Boss.'
+    descVi: 'Linh kiện quý hiếm rơi ra khi hạ Boss Lãnh Chúa Kobold Illfang.',
+    descEn: 'Dropped by Illfang the Kobold Lord Boss.'
   }
 };

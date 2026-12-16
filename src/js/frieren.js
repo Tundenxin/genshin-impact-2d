@@ -9,6 +9,7 @@ const FRIEREN_MOVES = {
 const FRIEREN_BARRIER_DURATION = 6 * 60;
 const FRIEREN_MANA_RELEASE_DURATION = 8 * 60;
 const FRIEREN_CAST_FRAMES = new Map();
+const FRIEREN_STAFFLESS_BODIES = new Map();
 
 class FrierenCombat {
   constructor(world) {
@@ -58,7 +59,8 @@ class FrierenCombat {
 
   staffOrigin(axis) {
     const p = this.world.player;
-    return { x: p.x + axis.x * 18, y: p.y - 16 + axis.y * 12 };
+    const offsetY = axis.y > 0 ? axis.y * 22 : axis.y * 20;
+    return { x: p.x + axis.x * 20, y: p.y - 16 + offsetY };
   }
 
   // Normal Attack: Smooth Zoltraak (Ordinary Offensive Magic) — 3-hit combo ending in 3-circle Volley
@@ -416,37 +418,39 @@ function drawFrierenStaff(ctx, handX, handY, staffAngle, glowColor, intensity) {
   ctx.save();
   ctx.translate(handX, handY);
   ctx.rotate(staffAngle);
-  // Staff shaft (crimson-red with dark pixel outline)
+  // Staff shaft (bold crimson-red with crisp dark pixel outline so it stays clearly visible at 0.4x scale)
   ctx.fillStyle = '#241418';
-  ctx.fillRect(-13, -2, 34, 4);
-  ctx.fillStyle = '#b52a36';
-  ctx.fillRect(-12, -1, 32, 2);
-  ctx.fillStyle = '#e8be5a';
-  ctx.fillRect(-12, -1, 3, 2);
-  ctx.fillRect(14, -2, 3, 4);
+  ctx.fillRect(-14, -3, 36, 6);
+  ctx.fillStyle = '#c42d3b';
+  ctx.fillRect(-13, -1.7, 34, 3.4);
+  ctx.fillStyle = '#f0c864';
+  ctx.fillRect(-13, -2, 3.5, 4);
+  ctx.fillRect(14, -2.6, 3.5, 5.2);
   // Iconic golden ring crescent + crimson orb at staff tip
   ctx.strokeStyle = '#241418';
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 5.2;
   ctx.beginPath();
-  ctx.arc(23, 0, 6.2, -2.4, 2.4);
+  ctx.arc(24, 0, 7.0, -2.4, 2.4);
   ctx.stroke();
-  ctx.strokeStyle = '#f2c968';
-  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = '#f5ce6b';
+  ctx.lineWidth = 3.0;
   ctx.beginPath();
-  ctx.arc(23, 0, 6.2, -2.35, 2.35);
+  ctx.arc(24, 0, 7.0, -2.35, 2.35);
   ctx.stroke();
   // Red decorative tassels below ring
-  ctx.fillStyle = '#c92e3b';
-  ctx.fillRect(15, 2, 2, 5);
-  ctx.fillRect(18, 2, 2, 4);
+  ctx.fillStyle = '#241418';
+  ctx.fillRect(14, 2, 7, 7);
+  ctx.fillStyle = '#d1303f';
+  ctx.fillRect(15, 3, 2, 5);
+  ctx.fillRect(18, 3, 2, 4);
   // Glowing ruby orb
-  ctx.fillStyle = '#d92638';
+  ctx.fillStyle = '#e0283b';
   ctx.beginPath();
-  ctx.arc(23, 0, 3.3, 0, Math.PI * 2);
+  ctx.arc(24, 0, 3.8, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#ff9aa8';
   ctx.beginPath();
-  ctx.arc(22, -1, 1.3, 0, Math.PI * 2);
+  ctx.arc(23, -1, 1.4, 0, Math.PI * 2);
   ctx.fill();
   // Active spell mana glow at the staff orb
   if (intensity > 0.1) {
@@ -454,14 +458,109 @@ function drawFrierenStaff(ctx, handX, handY, staffAngle, glowColor, intensity) {
     ctx.globalAlpha = Math.min(0.95, intensity * 0.85);
     ctx.fillStyle = glowColor;
     ctx.beginPath();
-    ctx.arc(23, 0, 5.5 + intensity * 4.5, 0, Math.PI * 2);
+    ctx.arc(24, 0, 6.0 + intensity * 4.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(23, 0, 2.6 + intensity * 1.4, 0, Math.PI * 2);
+    ctx.arc(24, 0, 2.8 + intensity * 1.4, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
+}
+
+function getFrierenStafflessBody(base, direction) {
+  if (FRIEREN_STAFFLESS_BODIES.has(direction)) return FRIEREN_STAFFLESS_BODIES.get(direction);
+  const w = base.width, h = base.height;
+  const body = makePixelCanvas(w, h);
+  const bctx = body.getContext('2d');
+  bctx.drawImage(base, 0, 0);
+  const img = bctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  const removed = new Uint8Array(w * h);
+
+  const inStaffZone = (x) => (direction === 'left' ? x <= 20 : direction === 'right' ? x >= 55 : x >= 53);
+  const isKeepBodyPixel = (r, g, b, a) => {
+    if (a < 64) return false;
+    // Silvery-white/lavender hair, white cloak, or warm peach skin
+    const isWhiteOrHair = r > 135 && g > 130 && b > 135 && Math.abs(r - b) < 42;
+    const isSkin = r > 190 && g > 150 && b > 120;
+    return isWhiteOrHair || isSkin;
+  };
+
+  // Pass 1: remove ONLY crimson staff shaft/orb/tassels and top/bottom gold staff ring inside staff zone
+  for (let y = 4; y < h - 4; y++) {
+    for (let x = 0; x < w; x++) {
+      if (!inStaffZone(x)) continue;
+      const idx = (y * w + x) * 4;
+      const a = d[idx + 3];
+      if (a < 32) continue;
+      const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+      const isRedStaff = r > 85 && r > g + 22 && r > b + 22 && !(r > 195 && g > 150 && b > 125);
+      const isGoldStaff = (y <= 46 || y >= 72) && r > 130 && g > 90 && b < 115 && (r - b) > 42;
+      if (isRedStaff || isGoldStaff) {
+        d[idx + 3] = 0;
+        removed[y * w + x] = 1;
+      }
+    }
+  }
+
+  // Pass 2: remove 1px dark outline pixels belonging ONLY to the removed staff (never touching hair/skin/cloak)
+  for (let pass = 0; pass < 2; pass++) {
+    const next = [];
+    for (let y = 5; y < h - 5; y++) {
+      for (let x = 1; x < w - 1; x++) {
+        if (!inStaffZone(x)) continue;
+        const i = y * w + x;
+        const idx = i * 4;
+        if (d[idx + 3] < 32) continue;
+        const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+        if (r > 95 || g > 95 || b > 95) continue;
+        let touchesRemoved = false;
+        let touchesBody = false;
+        for (const [ox, oy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]) {
+          const ni = (y + oy) * w + (x + ox);
+          if (removed[ni]) touchesRemoved = true;
+          const nidx = ni * 4;
+          if (isKeepBodyPixel(d[nidx], d[nidx + 1], d[nidx + 2], d[nidx + 3])) touchesBody = true;
+        }
+        if (touchesRemoved && !touchesBody) next.push(i);
+      }
+    }
+    for (const i of next) {
+      d[i * 4 + 3] = 0;
+      removed[i] = 1;
+    }
+  }
+
+  // Pass 3: for down/up poses, mirror the intact left twin-tail into any gap left behind by the removed staff
+  if (direction === 'down' || direction === 'up') {
+    const cx = 36;
+    for (let y = 6; y <= 58; y++) {
+      const maxSrcX = y < 24 ? 24 : y < 36 ? 15 : 18;
+      for (let x = 2; x <= maxSrcX; x++) {
+        const sidx = (y * w + x) * 4;
+        const sa = d[sidx + 3];
+        if (sa < 64) continue;
+        const sr = d[sidx], sg = d[sidx + 1], sb = d[sidx + 2];
+        const isSkin = sr > 195 && sg > 140 && sb > 110 && (sr - sb) > 35;
+        const isGold = sr > 165 && sg > 125 && sb < 115 && (sr - sb) > 45;
+        if (isSkin || isGold) continue;
+        const mx = 2 * cx - x;
+        if (mx < 0 || mx >= w) continue;
+        const didx = (y * w + mx) * 4;
+        if (d[didx + 3] < 64) {
+          d[didx] = sr;
+          d[didx + 1] = sg;
+          d[didx + 2] = sb;
+          d[didx + 3] = sa;
+        }
+      }
+    }
+  }
+
+  bctx.putImageData(img, 0, 0);
+  FRIEREN_STAFFLESS_BODIES.set(direction, body);
+  return body;
 }
 
 function getFrierenFrame(direction = 'down', state = 'idle', tick = 0) {
@@ -485,18 +584,8 @@ function getFrierenFrame(direction = 'down', state = 'idle', tick = 0) {
     : Math.max(0.25, 1 - Math.max(0, step - move.impact - (isUlt ? 18 : 4)) / Math.max(1, move.duration - move.impact - 4));
   const glow = Math.min(1, extend * 1.15);
 
-  // Cleanly remove ONLY the resting vertical staff outside Frieren's body/cloak
-  const body = makePixelCanvas(base.width, base.height);
-  const bctx = body.getContext('2d');
-  bctx.drawImage(base, 0, 0);
-  bctx.globalCompositeOperation = 'destination-out';
-  if (direction === 'left') {
-    bctx.fillRect(0, 8, 24, 84);
-  } else if (direction === 'right') {
-    bctx.fillRect(52, 8, 24, 84);
-  } else {
-    bctx.fillRect(54, 6, 22, 86);
-  }
+  // Surgical color-aware staff removal preserves 100% of hair, face, twin-tails, and cloak
+  const body = getFrierenStafflessBody(base, direction);
 
   // Smoothly compute shoulder, wrist/hand, and forward-pointing staff angle
   let shX, shY, handX, handY, staffAngle;
@@ -514,15 +603,15 @@ function getFrierenFrame(direction = 'down', state = 'idle', tick = 0) {
     handY = shY + (isUlt ? -4 * extend : 1 - 2 * extend);
     staffAngle = isUlt ? (step < 16 ? -0.36 * extend : -0.08) : 0;
   } else if (direction === 'up') {
-    shX = ox + 50; shY = 54 + bobY;
-    handX = shX + 5 + 3 * extend;
-    handY = shY - (6 + 10 * extend);
-    staffAngle = -Math.PI / 2 + 0.16;
+    shX = ox + 49; shY = 54 + bobY;
+    handX = ox + 60 + 4 * extend;
+    handY = 46 - 8 * extend + bobY;
+    staffAngle = -Math.PI / 2 + 0.34;
   } else {
-    shX = ox + 50; shY = 56 + bobY;
-    handX = shX + 4 + 3 * extend;
-    handY = shY + (4 + 8 * extend);
-    staffAngle = Math.PI / 2 - 0.18;
+    shX = ox + 49; shY = 56 + bobY;
+    handX = ox + 59 + 4 * extend;
+    handY = 58 + 5 * extend + bobY;
+    staffAngle = Math.PI / 2 - 0.36;
   }
 
   const drawCastArmAndStaff = () => {
@@ -551,9 +640,8 @@ function getFrierenFrame(direction = 'down', state = 'idle', tick = 0) {
     ctx.fillRect(Math.round(handX) - 2, Math.round(handY) - 2, 4, 4);
   };
 
-  if (direction === 'up') drawCastArmAndStaff();
   ctx.drawImage(body, ox + leanX, bobY);
-  if (direction !== 'up') drawCastArmAndStaff();
+  drawCastArmAndStaff();
 
   FRIEREN_CAST_FRAMES.set(key, frame);
   return frame;

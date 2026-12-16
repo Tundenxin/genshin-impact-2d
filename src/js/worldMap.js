@@ -39,96 +39,153 @@ const DOMAIN_MINIMAP = { '#': '#555577', p: '#73789a', L: '#b5a577' };
 const MAP_DEFINITIONS = {
   mondstadt: {
     id: 'mondstadt',
-    nameVi: 'THÀNH MONDSTADT',
-    nameEn: 'MONDSTADT CITY',
-    grid: MONDSTADT_GRID,
-    solidTiles: MONDSTADT_SOLIDS,
-    minimap: MONDSTADT_MINIMAP,
-    spawn: MONDSTADT_SPAWN,
+    isCustomRealm: true,
+    nameVi: 'VƯƠNG QUỐC AETHERIA',
+    nameEn: 'AETHERIA',
+    grid: AETHERIA_GRID,
+    solidTiles: AETHERIA_SOLIDS,
+    minimap: AETHERIA_MINIMAP,
+    spawn: AETHERIA_SPAWN,
     portals: [
       {
-        id: 'wp_plaza',
-        x: 28.5 * 16,
-        y: 16.5 * 16,
+        id: 'wp_aetheria_east',
+        kind: 'waypoint',
+        x: 65.5 * 16,
+        y: 26.5 * 16,
         targetMap: 'mondstadt',
-        targetX: MONDSTADT_LANDING.x,
-        targetY: MONDSTADT_LANDING.y,
-        labelVi: 'Trụ Dịch Chuyển → Khu Phiêu Lưu (F)',
-        labelEn: 'Waypoint → Adventure Zone (F)'
-      },
-      {
-        id: 'wp_south',
-        x: 31.5 * 16,
-        y: 37.5 * 16,
-        targetMap: 'mondstadt',
-        targetX: MONDSTADT_SPAWN.x,
-        targetY: MONDSTADT_SPAWN.y,
-        labelVi: 'Trụ Dịch Chuyển → Quảng Trường (F)',
-        labelEn: 'Waypoint → City Plaza (F)'
-      },
-      {
-        id: 'wp_valley',
-        x: 24.5 * 16,
-        y: 52.5 * 16,
-        targetMap: 'mondstadt',
-        targetX: 13.5 * 16,
-        targetY: 64.5 * 16,
-        labelVi: 'Trụ Dịch Chuyển → Thung Lũng Gió Bạc (F)',
-        labelEn: 'Waypoint → Silverwind Valley (F)'
-      },
-      {
-        id: 'wp_valley_return',
-        x: 11.5 * 16,
-        y: 64.5 * 16,
-        targetMap: 'mondstadt',
-        targetX: 24.5 * 16,
-        targetY: 50.5 * 16,
-        labelVi: 'Trụ Dịch Chuyển → Bờ Nam Mondstadt (F)',
-        labelEn: 'Waypoint → Mondstadt South Shore (F)'
+        nameVi: 'Đền Cổ Phương Đông (Aetheria)',
+        nameEn: 'Eastern Temple Approach (Aetheria)',
+        labelVi: 'Điểm Dịch Chuyển: Đền Cổ Phương Đông (F)',
+        labelEn: 'Waypoint: Eastern Temple Approach (F)'
       },
       {
         id: 'to_domain',
         kind: 'domain_gate',
-        x: 12.5 * 16,
-        y: 43.5 * 16,
+        x: 53.5 * 16,
+        y: 17.5 * 16,
         targetMap: 'domain',
         targetX: 12.0 * 16,
         targetY: 13.5 * 16,
         labelVi: 'Bí Cảnh Thánh Di Vật (F)',
         labelEn: 'Artifact Domain (F)'
+      },
+      {
+        id: 'portal_aetheria_to_frostvale',
+        kind: 'realm_portal',
+        x: 66.5 * 16,
+        y: 15.5 * 16,
+        targetMap: 'frostvale',
+        targetX: FROSTVALE_SPAWN.x,
+        targetY: FROSTVALE_SPAWN.y,
+        labelVi: 'Cổng Chuyển Vùng → Frostvale (F)',
+        labelEn: 'Realm Portal → Frostvale (F)'
       }
     ],
     chests: [
-      { id: 'm1', tier: 'wood',   tx: 8,  ty: 12, opened: false },
-      { id: 'm2', tier: 'wood',   tx: 45, ty: 22, opened: false },
-      { id: 'm3', tier: 'silver', tx: 40, ty: 10, opened: false },
-      { id: 'm4', tier: 'wood',   tx: 8,  ty: 45, opened: false },
-      { id: 'm5', tier: 'silver', tx: 45, ty: 49, opened: false },
-      ...MONDSTADT_VALLEY_CHESTS
+      { id: 'ae1', tier: 'wood', tx: 16, ty: 17, opened: false },
+      { id: 'ae2', tier: 'silver', tx: 36, ty: 14, opened: false },
+      { id: 'ae3', tier: 'wood', tx: 19, ty: 56, opened: false },
+      { id: 'ae4', tier: 'silver', tx: 57, ty: 38, opened: false },
+      { id: 'ae5', tier: 'silver', tx: 71, ty: 20, opened: false }
     ],
     npcs: [
-      { id: 'katheryne', sprite: 'npc_katheryne', tx: 23, ty: 19, nameVi: 'Katheryne', nameEn: 'Katheryne' },
-      { id: 'jean',   sprite: 'char_jean',  tx: 10, ty: 24, nameVi: 'Đội Trưởng Jean', nameEn: 'Acting Grand Master Jean' },
-      { id: 'venti',  sprite: 'npc_venti',  tx: 38, ty: 12, nameVi: 'Venti', nameEn: 'Venti' },
-      { id: 'timmie', sprite: 'npc_timmie', tx: 34, ty: 32, nameVi: 'Timmie', nameEn: 'Timmie' },
-      { id: 'valley_bennett', sprite: 'char_bennett', tx: 11, ty: 62, nameVi: 'Bennett', nameEn: 'Bennett' }
+      { id: 'katheryne', role: 'quest', sprite: 'npc_katheryne', tx: 22, ty: 27, homeTx: 23, homeTy: 25, route: [[22, 27], [26, 27], [26, 30], [22, 30]], nameVi: 'Katheryne', nameEn: 'Katheryne' },
+      { id: 'jean', role: 'guard', keepAtNight: true, sprite: 'char_jean', tx: 24, ty: 36, homeTx: 24, homeTy: 25, route: [[18, 36], [30, 36], [30, 27], [18, 27]], nameVi: 'Đội Trưởng Jean', nameEn: 'Commander Jean' },
+      { id: 'venti', role: 'citizen', sprite: 'npc_venti', tx: 27, ty: 31, homeTx: 16, homeTy: 26, route: [[27, 31], [21, 34], [25, 34], [28, 30]], nameVi: 'Venti', nameEn: 'Venti' },
+      { id: 'timmie', role: 'citizen', sprite: 'npc_timmie', tx: 37, ty: 30, homeTx: 31, homeTy: 31, route: [[36, 30], [42, 30], [38, 30]], nameVi: 'Timmie', nameEn: 'Timmie' },
+      { id: 'valley_bennett', role: 'citizen', sprite: 'char_bennett', tx: 22, ty: 50, homeTx: 18, homeTy: 54, route: [[20, 50], [26, 50], [23, 53]], nameVi: 'Bennett', nameEn: 'Bennett' },
+      { id: 'ae_guard_east', role: 'guard', keepAtNight: true, sprite: 'char_jean', tx: 46, ty: 30, route: [[44, 30], [52, 30]], nameVi: 'Lính Gác Aetheria', nameEn: 'Aetheria Guard', dialogueVi: 'Lính Gác: "Đi thẳng về hướng đông bắc qua cầu đá là tới Cổng Chuyển Vùng sang Frostvale. Ban đêm rừng có Bóng Đêm xuất hiện, hãy cẩn thận!"', dialogueEn: 'Guard: "Follow the northeastern road past the bridge to reach the Frostvale Portal. Beware of Nightstalkers after dark!"' }
     ],
-    wishShrine: { id: 'paimon', tx: 35, ty: 11 },
+    wishShrine: { id: 'paimon', tx: 24, ty: 25 },
     enemies: [
-      { id: 'md_dummy', kind: 'dummy', sprite: 'dummy_target', nameVi: 'Bù Nhìn Kỵ Sĩ', nameEn: 'Knight Dummy', elementAura: null, x: 10.5 * 16, y: 23.5 * 16, homeX: 10.5 * 16, homeY: 23.5 * 16, hp: 1000000, maxHp: 1000000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 0 },
-      { id: 'md_slime_h', kind: 'slime', sprite: 'slime_hydro', nameVi: 'Slime Thủy', nameEn: 'Hydro Slime', elementAura: 'hydro', x: 27.5 * 16, y: 43.5 * 16, homeX: 27.5 * 16, homeY: 43.5 * 16, hp: 65000, maxHp: 65000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 20 },
-      { id: 'md_slime_c', kind: 'slime', sprite: 'slime_cryo', nameVi: 'Slime Băng', nameEn: 'Cryo Slime', elementAura: 'cryo', x: 20.5 * 16, y: 47.5 * 16, homeX: 20.5 * 16, homeY: 47.5 * 16, hp: 65000, maxHp: 65000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 20 },
-
-      // The lower mainland holds the combat routes and the Ruin Guard arena.
-      { id: 'adv_boss', kind: 'boss', sprite: 'boss_ruin_guard', nameVi: 'Thủ Vệ Di Tích (BOSS)', nameEn: 'Ruin Guard (BOSS)', elementAura: null, ...MONDSTADT_ARENA, homeX: MONDSTADT_ARENA.x, homeY: MONDSTADT_ARENA.y, hp: 1500000, maxHp: 1500000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 500, aiTimer: 0, spinTimer: 0 },
-      { id: 'adv_hili', kind: 'mob', sprite: 'mob_hilichurl', nameVi: 'Hilichurl', nameEn: 'Hilichurl', elementAura: null, x: 21.5 * 16, y: 39.5 * 16, homeX: 21.5 * 16, homeY: 39.5 * 16, hp: 55000, maxHp: 55000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 30, aiTimer: 20 },
-      { id: 'adv_elec', kind: 'slime', sprite: 'mob_slime_electro', nameVi: 'Slime Lôi', nameEn: 'Electro Slime', elementAura: 'electro', x: 40.5 * 16, y: 38.5 * 16, homeX: 40.5 * 16, homeY: 38.5 * 16, hp: 65000, maxHp: 65000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 30, aiTimer: 40 },
-      { id: 'adv_pyro', kind: 'slime', sprite: 'mob_slime_pyro', nameVi: 'Slime Hỏa', nameEn: 'Pyro Slime', elementAura: 'pyro', x: 10.5 * 16, y: 50.5 * 16, homeX: 10.5 * 16, homeY: 50.5 * 16, hp: 65000, maxHp: 65000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 30, aiTimer: 60 },
-      { id: 'adv_abyss', kind: 'mob', sprite: 'mob_abyss_mage', nameVi: 'Pháp Sư Vực Sâu', nameEn: 'Hydro Abyss Mage', elementAura: 'hydro', x: 25.5 * 16, y: 49.5 * 16, homeX: 25.5 * 16, homeY: 49.5 * 16, hp: 90000, maxHp: 90000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 50, aiTimer: 80 },
-      ...MONDSTADT_VALLEY_ENEMIES.map(({ tx, ty, hp, ...enemy }, index) => {
-        const x = (tx + 0.5) * 16, y = (ty + 0.5) * 16;
-        return { x, y, homeX: x, homeY: y, hp, maxHp: hp, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, aiTimer: index * 20, ...enemy };
-      })
+      { id: 'md_dummy', kind: 'dummy', sprite: 'dummy_target', nameVi: 'Bù Nhìn Kỵ Sĩ', nameEn: 'Knight Dummy', elementAura: null, x: 18.5 * 16, y: 37.5 * 16, homeX: 18.5 * 16, homeY: 37.5 * 16, hp: 1000000, maxHp: 1000000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 0 },
+      createIllfangBossEntity(AETHERIA_ARENA),
+      createRealmMob('ae_treant1', 'mob_treant', 28, 46),
+      createRealmMob('ae_treant2', 'mob_treant', 47, 41),
+      createRealmMob('ae_boar1', 'mob_boar', 18, 46),
+      createRealmMob('ae_boar2', 'mob_boar', 53, 35),
+      createRealmMob('ae_wisp1', 'mob_wisp', 48, 22),
+      createRealmMob('ae_wisp2', 'mob_wisp', 60, 25),
+      createRealmMob('ae_sentinel1', 'mob_ruin_sentinel', 56, 44),
+      createRealmMob('ae_sentinel2', 'mob_ruin_sentinel', 62, 34),
+      createRealmMob('ae_stalker1', 'mob_night_stalker', 50, 48),
+      createRealmMob('ae_stalker2', 'mob_night_stalker', 62, 22)
+    ]
+  },
+  frostvale: {
+    id: 'frostvale',
+    isCustomRealm: true,
+    nameVi: 'LÃNH THỔ FROSTVALE',
+    nameEn: 'FROSTVALE',
+    grid: FROSTVALE_GRID,
+    solidTiles: FROSTVALE_SOLIDS,
+    minimap: FROSTVALE_MINIMAP,
+    spawn: FROSTVALE_SPAWN,
+    portals: [
+      { id: 'wp_frostvale_pass', kind: 'waypoint', x: 67.5 * 16, y: 30.5 * 16, targetMap: 'frostvale', nameVi: 'Đèo Băng Phương Đông (Frostvale)', nameEn: 'Eastern Glacial Pass (Frostvale)', labelVi: 'Điểm Dịch Chuyển: Đèo Băng Phương Đông (F)', labelEn: 'Waypoint: Eastern Glacial Pass (F)' },
+      { id: 'portal_frost_to_aetheria', kind: 'realm_portal', x: 12.5 * 16, y: 56.5 * 16, targetMap: 'mondstadt', targetX: 64.5 * 16, targetY: 16.5 * 16, labelVi: 'Cổng Trở Về → Vương Quốc Aetheria (F)', labelEn: 'Return Portal → Aetheria (F)' },
+      { id: 'portal_frost_to_ashenveil', kind: 'realm_portal', x: 70.5 * 16, y: 20.5 * 16, targetMap: 'ashenveil', targetX: ASHENVEIL_SPAWN.x, targetY: ASHENVEIL_SPAWN.y, labelVi: 'Cổng Chuyển Vùng → Ashenveil (F)', labelEn: 'Realm Portal → Ashenveil (F)' }
+    ],
+    chests: [
+      { id: 'fv1', tier: 'wood', tx: 22, ty: 53, opened: false },
+      { id: 'fv2', tier: 'silver', tx: 63, ty: 46, opened: false },
+      { id: 'fv3', tier: 'wood', tx: 27, ty: 24, opened: false },
+      { id: 'fv4', tier: 'silver', tx: 68, ty: 24, opened: false }
+    ],
+    npcs: [
+      { id: 'fv_bjorn', role: 'quest', sprite: 'char_jean', tx: 34, ty: 36, homeTx: 34, homeTy: 34, route: [[32, 36], [37, 36], [37, 42], [32, 42]], nameVi: 'Trưởng Làng Bjorn', nameEn: 'Elder Bjorn', dialogueVi: 'Bjorn: "Chào mừng đến Frostvale! Phía bắc là Băng Điện Cổ, còn vượt cầu gỗ sang đông bắc sẽ tới Cổng Chuyển Vùng sang Ashenveil."', dialogueEn: 'Bjorn: "Welcome to Frostvale! The Glacial Sanctum is north, and the eastern timber bridge leads to the Ashenveil Portal."' },
+      { id: 'fv_astrid', role: 'merchant', sprite: 'npc_katheryne', tx: 30, ty: 41, homeTx: 26, homeTy: 36, route: [[28, 40], [32, 43], [36, 43]], nameVi: 'Thương Nhân Astrid', nameEn: 'Merchant Astrid', dialogueVi: 'Astrid: "Đêm xuống dân làng sẽ vào nhà tránh rét, chỉ còn các Lính Gác Tuyết cầm đèn đi tuần thôi!"', dialogueEn: 'Astrid: "At night townsfolk head indoors to stay warm; only the Frost Guards patrol with lanterns!"' },
+      { id: 'fv_eirik', role: 'guard', keepAtNight: true, sprite: 'npc_timmie', tx: 46, ty: 40, route: [[44, 40], [52, 40]], nameVi: 'Lính Gác Tuyết Eirik', nameEn: 'Frost Guard Eirik', dialogueVi: 'Eirik: "Điểm Dịch Chuyển nằm ở chân Đèo Băng phía đông bắc. Ban đêm Hồn Băng xuất hiện rất nguy hiểm!"', dialogueEn: 'Eirik: "The Realm Waypoint sits at the northeastern Glacial Pass. Beware of Glacier Wraiths at night!"' },
+      { id: 'fv_freya', role: 'citizen', sprite: 'npc_venti', tx: 38, ty: 37, homeTx: 42, homeTy: 36, route: [[36, 37], [40, 38], [38, 42]], nameVi: 'Học Giả Freya', nameEn: 'Scholar Freya', dialogueVi: 'Freya: "Băng Hoàng Cổ Đại canh giữ hang băng phía bắc. Phong ấn băng sẽ khóa đấu trường cho đến khi ngươi chiến thắng."', dialogueEn: 'Freya: "The Frost Sovereign guards the northern ice cavern. An ice seal locks the arena until victory."' }
+    ],
+    wishShrine: null,
+    enemies: [
+      { id: 'fv_boss', kind: 'boss', isGeovishap: false, sprite: 'boss_geovishap', nameVi: 'Băng Hoàng Cổ Đại (BOSS)', nameEn: 'Frost Sovereign (BOSS)', elementAura: 'cryo', x: FROSTVALE_ARENA.x, y: FROSTVALE_ARENA.y, homeX: FROSTVALE_ARENA.x, homeY: FROSTVALE_ARENA.y, hp: 1150000, maxHp: 1150000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 600, aiTimer: 0, spinTimer: 0 },
+      createRealmMob('fv_wolf1', 'mob_snow_wolf', 22, 50),
+      createRealmMob('fv_wolf2', 'mob_snow_wolf', 60, 39),
+      createRealmMob('fv_golem1', 'mob_ice_golem', 34, 26),
+      createRealmMob('fv_golem2', 'mob_ice_golem', 65, 34),
+      createRealmMob('fv_yeti1', 'mob_frost_yeti', 44, 25),
+      createRealmMob('fv_yeti2', 'mob_frost_yeti', 58, 46),
+      createRealmMob('fv_wraith1', 'mob_glacier_wraith', 48, 48),
+      createRealmMob('fv_wraith2', 'mob_glacier_wraith', 66, 26)
+    ]
+  },
+  ashenveil: {
+    id: 'ashenveil',
+    isCustomRealm: true,
+    nameVi: 'LÃNH THỔ ASHENVEIL',
+    nameEn: 'ASHENVEIL',
+    grid: ASHENVEIL_GRID,
+    solidTiles: ASHENVEIL_SOLIDS,
+    minimap: ASHENVEIL_MINIMAP,
+    spawn: ASHENVEIL_SPAWN,
+    portals: [
+      { id: 'wp_ashenveil_bridge', kind: 'waypoint', x: 47.5 * 16, y: 36.5 * 16, targetMap: 'ashenveil', nameVi: 'Cầu Đá Dung Nham (Ashenveil)', nameEn: 'Magma Stone Bridge (Ashenveil)', labelVi: 'Điểm Dịch Chuyển: Cầu Đá Dung Nham (F)', labelEn: 'Waypoint: Magma Stone Bridge (F)' },
+      { id: 'portal_ash_to_frostvale', kind: 'realm_portal', x: 9.5 * 16, y: 36.5 * 16, targetMap: 'frostvale', targetX: 68.5 * 16, targetY: 22.5 * 16, labelVi: 'Cổng Trở Về → Frostvale (F)', labelEn: 'Return Portal → Frostvale (F)' }
+    ],
+    chests: [
+      { id: 'av1', tier: 'wood', tx: 22, ty: 20, opened: false },
+      { id: 'av2', tier: 'silver', tx: 45, ty: 18, opened: false },
+      { id: 'av3', tier: 'silver', tx: 45, ty: 54, opened: false },
+      { id: 'av4', tier: 'wood', tx: 21, ty: 49, opened: false }
+    ],
+    npcs: [
+      { id: 'av_kael', role: 'merchant', sprite: 'char_bennett', tx: 26, ty: 36, homeTx: 22, homeTy: 33, route: [[24, 36], [31, 36], [31, 39], [24, 39]], nameVi: 'Thợ Rèn Dung Nham Kael', nameEn: 'Magma Smith Kael', dialogueVi: 'Kael: "Ngươi đã vượt qua cả Aetheria lẫn Frostvale để tới được Ashenveil! Bên kia cầu đá là Đại Điện Núi Lửa."', dialogueEn: 'Kael: "You crossed both Aetheria and Frostvale to reach Ashenveil! Beyond the stone bridge lies the Volcanic Sanctum."' },
+      { id: 'av_lyra', role: 'citizen', sprite: 'npc_katheryne', tx: 33, ty: 35, homeTx: 35, homeTy: 33, route: [[32, 33], [35, 36], [32, 40]], nameVi: 'Nhà Giả Kim Lyra', nameEn: 'Alchemist Lyra', dialogueVi: 'Lyra: "Đêm xuống, Tà Thuật Sư Tàn Tích sẽ hiện hình quanh các tinh thể tím ở phía bắc và phía nam."', dialogueEn: 'Lyra: "At night, Void Cultists materialize around the violet crystals to the north and south."' },
+      { id: 'av_draven', role: 'guard', keepAtNight: true, sprite: 'char_jean', tx: 42, ty: 36, route: [[39, 36], [46, 36]], nameVi: 'Lính Gác Draven', nameEn: 'Citadel Guard Draven', dialogueVi: 'Draven: "Mở khóa Điểm Dịch Chuyển trước Cầu Đá Dung Nham trước khi đối mặt Chúa Tể Tro Tàn nhé!"', dialogueEn: 'Draven: "Unlock the Waypoint before the Magma Stone Bridge before challenging the Ashen Overlord!"' }
+    ],
+    wishShrine: null,
+    enemies: [
+      { id: 'av_boss', kind: 'boss', isGeovishap: false, sprite: 'boss_geovishap', nameVi: 'Chúa Tể Tro Tàn (BOSS)', nameEn: 'Ashen Overlord (BOSS)', elementAura: 'pyro', x: ASHENVEIL_ARENA.x, y: ASHENVEIL_ARENA.y, homeX: ASHENVEIL_ARENA.x, homeY: ASHENVEIL_ARENA.y, hp: 1350000, maxHp: 1350000, hitTimer: 0, blossomTimer: 0, respawnTimer: 0, reward: 700, aiTimer: 0, spinTimer: 0 },
+      createRealmMob('av_hound1', 'mob_magma_hound', 17, 36),
+      createRealmMob('av_hound2', 'mob_magma_hound', 42, 48),
+      createRealmMob('av_golem1', 'mob_obsidian_golem', 43, 20),
+      createRealmMob('av_golem2', 'mob_obsidian_golem', 46, 38),
+      createRealmMob('av_imp1', 'mob_ember_imp', 26, 22),
+      createRealmMob('av_imp2', 'mob_ember_imp', 34, 52),
+      createRealmMob('av_cultist1', 'mob_void_cultist', 40, 17),
+      createRealmMob('av_cultist2', 'mob_void_cultist', 42, 54)
     ]
   },
   domain: {
@@ -146,10 +203,10 @@ const MAP_DEFINITIONS = {
         x: 12.0 * 16,
         y: 15.6 * 16,
         targetMap: 'mondstadt',
-        targetX: MONDSTADT_DOMAIN_EXIT.x,
-        targetY: MONDSTADT_DOMAIN_EXIT.y,
-        labelVi: 'Rời Bí Cảnh → Mondstadt',
-        labelEn: 'Exit Domain → Mondstadt'
+        targetX: AETHERIA_DOMAIN_EXIT.x,
+        targetY: AETHERIA_DOMAIN_EXIT.y,
+        labelVi: 'Rời Bí Cảnh → Aetheria',
+        labelEn: 'Exit Domain → Aetheria'
       }
     ],
     chests: [],
@@ -276,6 +333,13 @@ class StarterWorldMap {
     this.eren = new ErenCombat(this);
     this.asuna = new AsunaCombat(this);
     this.frieren = new FrierenCombat(this);
+    this.kaguya = new KaguyaCombat(this);
+    this.aatrox = new AatroxCombat(this);
+    this.kirito = new KiritoCombat(this);
+    this.attackRangeTimer = 0;
+    this.skillAimHold = null;
+    this.skillHoverSlot = null;
+    this.skillFlash = null;
 
     // Flying Miniature Paimon Companion!
     this.paimon = {
@@ -285,7 +349,14 @@ class StarterWorldMap {
     };
 
     this.commissionClaimed = false;
-    this.loadMap('mondstadt');
+    this.bossArenaLocked = false;
+    this.dayNight = new DayNightSystem();
+    this.realmMap = new RealmMapSystem(this);
+    this.dialogue = new RealmDialogueSystem(this);
+    this.atmosphere = new WorldAtmosphere(this);
+    if (!this.atmosphere.restoreWorldState()) {
+      this.loadMap('mondstadt');
+    }
     this.bindInput();
     this.syncRolledCharacters();
     window.addEventListener('resize', () => this.resizeViewport());
@@ -375,12 +446,29 @@ class StarterWorldMap {
     }
 
     const def = MAP_DEFINITIONS[mapId] || MAP_DEFINITIONS.mondstadt;
+    const prevMapId = this.currentMapId;
+    // Release chunk canvases of the previous custom realm to keep RAM lean
+    if (this.realmScenery && prevMapId !== def.id) {
+      this.realmScenery.dispose();
+      this.realmScenery = null;
+    }
+    this.bossArenaLocked = false; // Always clear arena lock on map load/reload
     this.currentMapId = def.id;
     this.mapGrid = def.grid;
     this.solidTiles = def.solidTiles;
     this.minimapPalette = def.minimap;
-    if (!def.isDomain && !this.mondstadtScenery) this.mondstadtScenery = new MondstadtScenery();
-    this.scenery = def.isDomain ? null : this.mondstadtScenery;
+    if (def.isDomain) {
+      this.scenery = null;
+    } else if (def.isCustomRealm) {
+      this.realmScenery = new RealmScenery(def.id, def.grid);
+      this.scenery = this.realmScenery;
+    } else {
+      if (!this.mondstadtScenery) this.mondstadtScenery = new MondstadtScenery();
+      this.scenery = this.mondstadtScenery;
+    }
+    if (this.realmMap && getRealmMeta(def.id)) {
+      this.realmMap.showRealmBanner(def.id);
+    }
     this.rows = def.grid.length;
     this.cols = def.grid[0].length;
     this.mapW = this.cols * this.tileSize;
@@ -391,10 +479,12 @@ class StarterWorldMap {
     this.chests = def.chests.map(chest => ({
       ...chest, opened: cachedChests.has(chest.id), respawnTimer: cachedChests.get(chest.id) ?? 0
     }));
-    this.npcs = def.npcs.map(n => ({ ...n }));
+    this.npcs = def.npcs.map(n => createLivingNpc(n));
     this.wishShrine = def.wishShrine ? { ...def.wishShrine } : null;
     this.portals = def.portals.map(p => ({ ...p }));
     this.enemies = def.enemies.map(e => ({ ...e }));
+    this.realmMap?.markRealmUnlocked(def.id);
+    this.realmMap?.revealAround(def.id, spawnX !== null ? spawnX : def.spawn.x, spawnY !== null ? spawnY : def.spawn.y);
 
     this.domainStage = 0;
     this.petrifiedTree = null;
@@ -430,6 +520,9 @@ class StarterWorldMap {
     this.eren.reset();
     this.asuna.reset();
     this.frieren.reset();
+    this.kaguya.reset();
+    this.aatrox.reset();
+    this.kirito.reset();
     this.player.furinaPose = null;
     this.player.furinaComboEnd = -1;
     this.player.hutaoPose = null;
@@ -457,7 +550,7 @@ class StarterWorldMap {
     return id === 'aether' || id === 'lumine' || id === 'hutao' || id === 'raiden' ||
       id === 'furina' || id === 'nahida' || id === 'gojo' || id === 'kakashi' || id === 'naruto' ||
       id === 'broly' || id === 'sukuna' || id === 'sasuke' || id === 'emilia' || id === 'frieren' ||
-      id === 'eren' || id === 'asuna';
+      id === 'eren' || id === 'asuna' || id === 'kaguya' || id === 'aatrox' || id === 'kirito';
   }
 
   getStarterParty() {
@@ -468,7 +561,7 @@ class StarterWorldMap {
   }
 
   isOwnedChar(id) {
-    return (this.engine.state.inventory[id] || 0) > 0 ||
+    return id === 'kaguya' || id === 'aatrox' || id === 'kirito' || (this.engine.state.inventory[id] || 0) > 0 ||
       (TRAVELER_IDS.includes(id) && this.getStarterParty().includes(id));
   }
 
@@ -586,6 +679,9 @@ class StarterWorldMap {
       this.eren.reset();
     this.asuna.reset();
     this.frieren.reset();
+    this.kaguya.reset();
+    this.aatrox.reset();
+    this.kirito.reset();
       this.player.furinaPose = null;
       this.player.furinaComboEnd = -1;
       this.gojo.clearPose();
@@ -623,28 +719,42 @@ class StarterWorldMap {
       }
       this.keys[e.code] = true;
 
+      if (e.code === 'Escape' && this.skillAimHold) {
+        this.skillAimHold = null;
+        return;
+      }
+
       if (e.code === 'Space' || e.code === 'KeyJ' || e.code === 'KeyZ') {
         this.syncAimToMouse();
         this.normalAttack();
       } else if (e.code === 'KeyK' || e.code === 'KeyX') {
-        this.syncAimToMouse();
-        this.chargedAttack();
+        if (!e.repeat) {
+          this.syncAimToMouse();
+          this.skillAimHold = { slot: 'charged', code: e.code };
+        }
       } else if (e.code === 'KeyE') {
         if (!e.repeat) {
           this.syncAimToMouse();
           if (this.getActiveChar().id === 'nahida') {
             this.startNahidaAim('keyboard');
           } else {
-            this.castSkillE();
+            this.skillAimHold = { slot: 'skillE', code: e.code };
           }
         }
       } else if (e.code === 'KeyQ') {
         if (!e.repeat) {
           this.syncAimToMouse();
-          this.castBurstQ();
+          this.skillAimHold = { slot: 'burstQ', code: e.code };
         }
       } else if (e.code === 'KeyF') {
         this.interact();
+      } else if (e.code === 'KeyM') {
+        e.preventDefault();
+        this.realmMap?.toggle();
+      } else if (e.code === 'Escape' && this.realmMap?.isOpen) {
+        this.realmMap.close();
+      } else if (e.code === 'Escape' && this.dialogue?.isOpen) {
+        this.dialogue.close();
       } else if (['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(e.code)) {
         const idx = parseInt(e.code.replace('Digit', ''), 10) - 1;
         if (this.partyIds[idx]) {
@@ -656,8 +766,20 @@ class StarterWorldMap {
     window.addEventListener('keyup', (e) => {
       this.keys[e.code] = false;
       if (e.code === 'KeyE' && this.player.nahidaAimInput === 'keyboard') this.finishNahidaAim();
+      if (this.skillAimHold && this.skillAimHold.code === e.code) {
+        const slot = this.skillAimHold.slot;
+        this.skillAimHold = null;
+        this.syncAimToMouse();
+        if (slot === 'charged') this.chargedAttack();
+        else if (slot === 'skillE') this.castSkillE();
+        else if (slot === 'burstQ') this.castBurstQ();
+      }
     });
-    window.addEventListener('blur', () => this.cancelNahidaAim());
+    window.addEventListener('blur', () => {
+      this.cancelNahidaAim();
+      this.skillAimHold = null;
+      this.skillHoverSlot = null;
+    });
 
     this.canvas.addEventListener('pointermove', (e) => {
       const pointer = { clientX: e.clientX, clientY: e.clientY };
@@ -680,6 +802,10 @@ class StarterWorldMap {
       this.updateMouseAim(pointer);
 
       if (e.button === 2) {
+        if (this.skillAimHold) {
+          this.skillAimHold = null;
+          return;
+        }
         this.chargedAttack();
         return;
       }
@@ -695,6 +821,9 @@ class StarterWorldMap {
     if (ch.id === 'eren') return this.eren.attackRange;
     if (ch.id === 'asuna') return this.asuna.attackRange;
     if (ch.id === 'frieren') return this.frieren.attackRange;
+    if (ch.id === 'kaguya') return this.kaguya.attackRange;
+    if (ch.id === 'aatrox') return this.aatrox.attackRange;
+    if (ch.id === 'kirito') return this.kirito.attackRange;
     const meleeCatalysts = new Set(['gojo', 'sukuna', 'broly', 'naruto', 'sasuke', 'kakashi']);
     if (ch.weaponType === 'bow') return 135;
     if (ch.weaponType === 'catalyst' && !meleeCatalysts.has(ch.id)) return 118;
@@ -1000,6 +1129,18 @@ class StarterWorldMap {
     }
     if (msg.charId === 'frieren' && ['attack', 'charged', 'skillE', 'burstQ'].includes(msg.action)) {
       this.frieren.receive(msg);
+      return;
+    }
+    if (msg.charId === 'kaguya' && ['attack', 'charged', 'skillE', 'burstQ'].includes(msg.action)) {
+      this.kaguya.receive(msg);
+      return;
+    }
+    if (msg.charId === 'aatrox' && ['attack', 'charged', 'skillE', 'burstQ'].includes(msg.action)) {
+      this.aatrox.receive(msg);
+      return;
+    }
+    if (msg.charId === 'kirito' && ['attack', 'charged', 'skillE', 'burstQ'].includes(msg.action)) {
+      this.kirito.receive(msg);
       return;
     }
     if (hasTravelerModel(ITEMS[msg.charId]?.sprite)) {
@@ -1317,6 +1458,7 @@ class StarterWorldMap {
 
   // === COMBAT ACTIONS: NORMAL ATTACK, SKILL E, BURST Q ===
   normalAttack() {
+    this.attackRangeTimer = 42;
     const ch = this.getActiveChar();
     if (ch.id === 'eren') {
       this.eren.startPunch(false);
@@ -1328,6 +1470,18 @@ class StarterWorldMap {
     }
     if (ch.id === 'frieren') {
       this.frieren.castZoltraak();
+      return;
+    }
+    if (ch.id === 'kaguya') {
+      this.kaguya.castVacuum();
+      return;
+    }
+    if (ch.id === 'aatrox') {
+      this.aatrox.castDarkinBlade();
+      return;
+    }
+    if (ch.id === 'kirito') {
+      this.kirito.castDualCombo();
       return;
     }
     if (hasTravelerModel(ch.sprite)) {
@@ -1532,6 +1686,7 @@ class StarterWorldMap {
   }
 
   chargedAttack() {
+    this.skillFlash = { slot: 'charged', timer: 24 };
     const ch = this.getActiveChar();
     if (ch.id === 'eren') {
       this.eren.startPunch(true);
@@ -1543,6 +1698,18 @@ class StarterWorldMap {
     }
     if (ch.id === 'frieren') {
       this.frieren.castDefensive();
+      return;
+    }
+    if (ch.id === 'kaguya') {
+      this.kaguya.castAshBone();
+      return;
+    }
+    if (ch.id === 'aatrox') {
+      this.aatrox.castInfernalChains();
+      return;
+    }
+    if (ch.id === 'kirito') {
+      this.kirito.castVorpalStrike();
       return;
     }
     if (hasTravelerModel(ch.sprite)) {
@@ -1892,6 +2059,7 @@ class StarterWorldMap {
     this.spawnElementalBurst(x, y - 8, 'hydro', 18);
   }
   castSkillE() {
+    this.skillFlash = { slot: 'skillE', timer: 24 };
     const ch = this.getActiveChar();
     if (ch.id === 'eren') {
       this.eren.castSkill();
@@ -1903,6 +2071,18 @@ class StarterWorldMap {
     }
     if (ch.id === 'frieren') {
       this.frieren.castJudradjim();
+      return;
+    }
+    if (ch.id === 'kaguya') {
+      this.kaguya.castYomotsu();
+      return;
+    }
+    if (ch.id === 'aatrox') {
+      this.aatrox.castUmbralDash();
+      return;
+    }
+    if (ch.id === 'kirito') {
+      this.kirito.castSonicLeap();
       return;
     }
     if (hasTravelerModel(ch.sprite)) {
@@ -2063,6 +2243,7 @@ class StarterWorldMap {
   }
 
   castBurstQ() {
+    this.skillFlash = { slot: 'burstQ', timer: 28 };
     const ch = this.getActiveChar();
     if (ch.id === 'eren') {
       if (this.eren.castBurst()) this.player.raidenResolve = Math.min(60, this.player.raidenResolve + 15);
@@ -2074,6 +2255,18 @@ class StarterWorldMap {
     }
     if (ch.id === 'frieren') {
       if (this.frieren.castVollzanbel()) this.player.raidenResolve = Math.min(60, this.player.raidenResolve + 15);
+      return;
+    }
+    if (ch.id === 'kaguya') {
+      if (this.kaguya.castTruthBall()) this.player.raidenResolve = Math.min(60, this.player.raidenResolve + 15);
+      return;
+    }
+    if (ch.id === 'aatrox') {
+      if (this.aatrox.castWorldEnder()) this.player.raidenResolve = Math.min(60, this.player.raidenResolve + 15);
+      return;
+    }
+    if (ch.id === 'kirito') {
+      if (this.kirito.castStarburstStream()) this.player.raidenResolve = Math.min(60, this.player.raidenResolve + 15);
       return;
     }
     if (hasTravelerModel(ch.sprite)) {
@@ -2425,6 +2618,15 @@ class StarterWorldMap {
       }
     }
 
+    if (en.hiddenByDay) return;
+    if (en.isRealmMob && en.def) {
+      finalDmg = Math.max(1, Math.round(finalDmg * (1 - en.def)));
+    }
+    if (en.isIllfang) {
+      if (en.bossState === 'death') return;
+      finalDmg = onIllfangDamaged(this, en, finalDmg);
+    }
+
     if (en.kind === 'dummy') {
       en.hp = en.maxHp; // Training dummy has infinite HP
     } else {
@@ -2490,6 +2692,8 @@ class StarterWorldMap {
       if (en.kind === 'dummy') {
         en.hp = en.maxHp;
         this.addFloatingText(en.x, en.y - 30, 'RESET!', '#96f2c8');
+      } else if (en.isIllfang) {
+        triggerIllfangDeath(this, en);
       } else if (en.kind === 'boss' && !en.isGeovishap) {
         en.respawnTimer = -1; // Wait until Boss Chest is opened, then 15s respawn!
         en.blossomTimer = 0;
@@ -2590,6 +2794,9 @@ class StarterWorldMap {
       if (ch.id === 'eren') this.eren.reset();
       if (ch.id === 'asuna') this.asuna.reset();
       if (ch.id === 'frieren') this.frieren.reset();
+      if (ch.id === 'kaguya') this.kaguya.reset();
+      if (ch.id === 'aatrox') this.aatrox.reset();
+      if (ch.id === 'kirito') this.kirito.reset();
       if (hasTravelerModel(ch.sprite)) this.traveler.reset();
       if (ch.id === 'naruto') this.naruto.clearActions();
       if (ch.id === 'broly') this.broly.clearActions();
@@ -2672,12 +2879,29 @@ class StarterWorldMap {
   }
 
   teleportThroughPortal(portal) {
+    const lang = this.engine.state.lang;
+    if (this.bossArenaLocked) {
+      if (this.callbacks.onNotice) {
+        this.callbacks.onNotice(lang === 'vi' ? 'Không thể dịch chuyển khi đấu trường Boss đang bị phong ấn!' : 'Cannot teleport while the Boss Arena is sealed!');
+      }
+      return;
+    }
+    // Unlockable Waypoint inside the current realm
+    if (portal.kind === 'waypoint' || (!portal.kind && portal.targetMap === this.currentMapId)) {
+      if (this.realmMap && !this.realmMap.isWaypointUnlocked(portal.id)) {
+        this.realmMap.unlockWaypoint(portal);
+        return;
+      }
+      if (portal.kind === 'waypoint' && this.realmMap) {
+        this.realmMap.open('realm');
+        return;
+      }
+    }
     pixelAudio.playTone(523.25, 0.12, 'triangle', 0.06, 0);
     pixelAudio.playTone(783.99, 0.14, 'triangle', 0.06, 0.06);
     pixelAudio.playTone(1046.5, 0.18, 'square', 0.05, 0.12);
-    const lang = this.engine.state.lang;
     if (portal.targetMap === this.currentMapId) {
-      // Fast-travel within Mondstadt without resetting chests/enemies!
+      // Fast-travel within current realm without resetting chests/enemies!
       this.kakashi.clearActions();
       this.naruto.clearActions();
       this.broly.clearActions();
@@ -2696,14 +2920,21 @@ class StarterWorldMap {
       this.portalCooldown = 45;
       this.spawnElementalBurst(this.player.x, this.player.y - 8, 'anemo', 18);
       if (this.callbacks.onNotice) {
-        this.callbacks.onNotice(lang === 'vi' ? 'Đã dịch chuyển nhanh trong Mondstadt!' : 'Fast-traveled in Mondstadt!');
+        this.callbacks.onNotice(lang === 'vi' ? 'Đã dịch chuyển nhanh trong lãnh thổ!' : 'Fast-traveled within realm!');
       }
       return;
     }
-    this.loadMap(portal.targetMap, portal.targetX, portal.targetY);
-    const def = MAP_DEFINITIONS[this.currentMapId];
-    if (this.callbacks.onNotice) {
-      this.callbacks.onNotice(lang === 'vi' ? `Đã dịch chuyển tới ${def.nameVi}!` : `Teleported to ${def.nameEn}!`);
+    const doSwitch = () => {
+      this.loadMap(portal.targetMap, portal.targetX, portal.targetY);
+      const def = MAP_DEFINITIONS[this.currentMapId];
+      if (this.callbacks.onNotice) {
+        this.callbacks.onNotice(lang === 'vi' ? `Đã tiến vào ${def.nameVi}!` : `Entered ${def.nameEn}!`);
+      }
+    };
+    if (portal.kind === 'realm_portal' && this.realmMap) {
+      this.realmMap.playTransition(doSwitch);
+    } else {
+      doSwitch();
     }
   }
 
@@ -2739,9 +2970,12 @@ class StarterWorldMap {
             if (boss) {
               boss.respawnTimer = 900; // Boss respawns 15 seconds after opening chest!
               if (this.callbacks.onNotice) {
+                const bName = boss.isIllfang
+                  ? (lang === 'vi' ? 'Lãnh Chúa Kobold Illfang' : 'Illfang the Kobold Lord')
+                  : (lang === 'vi' ? 'Thủ Vệ Di Tích' : 'Ruin Guard');
                 this.callbacks.onNotice(lang === 'vi'
-                  ? 'Thủ Vệ Di Tích sẽ hồi sinh sau 15 giây!'
-                  : 'Ruin Guard will respawn in 15 seconds!');
+                  ? `${bName} sẽ hồi sinh sau 15 giây!`
+                  : `${bName} will respawn in 15 seconds!`);
               }
             }
           });
@@ -2823,6 +3057,26 @@ class StarterWorldMap {
             ? 'Timmie: "Đừng dọa đàn chim bồ câu trên cầu Hồ Cider của tớ đấy nhé!"'
             : 'Timmie: "Hey! Don\'t scare away my pigeons on the bridge!"');
         }
+      } else if (npc.dialogueVi || npc.dialogueEn) {
+        const speaker = lang === 'vi' ? npc.nameVi : npc.nameEn;
+        const roleTxt = npc.role === 'guard' ? (lang === 'vi' ? 'Lính Gác' : 'Guard')
+          : npc.role === 'merchant' ? (lang === 'vi' ? 'Thương Nhân' : 'Merchant')
+          : npc.role === 'quest' ? (lang === 'vi' ? 'Nhiệm Vụ Chính' : 'Main Quest')
+          : (lang === 'vi' ? 'Cư Dân' : 'Citizen');
+        const qId = this.currentMapId === 'frostvale' ? 'q_frostvale' : this.currentMapId === 'ashenveil' ? 'q_ashenveil' : 'q_aetheria';
+        const isQuestNpc = npc.role === 'quest' && this.dialogue && !this.dialogue.completedQuests.has(qId);
+        this.dialogue?.open({
+          speaker,
+          role: roleTxt,
+          text: lang === 'vi' ? npc.dialogueVi : npc.dialogueEn,
+          actionLabel: isQuestNpc ? (lang === 'vi' ? 'Nhận / Kiểm Tra Nhiệm Vụ' : 'Track Quest') : null,
+          onAction: isQuestNpc ? () => {
+            this.dialogue.activeQuests.add(qId);
+            this.atmosphere?.saveWorldState();
+            const q = REALM_QUESTS[qId];
+            this.callbacks.onNotice?.(lang === 'vi' ? `Nhiệm vụ: ${q.descVi}` : `Quest: ${q.descEn}`);
+          } : null
+        });
       } else if (npc.id === 'valley_bennett') {
         pixelAudio.click();
         this.callbacks.onNotice?.(lang === 'vi'
@@ -2845,6 +3099,14 @@ class StarterWorldMap {
     this.eren.update();
     this.asuna.update();
     this.frieren.update();
+    this.kaguya.update();
+    this.aatrox.update();
+    this.kirito.update();
+    if (this.attackRangeTimer > 0) this.attackRangeTimer--;
+    if (this.skillFlash && this.skillFlash.timer > 0) {
+      this.skillFlash.timer--;
+      if (this.skillFlash.timer <= 0) this.skillFlash = null;
+    }
 
     // Movement (WASD only)
     let dx = this.dpadDir.dx;
@@ -2865,6 +3127,9 @@ class StarterWorldMap {
       (activeChForMove.id === 'eren' && this.eren.locksMovement) ||
       (activeChForMove.id === 'asuna' && this.asuna.locksMovement) ||
       (activeChForMove.id === 'frieren' && this.frieren.locksMovement) ||
+      (activeChForMove.id === 'kaguya' && this.kaguya.locksMovement) ||
+      (activeChForMove.id === 'aatrox' && this.aatrox.locksMovement) ||
+      (activeChForMove.id === 'kirito' && this.kirito.locksMovement) ||
       this.traveler.locksMovement) {
       dx = 0;
       dy = 0;
@@ -3138,12 +3403,16 @@ class StarterWorldMap {
       if (en.respawnTimer > 0) {
         en.respawnTimer--;
         if (en.respawnTimer === 0) {
-          en.hp = en.maxHp;
-          en.x = en.homeX;
-          en.y = en.homeY;
-          this.spawnElementalBurst(en.x, en.y - 6, en.elementAura || 'anemo', 12);
-          if (en.kind === 'boss') {
-            this.addFloatingText(en.x, en.y - 26, this.engine.state.lang === 'vi' ? 'THỦ VỆ DI TÍCH TÁI SINH!' : 'RUIN GUARD RESPAWNED!', '#ff9d2e');
+          if (en.isIllfang) {
+            resetIllfangForRespawn(en);
+          } else {
+            en.hp = en.maxHp;
+            en.x = en.homeX;
+            en.y = en.homeY;
+            this.spawnElementalBurst(en.x, en.y - 6, en.elementAura || 'anemo', 12);
+            if (en.kind === 'boss') {
+              this.addFloatingText(en.x, en.y - 26, this.engine.state.lang === 'vi' ? 'THỦ VỆ DI TÍCH TÁI SINH!' : 'RUIN GUARD RESPAWNED!', '#ff9d2e');
+            }
           }
         }
         continue;
@@ -3162,8 +3431,10 @@ class StarterWorldMap {
       }
       if (this.tick < en.narutoStunUntil) continue;
 
-      // Adventure Zone Mob Roaming, Domain Elite AI & Boss AI!
-      if (en.kind === 'mob' || (en.kind === 'slime' && (en.id.startsWith('adv_') || en.id.startsWith('d1_')))) {
+      // Adventure Zone Mob Roaming, Unique Realm Monsters, Domain Elite AI & Boss AI!
+      if (en.isRealmMob) {
+        updateRealmMobAI(this, en, !!(this.dayNight?.getState().isNight || this.dayNight?.getState().isDusk));
+      } else if (en.kind === 'mob' || (en.kind === 'slime' && (en.id.startsWith('adv_') || en.id.startsWith('d1_')))) {
         en.aiTimer = (en.aiTimer || 0) + 1;
         en.x = en.homeX + Math.sin(en.aiTimer * 0.025) * 14;
         en.y = en.homeY + Math.cos(en.aiTimer * 0.02) * 8;
@@ -3174,6 +3445,10 @@ class StarterWorldMap {
           }
         }
       } else if (en.kind === 'boss') {
+        if (en.isIllfang) {
+          updateIllfangBoss(this, en);
+          continue;
+        }
         if (en.isGeovishap && en.weakenedTimer > 0) {
           en.weakenedTimer--;
           if (en.weakenedTimer === 0) {
@@ -3264,6 +3539,38 @@ class StarterWorldMap {
       }
     }
 
+    // Update 10-min Day/Night Cycle, Living Scheduled NPCs, Weather, Wildlife, Fog of War & Boss Arena Lock (once per frame!)
+    this.dayNight?.update();
+    this.atmosphere?.update(this.tick);
+    const dayState = this.dayNight?.getState();
+    updateLivingNpcs(this, dayState);
+    if (this.tick % 15 === 0) {
+      this.realmMap?.revealAround(this.currentMapId, this.player.x, this.player.y);
+    }
+    if (this.currentMapId !== 'domain') {
+      const activeBoss = this.enemies.find(e => e.kind === 'boss' && e.respawnTimer === 0 && e.hp > 0 && e.bossState !== 'death');
+      if (activeBoss && this.isInBossZone(activeBoss)) {
+        if (!this.bossArenaLocked) {
+          this.bossArenaLocked = true;
+          const l = this.engine.state.lang;
+          this.addFloatingText(this.player.x, this.player.y - 30, l === 'vi' ? '✦ ĐẤU TRƯỜNG BOSS ĐÃ BỊ PHONG ẤN! ✦' : '✦ BOSS ARENA SEALED! ✦', '#ff6b4a');
+          pixelAudio.playTone(190, 0.2, 'sawtooth', 0.05, 0);
+        }
+        const bDist = Math.hypot(this.player.x - activeBoss.homeX, this.player.y - activeBoss.homeY);
+        const maxR = 82;
+        if (bDist > maxR) {
+          this.player.x = activeBoss.homeX + ((this.player.x - activeBoss.homeX) / bDist) * maxR;
+          this.player.y = activeBoss.homeY + ((this.player.y - activeBoss.homeY) / bDist) * maxR;
+        }
+      } else if (this.bossArenaLocked && (!activeBoss || activeBoss.hp <= 0)) {
+        this.bossArenaLocked = false;
+        const qId = this.currentMapId === 'frostvale' ? 'q_frostvale' : this.currentMapId === 'ashenveil' ? 'q_ashenveil' : 'q_aetheria';
+        this.dialogue?.completeQuest(qId);
+        const l = this.engine.state.lang;
+        this.addFloatingText(this.player.x, this.player.y - 30, l === 'vi' ? '✦ PHONG ẤN ĐÃ ĐƯỢC GỠ BỎ! ✦' : '✦ ARENA UNLOCKED! ✦', '#6ef29e');
+      }
+    }
+
     // Slashes
     for (let i = this.slashes.length - 1; i >= 0; i--) {
       this.slashes[i].life--;
@@ -3342,6 +3649,8 @@ class StarterWorldMap {
           this.effects.push({ type: 'ring', x: ef.x, y: ef.y, r: 4, maxR: 56, color: '#5cf2b8', life: 18, maxLife: 18 });
           this.spawnElementalBurst(ef.x, ef.y - 6, 'anemo', 24);
         }
+      } else if (ef.type === 'illfang_crescent') {
+        updateIllfangEffect(this, ef);
       } else if (ef.type === 'ruin_missile') {
         if (ef.life === 1) {
           const p = 1;
@@ -3490,6 +3799,8 @@ class StarterWorldMap {
         ctx.ellipse(cx, cy + 6, 16, 8, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.drawImage(gateSpr, cx - 12, cy - 16, 24, 24);
+      } else if (pt.kind === 'realm_portal') {
+        drawRealmPortal(ctx, pt, this.player, this.tick);
       } else {
         // Glowing Anemo/Hydro rune circle on ground
         ctx.fillStyle = 'rgba(76, 194, 255, 0.22)';
@@ -3559,6 +3870,9 @@ class StarterWorldMap {
     // Draw Boss Arena Zone Ring (Mondstadt Ruin Guard Arena only, not in Domain)
     const boss = this.enemies.find(e => e.kind === 'boss');
     if (boss && this.currentMapId !== 'domain' && inView(boss.homeX, boss.homeY, 90, 90, 90)) {
+      if (this.bossArenaLocked) {
+        drawBossArenaSeal(ctx, { x: boss.homeX, y: boss.homeY, radius: 86 }, this.currentMapId, this.tick);
+      }
       const inZone = this.isInBossZone(boss);
       ctx.save();
       ctx.strokeStyle = inZone ? '#ff4d2e' : 'rgba(255, 168, 52, 0.65)';
@@ -3908,6 +4222,7 @@ class StarterWorldMap {
 
     this.sukuna.drawDomains(ctx);
     this.emilia.drawGroundEffects(ctx);
+    if (typeof drawSkillAimIndicators === 'function') drawSkillAimIndicators(ctx, this);
     // Sort building facades and actors by their contact point on the ground.
     const activeChar = this.getActiveChar();
     const susanooShade = activeChar.id === 'sasuke' ? this.sasuke.transformationShade : 0;
@@ -3930,17 +4245,19 @@ class StarterWorldMap {
       ...this.naruto.clones.filter(clone => inView(clone.x, clone.y, 13, 39, 4))
         .map(clone => ({ kind: 'narutoClone', y: clone.y, clone })),
       ...this.npcs
-        .filter(n => inView((n.tx + 0.5) * 16, (n.ty + 0.5) * 16, 64, 42))
+        .filter(n => !n.indoors && inView(n.x ?? (n.tx + 0.5) * 16, n.y ?? (n.ty + 0.5) * 16, 64, 42))
         .map(n => ({
           kind: 'npc',
-          x: (n.tx + 0.5) * 16,
-          y: (n.ty + 0.5) * 16,
+          npc: n,
+          x: n.x ?? (n.tx + 0.5) * 16,
+          y: n.y ?? (n.ty + 0.5) * 16,
           sprite: n.sprite,
           name: this.engine.state.lang === 'vi' ? n.nameVi : n.nameEn,
-          facingLeft: false,
-          bob: 0
+          facingLeft: !!n.facingLeft,
+          facingDir: n.facingDir || 'down',
+          bob: n.moving ? Math.round(Math.abs(Math.sin((n.walkDist || 0) * 0.45)) * -2) : 0
         })),
-      ...this.enemies.filter(e => e.respawnTimer === 0 && inView(e.x, e.y)).map(e => ({
+      ...this.enemies.filter(e => e.respawnTimer === 0 && !e.hiddenByDay && inView(e.x, e.y)).map(e => ({
         kind: 'enemy',
         enemy: e,
         x: e.x,
@@ -4012,8 +4329,9 @@ class StarterWorldMap {
 
       // Eastward-style crisp dark contact shadow under character
       const isBoss = a.kind === 'enemy' && a.enemy.kind === 'boss';
-      const shW = erenTitan ? 30 : a.kind === 'companion' ? 9 : isBoss ? 24 : 14;
-      const shH = erenTitan ? 4.4 : isBoss ? 3.2 : 2.2;
+      const isIllfang = isBoss && !!a.enemy.isIllfang;
+      const shW = erenTitan ? 30 : isIllfang ? 28 : a.kind === 'companion' ? 9 : isBoss ? 24 : 14;
+      const shH = erenTitan ? 4.4 : isIllfang ? 4.0 : isBoss ? 3.2 : 2.2;
       ctx.save();
       ctx.fillStyle = a.kind === 'companion' ? 'rgba(16,12,24,0.34)' : 'rgba(16,12,24,0.52)';
       ctx.beginPath();
@@ -4035,6 +4353,14 @@ class StarterWorldMap {
       const isEmilia = a.sprite === 'char_emilia';
       const isFrieren = a.sprite === 'char_frieren';
       const frierenPose = isFrieren ? (own ? this.frieren.pose : a.remote?.frierenPose) : null;
+      const isKaguya = a.sprite === 'char_kaguya';
+      const kaguyaPose = isKaguya ? (own ? this.kaguya.pose : a.remote?.kaguyaPose) : null;
+      const isAatrox = a.sprite === 'char_aatrox';
+      const aatroxPose = isAatrox ? (own ? this.aatrox.pose : a.remote?.aatroxPose) : null;
+      const aatroxEnder = isAatrox && (own ? this.aatrox.worldEnderActive : false);
+      const isKirito = a.sprite === 'char_kirito';
+      const kiritoPose = isKirito ? (own ? this.kirito.pose : a.remote?.kiritoPose) : null;
+      const kiritoAwaken = isKirito && (own ? this.kirito.awakenActive : false);
       const isAsuna = a.sprite === 'char_asuna';
       const asunaPose = isAsuna ? (own ? this.asuna.pose : a.remote?.asunaPose) : null;
       const isTraveler = hasTravelerModel(a.sprite);
@@ -4064,19 +4390,20 @@ class StarterWorldMap {
       let travelerVisual;
       const travelerPose = isTraveler ? (own ? this.traveler.pose : a.remote?.travelerPose) : null;
       const directional = isKakashi || isRaiden || isNahida || isFurina || isGojo || isHuTao || isNaruto ||
-        isBroly || isSukuna || isSasuke || isEmilia || isFrieren || isEren || isAsuna || isTraveler;
+        isBroly || isSukuna || isSasuke || isEmilia || isFrieren || isKaguya || isAatrox || isKirito || isEren || isAsuna || isTraveler;
+      let kiritoMotion = null;
       if (directional) {
         const pose = isRaiden ? raidenPose : isNahida ? nahidaPose : isFurina ? furinaPose
           : isGojo ? gojoPose : isHuTao ? huTaoPose : isNaruto ? narutoPose : isBroly ? brolyPose
           : isSukuna ? sukunaPose : isSasuke ? sasukePose : isEmilia ? emiliaPose
-          : isEren ? erenPose : isAsuna ? asunaPose : isFrieren ? frierenPose : isKakashi ? kakashiPose : null;
+          : isEren ? erenPose : isAsuna ? asunaPose : isFrieren ? frierenPose : isKaguya ? kaguyaPose : isAatrox ? aatroxPose : isKirito ? kiritoPose : isKakashi ? kakashiPose : null;
         const elapsed = pose ? this.tick - pose.start : Infinity;
         let state = 'idle';
         let animTick = own ? this.player.walkTimer : this.tick;
         const casting = pose && elapsed < pose.duration &&
           ((isBroly && Object.hasOwn(BROLY_MOVES, pose.state)) || (isEmilia && Object.hasOwn(EMILIA_POSE_TIMINGS, pose.state)) ||
             (isGojo && Object.hasOwn(GOJO_MOVES, pose.state)) || (isSukuna && Object.hasOwn(SUKUNA_POSE_TIMINGS, pose.state)) ||
-            (isKakashi && Object.hasOwn(KAKASHI_POSES, pose.state)) || isEren || isAsuna || isFrieren);
+            (isKakashi && Object.hasOwn(KAKASHI_POSES, pose.state)) || isEren || isAsuna || isFrieren || isKaguya || isAatrox || isKirito);
         if (own && this.player.hitTimer > 10 && !casting) {
           state = 'hit';
         } else if (isNahida && own && this.player.nahidaHoldFrames >= NAHIDA_AIM_DELAY) {
@@ -4099,6 +4426,12 @@ class StarterWorldMap {
           }
           travelerVisual = getTravelerVisual(a.sprite, direction, state, animTick);
           spr = travelerVisual.canvas;
+        } else if (isAatrox) {
+          spr = getAatroxFrame(direction, state, animTick, aatroxEnder) || spr;
+        } else if (isKirito) {
+          const kTick = (state === 'walk' || state === 'run' || kiritoPose) ? animTick : this.tick;
+          spr = getKiritoFrame(direction, state, kTick) || spr;
+          kiritoMotion = kiritoPose ? getKiritoMotion(direction, state, kTick, kiritoPose.angle || 0) : null;
         } else if (isEren) {
           const gait = own ? this.eren.gait : a.remote?.erenGait;
           spr = getErenFrame(direction, state, animTick, erenTitan, gait) || spr;
@@ -4110,6 +4443,11 @@ class StarterWorldMap {
           spr = isKakashi ? (getKakashiFrame(direction, state, animTick, kakashiSusanoo) || spr)
             : getDirectionalCharFrame(sprKey, direction, state, animTick, pneuma);
         }
+      } else if (isIllfang) {
+        spr = getIllfangFrame(a.enemy, this.tick) || spr;
+      } else if (a.kind === 'enemy' && a.enemy?.isRealmMob) {
+        const phase = Math.floor((a.enemy.walkDist || 0) * 0.25 + this.tick * 0.08) % 2;
+        spr = getRealmMobFrame(a.sprite, phase, (a.enemy.atkAnim || 0) > 0);
       } else if (isHumanActor) {
         let cState = 'idle';
         if (a.kind === 'player') {
@@ -4128,17 +4466,30 @@ class StarterWorldMap {
       const erenSize = titanDetail ? EREN_TITAN_SIZE : EREN_SPRITE_SIZE;
       const asunaSize = isAsuna && spr.width === 112 ? ASUNA_COMBAT_SIZE : ASUNA_SPRITE_SIZE;
       const frierenSize = isFrieren && spr.width === 96 ? FRIEREN_CAST_SIZE : FRIEREN_SPRITE_SIZE;
-      const dw = isTraveler ? TRAVELER_SPRITE_SIZE.w : isFrieren ? frierenSize.w : isEren ? erenSize.w : isAsuna ? asunaSize.w : kakashiSusanoo ? KAKASHI_SUSANOO_SIZE.w : susanoo ? 50 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isBroly ? brolySize.w : isEmilia ? EMILIA_SPRITE_SIZE.w : isHuTao ? 28 : directional && !isNahida ? 24 : 22;
-      const dh = isTraveler ? TRAVELER_SPRITE_SIZE.h : isFrieren ? frierenSize.h : isEren ? erenSize.h : isAsuna ? asunaSize.h : kakashiSusanoo ? KAKASHI_SUSANOO_SIZE.h : susanoo ? 55 : isBoss ? 32 : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 16 : isBroly ? brolySize.h : isEmilia ? EMILIA_SPRITE_SIZE.h : isHuTao ? 42 : isNahida ? 33 : directional ? 36 : 26;
+      const kaguyaSize = isKaguya && kaguyaPose ? KAGUYA_COMBAT_SIZE : KAGUYA_SPRITE_SIZE;
+      const aatroxSize = isAatrox ? (aatroxEnder ? AATROX_ENDER_SIZE : aatroxPose ? AATROX_COMBAT_SIZE : AATROX_SPRITE_SIZE) : null;
+      const kiritoSize = isKirito ? (kiritoPose ? KIRITO_COMBAT_SIZE : KIRITO_SPRITE_SIZE) : null;
+      const realmMobSz = a.kind === 'enemy' && a.enemy?.isRealmMob ? REALM_MOB_SPECS[a.sprite]?.size : null;
+      const dw = isTraveler ? TRAVELER_SPRITE_SIZE.w : isFrieren ? frierenSize.w : isKaguya ? kaguyaSize.w : isAatrox ? aatroxSize.w : isKirito ? kiritoSize.w : isEren ? erenSize.w : isAsuna ? asunaSize.w : kakashiSusanoo ? KAKASHI_SUSANOO_SIZE.w : susanoo ? 50 : isIllfang ? ILLFANG_SPRITE_SIZE.w : isBoss ? 32 : realmMobSz ? realmMobSz.w : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 13 : isBroly ? brolySize.w : isEmilia ? EMILIA_SPRITE_SIZE.w : isHuTao ? 28 : directional && !isNahida ? 24 : 22;
+      const dh = isTraveler ? TRAVELER_SPRITE_SIZE.h : isFrieren ? frierenSize.h : isKaguya ? kaguyaSize.h : isAatrox ? aatroxSize.h : isKirito ? kiritoSize.h : isEren ? erenSize.h : isAsuna ? asunaSize.h : kakashiSusanoo ? KAKASHI_SUSANOO_SIZE.h : susanoo ? 55 : isIllfang ? ILLFANG_SPRITE_SIZE.h : isBoss ? 32 : realmMobSz ? realmMobSz.h : a.kind === 'enemy' ? 18 : a.kind === 'companion' ? 16 : isBroly ? brolySize.h : isEmilia ? EMILIA_SPRITE_SIZE.h : isHuTao ? 42 : isNahida ? 33 : directional ? 36 : 26;
       const preciseOrigin = isBroly || isEmilia || isGojo || isSukuna || isKakashi || titanDetail;
-      const dx = preciseOrigin ? a.x - dw / 2 : Math.floor(a.x - dw / 2);
-      const dy = preciseOrigin ? a.y - dh + 2 : Math.floor(a.y - dh + 2 + a.bob);
+      const dx = (preciseOrigin ? a.x - dw / 2 : Math.floor(a.x - dw / 2)) + (kiritoMotion ? Math.round(kiritoMotion.ox) : 0);
+      const dy = (preciseOrigin ? a.y - dh + 2 : Math.floor(a.y - dh + 2 + a.bob)) + (kiritoMotion ? Math.round(kiritoMotion.oy) : 0);
       if (narutoSage) this.naruto.drawAura(ctx, a.x, a.y);
       if (brolySuper) this.broly.drawAura(ctx, a.x, a.y);
       if (susanoo) this.sasuke.drawAura(ctx, a.x, a.y);
       if (kakashiSusanoo) drawKakashiAura(ctx, a.x, a.y, this.tick);
       if (isFrieren && own && this.frieren.barrierActive) {
         drawFrierenBarrier(ctx, a.x, a.y, this.tick, this.frieren.barrierCharges, this.frieren.barrierFlash);
+      }
+      if (isKaguya) {
+        drawKaguyaAura(ctx, a.x, a.y, this.tick, own && this.kaguya.shiftActive);
+      }
+      if (isAatrox) {
+        drawAatroxAura(ctx, a.x, a.y, this.tick, aatroxEnder);
+      }
+      if (isKirito) {
+        drawKiritoAura(ctx, a.x, a.y, this.tick, kiritoAwaken);
       }
 
       if ((own && this.player.eTimer > 0) || musou || huTaoInfused) {
@@ -4202,7 +4553,7 @@ class StarterWorldMap {
       const travelerGearBehind = isTraveler && (travelerVisual.behind ?? direction === 'up');
       if (travelerGearBehind) this.traveler.drawEquipment(ctx, a, travelerVisual, direction, travelerPose);
       ctx.save();
-      if (a.facingLeft && !directional) {
+      if (a.facingLeft && !directional && !isIllfang) {
         ctx.translate(dx + dw, dy);
         ctx.scale(-1, 1);
       } else {
@@ -4234,6 +4585,7 @@ class StarterWorldMap {
       }
       ctx.restore();
       ctx.globalAlpha = 1;
+      if (isIllfang) drawIllfangOverlay(ctx, a.enemy, this.tick);
       if (susanoo) this.sasuke.drawWeapon(ctx, a.x, a.y, direction, sasukePose);
       if (emiliaWard) this.emilia.drawGuard(ctx, a.x, a.y, false);
       if (isGojo && direction !== 'up') this.gojo.drawCharge(ctx, a.x, a.y, gojoPose);
@@ -4259,7 +4611,7 @@ class StarterWorldMap {
 
       // Draw Equipped Weapon in Player's Hand!
       if (a.kind === 'player') {
-        if (!isTraveler && !isKakashi && !isRaiden && !isFurina && !isHuTao && !isNaruto && !isBroly && !isSukuna && !isSasuke && !isEmilia && !isFrieren && !isEren && !isAsuna) {
+        if (!isTraveler && !isKakashi && !isRaiden && !isFurina && !isHuTao && !isNaruto && !isBroly && !isSukuna && !isSasuke && !isEmilia && !isFrieren && !isKaguya && !isAatrox && !isKirito && !isEren && !isAsuna) {
           this.drawEquippedWeapon(ctx, a, dx, dy, dw, dh);
         }
 
@@ -4606,6 +4958,14 @@ class StarterWorldMap {
         if (inView(ef.x, ef.y, 120)) drawAsunaEffect(ctx, ef);
       } else if (ef.type && ef.type.startsWith('frieren_')) {
         if (inView(ef.x, ef.y, 220)) drawFrierenEffect(ctx, ef);
+      } else if (ef.type && ef.type.startsWith('kaguya_')) {
+        if (inView(ef.x, ef.y, 220)) drawKaguyaEffect(ctx, ef);
+      } else if (ef.type && ef.type.startsWith('aatrox_')) {
+        if (inView(ef.x, ef.y, 220)) drawAatroxEffect(ctx, ef);
+      } else if (ef.type && ef.type.startsWith('kirito_')) {
+        if (inView(ef.x, ef.y, 220)) drawKiritoEffect(ctx, ef);
+      } else if (ef.type && ef.type.startsWith('illfang_')) {
+        if (inView(ef.x, ef.y, 180)) drawIllfangEffect(ctx, ef);
       } else if (ef.type === 'nahida_camera_wave') {
         const p = 1 - ef.life / ef.maxLife;
         const sz = 24 + p * 80;
@@ -4786,7 +5146,25 @@ class StarterWorldMap {
       ctx.fillRect(Math.floor(p.x), Math.floor(p.y), p.size, p.size);
     }
 
+    // Ambient wildlife (butterflies, birds, rabbits) & Pixel-art Weather (rain, snow, ash, mist)
+    if (this.atmosphere && this.currentMapId !== 'domain') {
+      this.atmosphere.drawWildlife(ctx, view, this.tick);
+      this.atmosphere.drawWeather(ctx, camX, camY, this.vw, this.vh, this.tick);
+    }
+
+    // Dynamic 10-min Day/Night atmospheric lighting + warm light pools (lamps, glowing windows, guards, portals)
+    if (this.dayNight && this.currentMapId !== 'domain') {
+      const ds = this.dayNight.getState();
+      const lights = [
+        ...(this.scenery?.getLights ? this.scenery.getLights(ds.lampsLit) : []),
+        ...getLivingNpcLights(this.npcs, ds.lampsLit),
+        ...this.portals.map(p => ({ x: p.x, y: p.y - 10, r: p.kind === 'realm_portal' ? 54 : 30, flicker: true, color: 'rgba(126, 232, 255, 0.2)' }))
+      ];
+      this.dayNight.renderLighting(ctx, this.vw, this.vh, camX, camY, lights, this.currentMapId, this.tick);
+    }
+
     ctx.restore();
+
     ctx = output;
     ctx.imageSmoothingEnabled = false;
     presentScene();

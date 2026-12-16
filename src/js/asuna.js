@@ -56,23 +56,20 @@ class AsunaCombat {
   aim() {
     const axis = this.world.getAimAxis();
     this.world.faceVector(axis.x, axis.y);
-    return this.world.player.facingDir;
+    return { direction: this.world.player.facingDir, axis };
   }
 
-  getRapierOrigin(direction) {
+  getRapierOrigin(direction, axisOverride = null) {
     const p = this.world.player;
-    const axis = getFacingAxis(direction);
-    if (axis.x) return { x: p.x + axis.x * 12, y: p.y - 15 };
-    if (direction === 'up') return { x: p.x + 4, y: p.y - 22 };
-    return { x: p.x + 2, y: p.y - 11 };
+    const axis = axisOverride || getFacingAxis(direction);
+    return { x: p.x + axis.x * 12, y: p.y - 15 + axis.y * 8 };
   }
 
   startAttack(charged = false) {
     const w = this.world;
     const p = w.player;
     if (this.locksMovement) return false;
-    const direction = this.aim();
-    const axis = getFacingAxis(direction);
+    const { direction, axis } = this.aim();
     let state;
     if (charged) {
       if (p.stamina < 25) return false;
@@ -92,7 +89,7 @@ class AsunaCombat {
     if (state === 'penetrator') {
       const startX = p.x, startY = p.y;
       this.dashStep(axis, 34);
-      const tip = this.getRapierOrigin(direction);
+      const tip = this.getRapierOrigin(direction, axis);
       // Afterimage ghost trail along dash path ("The Flash")
       for (let i = 0; i < 3; i++) {
         const t = i / 3;
@@ -103,20 +100,20 @@ class AsunaCombat {
       // Expanding sonic boom rings breaking the sound barrier
       for (let r = 0; r < 2; r++) {
         this.spawnEffect('asuna_sonic_ring', startX + axis.x * (10 + r * 16), startY - 15 + axis.y * (10 + r * 16), {
-          direction, life: 14 + r * 3, maxLife: 14 + r * 3, scale: 0.9 + r * 0.22
+          direction, axis, life: 14 + r * 3, maxLife: 14 + r * 3, scale: 0.9 + r * 0.22
         });
       }
       this.spawnEffect('asuna_lance', tip.x, tip.y, {
-        direction, life: 18, maxLife: 18, length: 78, color: '#bdf8ff'
+        direction, axis, life: 18, maxLife: 18, length: 78, color: '#bdf8ff'
       });
-      this.queueHit(w.tick + move.impact, state, direction, p.x, p.y, 1);
+      this.queueHit(w.tick + move.impact, state, direction, p.x, p.y, 1, axis);
       pixelAudio.playTone(980, 0.09, 'triangle', 0.06, 0);
       pixelAudio.playTone(1520, 0.1, 'sine', 0.06, 0.03);
     } else {
       this.dashStep(axis, state === 'quadruple' ? 7 : 4);
       const hits = state === 'quadruple' ? [4, 7, 10, 12] : state === 'parallel' ? [4, 7] : [4];
       hits.forEach((delay, idx) => {
-        this.queueHit(w.tick + delay, state, direction, p.x, p.y, idx);
+        this.queueHit(w.tick + delay, state, direction, p.x, p.y, idx, axis);
       });
       pixelAudio.playTone(state === 'quadruple' ? 1160 : 900 + this.combo * 90, 0.06, 'triangle', 0.05, 0);
     }
@@ -128,20 +125,19 @@ class AsunaCombat {
     const w = this.world;
     const p = w.player;
     if (this.locksMovement) return false;
-    const direction = this.aim();
-    const axis = getFacingAxis(direction);
+    const { direction, axis } = this.aim();
     const move = ASUNA_MOVES.starSplash;
-    this.pose = { state: 'starSplash', direction, start: w.tick, duration: move.duration };
+    this.pose = { state: 'starSplash', direction, axis, start: w.tick, duration: move.duration };
     p.attackTimer = move.duration;
-    const tip = this.getRapierOrigin(direction);
+    const tip = this.getRapierOrigin(direction, axis);
     // Star Splash activation wave aligned to rapier tip
     this.spawnEffect('asuna_splash_wave', tip.x + axis.x * 6, tip.y + axis.y * 6, {
-      direction, life: 26, maxLife: 26
+      direction, axis, life: 26, maxLife: 26
     });
     // Star Splash: 8 rapid piercing thrusts
     const delays = [5, 8, 11, 14, 17, 20, 23, 25];
     delays.forEach((delay, idx) => {
-      this.queueHit(w.tick + delay, 'starSplash', direction, p.x, p.y, idx);
+      this.queueHit(w.tick + delay, 'starSplash', direction, p.x, p.y, idx, axis);
     });
     w.addFloatingText(p.x, p.y - 34, w.engine.state.lang === 'vi' ? 'Mưa Sao Băng!' : 'Star Splash!', '#8ceeff');
     pixelAudio.playTone(1040, 0.08, 'sine', 0.06, 0);
@@ -153,18 +149,17 @@ class AsunaCombat {
   castBurst() {
     const w = this.world;
     const p = w.player;
-    const direction = this.aim();
-    const axis = getFacingAxis(direction);
+    const { direction, axis } = this.aim();
     const move = ASUNA_MOVES.mothersRosario;
-    this.pose = { state: 'mothersRosario', direction, start: w.tick, duration: move.duration };
+    this.pose = { state: 'mothersRosario', direction, axis, start: w.tick, duration: move.duration };
     p.attackTimer = move.duration;
     this.flashTimer = ASUNA_FLASH_DURATION;
 
-    // Mother's Rosario: 11-Hit Original Sword Skill cleanly in front of rapier!
-    const center = { x: p.x + axis.x * 48, y: p.y - 14 + axis.y * 44 };
+    // Mother's Rosario: 11-Hit Original Sword Skill cleanly in front of rapier along exact 360° aim!
+    const center = { x: p.x + axis.x * 42, y: p.y - 14 + axis.y * 42 };
     for (let i = 0; i < 11; i++) {
       const delay = 6 + i * 3;
-      this.queueHit(w.tick + delay, 'mothersRosario', direction, center.x, center.y, i);
+      this.queueHit(w.tick + delay, 'mothersRosario', direction, center.x, center.y, i, axis);
     }
     this.spawnEffect('asuna_rosario_aura', center.x, center.y, {
       direction, life: 48, maxLife: 48
@@ -193,8 +188,8 @@ class AsunaCombat {
     }
   }
 
-  queueHit(tick, state, direction, originX, originY, hitIndex) {
-    this.pendingHits.push({ tick, state, direction, originX, originY, hitIndex });
+  queueHit(tick, state, direction, originX, originY, hitIndex, axis = null) {
+    this.pendingHits.push({ tick, state, direction, originX, originY, hitIndex, axis });
   }
 
   update() {
@@ -234,7 +229,7 @@ class AsunaCombat {
     const p = w.player;
     const ch = ITEMS.asuna;
     const move = ASUNA_MOVES[hit.state] || ASUNA_MOVES.linear;
-    const axis = getFacingAxis(hit.direction);
+    const axis = hit.axis || getFacingAxis(hit.direction);
     const isRosario = hit.state === 'mothersRosario';
     const isSplash = hit.state === 'starSplash';
     const isFinisher = (isRosario && hit.hitIndex === 10) || (isSplash && hit.hitIndex === 7);
@@ -424,7 +419,7 @@ function drawAsunaEffect(ctx, ef) {
       ctx.drawImage(spr, -ASUNA_COMBAT_SIZE.w / 2, -ASUNA_COMBAT_SIZE.h + 2, ASUNA_COMBAT_SIZE.w, ASUNA_COMBAT_SIZE.h);
     }
   } else if (ef.type === 'asuna_sonic_ring') {
-    const axis = getFacingAxis(ef.direction || 'right');
+    const axis = ef.axis || getFacingAxis(ef.direction || 'right');
     ctx.rotate(Math.atan2(axis.y, axis.x));
     ctx.globalCompositeOperation = 'lighter';
     const r = (6 + 18 * progress) * (ef.scale || 1);
@@ -440,7 +435,7 @@ function drawAsunaEffect(ctx, ef) {
     ctx.ellipse(0, 0, r * 0.26, r * 0.82, 0, 0, Math.PI * 2);
     ctx.stroke();
   } else if (ef.type === 'asuna_splash_wave') {
-    const axis = getFacingAxis(ef.direction || 'right');
+    const axis = ef.axis || getFacingAxis(ef.direction || 'right');
     ctx.rotate(Math.atan2(axis.y, axis.x));
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = alpha * 0.55;
@@ -499,7 +494,7 @@ function drawAsunaEffect(ctx, ef) {
       drawAsunaStar4(ctx, len * 0.94, 0, 7.5 * (1 - progress * 0.4), col);
     }
   } else if (ef.type === 'asuna_lance') {
-    const axis = getFacingAxis(ef.direction || 'right');
+    const axis = ef.axis || getFacingAxis(ef.direction || 'right');
     ctx.rotate(Math.atan2(axis.y, axis.x));
     ctx.globalCompositeOperation = 'lighter';
     const len = (ef.length || 82) * (0.82 + 0.3 * progress);

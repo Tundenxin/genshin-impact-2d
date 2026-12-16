@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="src/css/styles.css?v=20261215i" />
+  <link rel="stylesheet" href="src/css/styles.css?v=20261216i" />
   <meta name="coop-server" content="" />
 </head>
 <body>
@@ -163,6 +163,49 @@
         <canvas id="world-canvas" class="world-canvas"></canvas>
         <div id="world-notice" class="world-notice"></div>
 
+        <!-- Smooth Realm Transition Fade & 3-Second Themed Realm Entry Banner -->
+        <div id="realm-transition" class="realm-transition"></div>
+        <div id="realm-banner" class="realm-banner">
+          <div class="realm-banner-inner">
+            <span id="realm-banner-crest" class="realm-banner-crest">🌿</span>
+            <div class="realm-banner-text">
+              <div id="realm-banner-title" class="realm-banner-title">AETHERIA</div>
+              <div id="realm-banner-sub" class="realm-banner-sub">THE KINGDOM OF NATURE</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fantasy RPG Dialogue & Quest Box -->
+        <div id="rpg-dialogue-box" class="rpg-dialogue-box hidden">
+          <div class="rpg-dlg-header">
+            <span id="dlg-speaker" class="rpg-dlg-speaker">NPC</span>
+            <span id="dlg-role" class="rpg-dlg-role">Cư Dân</span>
+            <button id="btn-dlg-close" class="wm-close-btn">✕</button>
+          </div>
+          <div id="dlg-text" class="rpg-dlg-text"></div>
+          <div class="rpg-dlg-footer">
+            <button id="btn-dlg-action" class="wm-tab active hidden">Nhận Nhiệm Vụ</button>
+          </div>
+        </div>
+
+        <!-- M-Key World & Realm Map Modal -->
+        <div id="worldmap-modal" class="worldmap-modal hidden">
+          <div class="worldmap-modal-box">
+            <div class="worldmap-modal-header">
+              <div id="worldmap-modal-title" class="worldmap-modal-title">✦ BẢN ĐỒ LÃNH THỔ ✦</div>
+              <div class="worldmap-modal-tabs">
+                <button id="tab-map-realm" class="wm-tab active">Lãnh Thổ Hiện Tại</button>
+                <button id="tab-map-world" class="wm-tab">Thế Giới (3 Vùng)</button>
+                <button id="btn-close-worldmap" class="wm-close-btn">✕</button>
+              </div>
+            </div>
+            <div class="worldmap-modal-body">
+              <canvas id="worldmap-modal-canvas" width="520" height="320" class="worldmap-modal-canvas"></canvas>
+              <div id="worldmap-sidebar-list" class="worldmap-sidebar-list"></div>
+            </div>
+          </div>
+        </div>
+
         <!-- Map, quick actions, and quest tracker -->
         <div class="hud-top-left">
           <div class="minimap-row">
@@ -171,6 +214,7 @@
               <button id="btn-hud-paimon" class="minimap-paimon-btn" title="Cầu Nguyện / Menu" aria-label="Cầu Nguyện / Menu"><img data-pixel-sprite="hud_wish" alt=""></button>
             </div>
             <div class="minimap-side-btns">
+              <button id="btn-open-worldmap" class="hud-round-btn" title="Bản Đồ Thế Giới (M)" aria-label="Bản đồ thế giới (M)" style="font-size:12px;font-weight:800;color:#ffe28a;">M</button>
               <button id="btn-hud-teleport" class="hud-round-btn" title="Dịch chuyển nhanh" aria-label="Dịch chuyển nhanh"><img data-pixel-sprite="map_compass" alt=""></button>
               <button id="btn-hud-char-quick" class="hud-round-btn" title="Thông Tin Nhân Vật (C)" aria-label="Thông tin nhân vật"><img data-pixel-sprite="hud_profile" alt=""></button>
             </div>
@@ -194,21 +238,36 @@
             <button id="btn-hud-fullscreen" class="hud-round-btn" title="Toàn màn hình" aria-label="Toàn màn hình"><img data-pixel-sprite="hud_fullscreen" alt=""></button>
           </div>
           <div id="hud-ping-text" class="hud-ping">● 18 ms</div>
+          <div id="hud-day-clock" class="hud-ping" style="color:#ffe28a;">☀ Ban Ngày 00:45</div>
         </div>
 
         <!-- RIGHT SIDEBAR: 4-Slot Party Team with HP Bars -->
         <div id="hud-party-slots" class="hud-party-slots"></div>
 
-        <!-- Boss HP & Physical Shield Bar HUD -->
+        <!-- Fantasy RPG Boss HP & Status HUD -->
         <div id="boss-hud" class="boss-hud hidden">
-          <div id="boss-name" class="boss-name">✦ THỦ VỆ DI TÍCH (BOSS) ✦</div>
-          <div class="boss-track">
-            <div id="boss-hp-fill" class="boss-fill"></div>
-            <span id="boss-hp-text" class="boss-hp-text">1,500,000 / 1,500,000</span>
-          </div>
-          <div id="boss-shield-track" class="boss-track boss-shield-track hidden">
-            <div id="boss-shield-fill" class="boss-shield-fill"></div>
-            <span id="boss-shield-text" class="boss-hp-text">Giáp Vật Lý: 300,000 / 300,000</span>
+          <div class="boss-hud-frame">
+            <div class="boss-hud-header">
+              <div class="boss-crest" id="boss-crest" aria-hidden="true">⚔</div>
+              <div class="boss-title-wrap">
+                <div class="boss-name-row">
+                  <span id="boss-name" class="boss-name">LÃNH CHÚA KOBOLD ILLFANG</span>
+                  <span id="boss-status-badge" class="boss-status-badge hidden"></span>
+                </div>
+                <div id="boss-subtitle" class="boss-subtitle">BOSS TẦNG 1 • AINCRAD</div>
+              </div>
+              <div id="boss-hp-pct" class="boss-hp-pct">100%</div>
+            </div>
+            <div class="boss-track">
+              <div id="boss-hp-trail" class="boss-hp-trail"></div>
+              <div id="boss-hp-fill" class="boss-fill"></div>
+              <div class="boss-track-ticks" aria-hidden="true"></div>
+              <span id="boss-hp-text" class="boss-hp-text">950,000 / 950,000</span>
+            </div>
+            <div id="boss-shield-track" class="boss-track boss-shield-track hidden">
+              <div id="boss-shield-fill" class="boss-shield-fill"></div>
+              <span id="boss-shield-text" class="boss-hp-text">Giáp Vật Lý: 300,000 / 300,000</span>
+            </div>
           </div>
         </div>
 
@@ -502,16 +561,27 @@
     </div>
   </div>
 
-  <script src="src/js/data.js?v=20261216a"></script>
+  <script src="src/js/data.js?v=20261216w"></script>
   <script src="src/js/pixelArt.js?v=20261215a"></script>
-  <script src="src/js/travelers.js?v=20261215o"></script>
+  <script src="src/js/travelers.js?v=20261216k"></script>
   <script src="src/js/kakashiAnimation.js?v=20261215a"></script>
   <script src="src/js/kakashiEffects.js?v=20261214ab"></script>
   <script src="src/js/kakashi.js?v=20261214ab"></script>
-  <script src="src/js/eren.js?v=20261215av"></script>
-  <script src="src/js/asuna.js?v=20261216c"></script>
-  <script src="src/js/frieren.js?v=20261216b"></script>
-  <script src="src/js/sprites.js?v=20261216b"></script>
+  <script src="src/js/eren.js?v=20261216k"></script>
+  <script src="src/js/asuna.js?v=20261216k"></script>
+  <script src="src/js/frieren.js?v=20261216d"></script>
+  <script src="src/js/kaguya.js?v=20261216q"></script>
+  <script src="src/js/aatrox.js?v=20261216v"></script>
+  <script src="src/js/kirito.js?v=20261216ab"></script>
+  <script src="src/js/bossIllfang.js?v=20261216e"></script>
+  <script src="src/js/dayNight.js?v=20261216n"></script>
+  <script src="src/js/worldAtmosphere.js?v=20261216i"></script>
+  <script src="src/js/realmDialogue.js?v=20261216i"></script>
+  <script src="src/js/realmMobs.js?v=20261216h"></script>
+  <script src="src/js/realmNpcs.js?v=20261216h"></script>
+  <script src="src/js/realms.js?v=20261216i"></script>
+  <script src="src/js/realmMapUI.js?v=20261216h"></script>
+  <script src="src/js/sprites.js?v=20261216aa"></script>
   <script src="src/js/naruto.js?v=20261214r"></script>
   <script src="src/js/broly.js?v=20261214u"></script>
   <script src="src/js/brolyAnimation.js?v=20261214u"></script>
@@ -529,7 +599,8 @@
   <script src="src/js/wishAnim.js?v=20261214n"></script>
   <script src="src/js/mondstadtValley.js?v=20261215d"></script>
   <script src="src/js/mondstadt.js?v=20261215e"></script>
-  <script src="src/js/worldMap.js?v=20261216c"></script>
-  <script src="src/js/app.js?v=20261216b"></script>
+  <script src="src/js/skillIndicators.js?v=20261216w"></script>
+  <script src="src/js/worldMap.js?v=20261216z"></script>
+  <script src="src/js/app.js?v=20261216w"></script>
 </body>
 </html>

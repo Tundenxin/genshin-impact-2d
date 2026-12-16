@@ -735,6 +735,23 @@ class App {
 
     bindActionBtn('btn-world-skill-q', () => this.worldMap.castBurstQ());
 
+    // Hovering any HUD combat button previews its range circle & directional aim bar
+    for (const [btnId, slot] of [
+      ['btn-world-attack', 'attack'],
+      ['btn-world-charged', 'charged'],
+      ['btn-world-skill-e', 'skillE'],
+      ['btn-world-skill-q', 'burstQ']
+    ]) {
+      const el = document.getElementById(btnId);
+      if (!el) continue;
+      el.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'touch') this.worldMap.skillHoverSlot = slot;
+      });
+      el.addEventListener('pointerleave', () => {
+        if (this.worldMap.skillHoverSlot === slot) this.worldMap.skillHoverSlot = null;
+      });
+    }
+
     // Top-left & Top-right Genshin HUD quick buttons
     const goWish = () => this.setMode('wish');
     document.getElementById('btn-hud-paimon')?.addEventListener('click', goWish);
@@ -999,6 +1016,9 @@ class App {
     const eren = ch.id === 'eren' ? this.worldMap.eren : null;
     const asuna = ch.id === 'asuna' ? this.worldMap.asuna : null;
     const frieren = ch.id === 'frieren' ? this.worldMap.frieren : null;
+    const kaguya = ch.id === 'kaguya' ? this.worldMap.kaguya : null;
+    const aatrox = ch.id === 'aatrox' ? this.worldMap.aatrox : null;
+    const kirito = ch.id === 'kirito' ? this.worldMap.kirito : null;
     document.getElementById('skill-ca-label').textContent = kakashi
       ? (kakashi.showSusanoo ? (lang === 'vi' ? 'Trảm Kích (K)' : 'Blade Rush (K)') : 'Chidori (K)')
       : naruto ? (naruto.showSage ? (lang === 'vi' ? 'Bom Vĩ Thú (K)' : 'Beast Bomb (K)') : 'Rasengan (K)')
@@ -1010,6 +1030,9 @@ class App {
       : eren ? (lang === 'vi' ? 'Đấm Hóa Cứng (K)' : 'Hardened Punch (K)')
       : asuna ? (lang === 'vi' ? 'Xuyên Phá Tia Chớp (K)' : 'Flashing Penetrator (K)')
       : frieren ? (lang === 'vi' ? 'Phòng Ngự Lục Giác (K)' : 'Defensive Magic (K)')
+      : kaguya ? (lang === 'vi' ? 'Cộng Sát Hôi Cốt (K)' : 'All-Killing Ash Bones (K)')
+      : aatrox ? (lang === 'vi' ? 'Xiềng Xích Địa Ngục (K)' : 'Infernal Chains (K)')
+      : kirito ? 'Vorpal Strike (K)'
       : ch.id === 'gojo' ? (lang === 'vi' ? 'Hắc Thiểm (K)' : 'Black Flash (K)')
       : ch.id === 'furina' ? `${lang === 'vi' ? 'Đổi' : 'Switch to'} ${p.furinaPneuma ? 'Ousia' : 'Pneuma'} (K)`
       : ch.id === 'hutao' && p.eTimer > 0 ? (lang === 'vi' ? 'Thương Hỏa (K)' : 'Pyro Thrust (K)')
@@ -1036,6 +1059,12 @@ class App {
       eLbl.textContent = lang === 'vi' ? 'E: Mưa Sao Băng' : 'E: Star Splash';
     } else if (frieren) {
       eLbl.textContent = lang === 'vi' ? 'E: Lôi Phạt Judradjim' : 'E: Judradjim';
+    } else if (kaguya) {
+      eLbl.textContent = lang === 'vi' ? 'E: Thố Mao Châm' : 'E: Rabbit Hair Needle';
+    } else if (aatrox) {
+      eLbl.textContent = lang === 'vi' ? 'E: Bộ Pháp Hắc Ám' : 'E: Umbral Dash';
+    } else if (kirito) {
+      eLbl.textContent = lang === 'vi' ? 'E: Nhảy Siêu Thanh' : 'E: Sonic Leap';
     } else if (emilia) {
       const time = emilia.guarding ? ` ${((emilia.guardEnd - this.worldMap.tick) / 60).toFixed(1)}s` : '';
       eLbl.textContent = `E: ${lang === 'vi' ? 'Khiên Băng' : 'Ice Shield'}${time}`;
@@ -1096,6 +1125,9 @@ class App {
       : eren ? eren.showTitan
       : asuna ? asuna.flashActive
       : frieren ? frieren.manaReleaseActive
+      : kaguya ? kaguya.shiftActive
+      : aatrox ? aatrox.worldEnderActive
+      : kirito ? kirito.awakenActive
       : ch.id === 'raiden' ? p.musouTimer > 0
       : p.fanfareTimer > 0 || p.nahidaShrineTimer > 0 || (ch.id === 'gojo' && (p.infiniteVoidTimer || 0) > 0);
     qBtn.classList.toggle('active-infusion', qActive);
@@ -1108,6 +1140,15 @@ class App {
     } else if (frieren) {
       const time = frieren.manaReleaseActive ? ` ${(frieren.manaReleaseTimer / 60).toFixed(1)}s` : '';
       qLbl.textContent = `Q: ${lang === 'vi' ? 'Địa Ngục Hỏa Vollzanbel' : 'Vollzanbel'}${time}`;
+    } else if (kaguya) {
+      const time = kaguya.shiftActive ? ` ${(kaguya.shiftTimer / 60).toFixed(1)}s` : '';
+      qLbl.textContent = `Q: ${lang === 'vi' ? 'Cầu Đạo Ngọc' : 'Truth-Seeking Ball'}${time}`;
+    } else if (aatrox) {
+      const time = aatrox.worldEnderActive ? ` ${(aatrox.worldEnderTimer / 60).toFixed(1)}s` : '';
+      qLbl.textContent = `Q: ${lang === 'vi' ? 'Chiến Binh Tận Thế' : 'World Ender'}${time}`;
+    } else if (kirito) {
+      const time = kirito.awakenActive ? ` ${(kirito.awakenTimer / 60).toFixed(1)}s` : '';
+      qLbl.textContent = `Q: ${lang === 'vi' ? 'Tinh Bộc Khí Lưu' : 'Starburst Stream'}${time}`;
     } else if (emilia) {
       const time = emilia.gardenTimer > 0 ? ` ${(emilia.gardenTimer / 60).toFixed(1)}s` : '';
       qLbl.textContent = `Q: ${lang === 'vi' ? 'Kết Giới' : 'Icicle Line'}${time}`;
@@ -1162,14 +1203,48 @@ class App {
     const bossHud = document.getElementById('boss-hud');
     const shieldTrack = document.getElementById('boss-shield-track');
     if (boss) {
+      const defeated = boss.hp <= 0 || boss.bossState === 'death';
       bossHud.classList.remove('hidden');
-      const wkTxt = (boss.isGeovishap && boss.weakenedTimer > 0)
-        ? ` — ${lang === 'vi' ? 'SUY YẾU ×1.5 ST' : 'WEAKENED ×1.5'} (${(boss.weakenedTimer / 60).toFixed(1)}s)`
-        : '';
-      document.getElementById('boss-name').textContent = `✦ ${lang === 'vi' ? boss.nameVi : boss.nameEn}${wkTxt} ✦`;
+      bossHud.classList.toggle('boss-defeated', defeated);
       const bpct = Math.max(0, Math.min(100, (boss.hp / boss.maxHp) * 100));
-      document.getElementById('boss-hp-fill').style.width = `${bpct}%`;
-      document.getElementById('boss-hp-text').textContent = `${boss.hp.toLocaleString()} / ${boss.maxHp.toLocaleString()}`;
+      const crestEl = document.getElementById('boss-crest');
+      const subEl = document.getElementById('boss-subtitle');
+      const badgeEl = document.getElementById('boss-status-badge');
+      const pctEl = document.getElementById('boss-hp-pct');
+      const fillEl = document.getElementById('boss-hp-fill');
+      const trailEl = document.getElementById('boss-hp-trail');
+
+      document.getElementById('boss-name').textContent = (lang === 'vi' ? boss.nameVi : boss.nameEn).replace(/\s*\(BOSS\)/i, '');
+      if (crestEl) crestEl.textContent = boss.isIllfang ? '🐺' : boss.isGeovishap ? '🪨' : '⚔';
+      if (subEl) {
+        subEl.textContent = boss.isIllfang
+          ? (lang === 'vi' ? 'BOSS TẦNG 1 • AINCRAD' : 'FLOOR 1 BOSS • AINCRAD')
+          : boss.isGeovishap
+            ? (lang === 'vi' ? 'BOSS BÍ CẢNH • NGUYÊN TỐ NHAM' : 'DOMAIN BOSS • GEO')
+            : (lang === 'vi' ? 'BOSS THẾ GIỚI' : 'WORLD BOSS');
+      }
+      if (badgeEl) {
+        if (defeated) {
+          badgeEl.textContent = lang === 'vi' ? 'ĐÃ HẠ GỤC' : 'DEFEATED';
+          badgeEl.className = 'boss-status-badge';
+        } else if (boss.isIllfang && boss.bossState === 'stagger') {
+          badgeEl.textContent = lang === 'vi' ? 'CHOÁNG ×1.25' : 'STAGGER ×1.25';
+          badgeEl.className = 'boss-status-badge stagger';
+        } else if (boss.isIllfang && bpct <= 50) {
+          badgeEl.textContent = lang === 'vi' ? 'CUỒNG NỘ' : 'ENRAGED';
+          badgeEl.className = 'boss-status-badge';
+        } else if (boss.isGeovishap && boss.weakenedTimer > 0) {
+          badgeEl.textContent = `${lang === 'vi' ? 'SUY YẾU ×1.5' : 'WEAKENED ×1.5'} ${(boss.weakenedTimer / 60).toFixed(1)}s`;
+          badgeEl.className = 'boss-status-badge stagger';
+        } else {
+          badgeEl.className = 'boss-status-badge hidden';
+        }
+      }
+      if (pctEl) pctEl.textContent = `${Math.ceil(bpct)}%`;
+      fillEl.style.width = `${bpct}%`;
+      fillEl.classList.toggle('enraged', !!boss.isIllfang && bpct <= 50);
+      if (trailEl) trailEl.style.width = `${bpct}%`;
+      document.getElementById('boss-hp-text').textContent = `${Math.max(0, boss.hp).toLocaleString()} / ${boss.maxHp.toLocaleString()}`;
 
       if (boss.isGeovishap) {
         shieldTrack.classList.remove('hidden');
@@ -1183,6 +1258,14 @@ class App {
       }
     } else {
       bossHud.classList.add('hidden');
+      bossHud.classList.remove('boss-defeated');
+    }
+
+    // Update 10-minute Day/Night Clock pill in top-right HUD
+    const clockEl = document.getElementById('hud-day-clock');
+    if (clockEl && this.worldMap.dayNight) {
+      const ds = this.worldMap.dayNight.getState();
+      clockEl.textContent = `${ds.icon} ${lang === 'vi' ? ds.nameVi : ds.nameEn} ${ds.timeStr}`;
     }
 
     // Update Minimap, Quest Tracker & Active Slot HP in 4-Slot Sidebar
@@ -1193,14 +1276,10 @@ class App {
         qText.textContent = lang === 'vi'
           ? `Bí Cảnh Vô Vọng Uyển • Ải ${this.worldMap.domainStage || 1}/3`
           : `Hidden Palace Domain • Stage ${this.worldMap.domainStage || 1}/3`;
-      } else if (this.worldMap.player.y >= MONDSTADT_VALLEY_ROW * MONDSTADT_TILE) {
-        qText.textContent = lang === 'vi' ? 'Thung Lũng Gió Bạc • Trại phía tây · Di tích phía đông'
-          : 'Silverwind Valley • Camp west · Ruins east';
       } else {
-        const inAdv = this.worldMap.player.y >= MONDSTADT_SOUTH_SHORE;
-        qText.textContent = lang === 'vi'
-          ? (inAdv ? 'Bờ Nam • Theo đường đất xuống Thung Lũng Gió Bạc' : 'Chợ trung tâm • Bến cảng phía đông')
-          : (inAdv ? 'South Shore • Dirt road south to Silverwind Valley' : 'Central market • Harbor to the east');
+        const qSum = this.worldMap.dialogue?.getActiveQuestSummary(this.worldMap.currentMapId, lang);
+        const meta = getRealmMeta(this.worldMap.currentMapId);
+        qText.textContent = qSum || (meta ? (lang === 'vi' ? meta.cityNameVi : meta.cityNameEn) : '');
       }
     }
     document.querySelectorAll('.hud-party-slot').forEach(slotEl => {

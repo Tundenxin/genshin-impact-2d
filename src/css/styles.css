@@ -1192,16 +1192,106 @@ img[src^="assets/"] {
   top: 10px;
   left: 50%;
   transform: translateX(-50%);
-  width: min(420px, 56%);
-  background: rgba(14, 10, 20, 0.9);
-  border: 2px solid #ff9d2e;
-  padding: 5px 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
+  width: min(460px, 60%);
+  z-index: 25;
   pointer-events: none;
-  box-shadow: 0 3px 0 #000;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.boss-hud.boss-defeated {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-10px) scale(0.96);
+}
+
+.boss-hud-frame {
+  position: relative;
+  background: linear-gradient(180deg, rgba(24, 13, 22, 0.94), rgba(12, 8, 16, 0.96));
+  border: 2px solid #d9a54c;
+  box-shadow:
+    inset 0 0 0 2px rgba(56, 24, 30, 0.9),
+    0 0 0 2px #09060c,
+    0 6px 18px rgba(0, 0, 0, 0.65);
+  padding: 6px 12px 8px;
+}
+
+.boss-hud-frame::before,
+.boss-hud-frame::after {
+  content: '◆';
+  position: absolute;
+  top: -8px;
+  font-size: 11px;
+  color: #ffd778;
+  text-shadow: 0 0 4px #000;
+}
+.boss-hud-frame::before { left: 6px; }
+.boss-hud-frame::after { right: 6px; }
+
+.boss-hud-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.boss-crest {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, #7a1c28, #260a10);
+  border: 2px solid #e6b85c;
+  box-shadow: inset 0 0 0 1px #000, 0 0 8px rgba(220, 48, 64, 0.45);
+  color: #ffe299;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.boss-title-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.boss-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.boss-subtitle {
+  font-size: 10px;
+  color: #c9a799;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.boss-status-badge {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border: 1px solid #ffd56b;
+  background: rgba(155, 28, 38, 0.9);
+  color: #fff2c2;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.boss-status-badge.stagger {
+  border-color: #7ee8ff;
+  background: rgba(24, 96, 130, 0.92);
+  color: #e2fbff;
+}
+
+.boss-hp-pct {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffd87a;
+  text-shadow: 1px 1px 0 #000;
+  min-width: 44px;
+  text-align: right;
 }
 
 /* === GENSHIN IMPACT OVERWORLD HUD === */
@@ -1870,25 +1960,52 @@ img[src^="assets/"] {
 
 .boss-name {
   font-size: 13px;
-  font-weight: 700;
-  color: #ffcf6e;
-  letter-spacing: 0.6px;
-  text-shadow: 1px 1px 0 #000;
+  font-weight: 800;
+  color: #ffdf82;
+  letter-spacing: 0.7px;
+  text-shadow: 1px 1px 0 #000, 0 0 6px rgba(255, 90, 50, 0.35);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .boss-track {
   position: relative;
   width: 100%;
-  height: 16px;
-  background: #241014;
-  border: 2px solid #000;
+  height: 17px;
+  background: #1b0a0f;
+  border: 2px solid #080408;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+}
+
+.boss-hp-trail {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: linear-gradient(90deg, #ffcf6e, #fff1b8);
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .boss-fill {
+  position: relative;
   height: 100%;
   width: 100%;
-  background: linear-gradient(90deg, #d93829, #ff7b29);
-  transition: width 0.1s;
+  background: linear-gradient(180deg, #ff5947 0%, #c91d2e 52%, #7d0f1d 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 214, 170, 0.5);
+  transition: width 0.14s ease-out;
+}
+
+.boss-fill.enraged {
+  background: linear-gradient(180deg, #ff8533 0%, #d91c34 50%, #6b0818 100%);
+}
+
+.boss-track-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(90deg, transparent 24.5%, rgba(0, 0, 0, 0.42) 24.5%, rgba(0, 0, 0, 0.42) 25.2%, transparent 25.2%);
+  background-size: 25% 100%;
 }
 
 .boss-hp-text {
@@ -1900,7 +2017,21 @@ img[src^="assets/"] {
   font-size: 11px;
   font-weight: 700;
   color: #ffffff;
-  text-shadow: 1px 1px 0 #000;
+  text-shadow: 1px 1px 0 #000, -1px -1px 0 #000;
+  z-index: 2;
+}
+
+@media (max-height: 520px) {
+  .boss-hud {
+    top: 4px;
+    width: min(360px, 52%);
+  }
+  .boss-hud-frame { padding: 4px 8px 5px; }
+  .boss-crest { width: 22px; height: 22px; font-size: 12px; }
+  .boss-name { font-size: 11px; }
+  .boss-subtitle { display: none; }
+  .boss-track { height: 14px; }
+  .boss-hp-text { font-size: 10px; }
 }
 
 .boss-spinner-wrap {
@@ -2834,4 +2965,225 @@ img[src^="assets/"] {
   opacity: 0.65;
   border-color: #7d2c36;
   cursor: not-allowed;
+}
+
+/* === 3-REALM ENTRY BANNERS, TRANSITION & M-KEY WORLD MAP MODAL === */
+.realm-transition {
+  position: absolute;
+  inset: 0;
+  background: #06080f;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 60;
+  transition: opacity 0.24s ease;
+}
+.realm-transition.active { opacity: 1; }
+
+.realm-banner {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-14px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 40;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.realm-banner.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.realm-banner-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 24px;
+  border: 2px solid #d9a54c;
+  box-shadow: 0 0 0 2px #090b12, 0 8px 24px rgba(0, 0, 0, 0.65);
+  min-width: 280px;
+}
+.realm-banner.theme-aetheria .realm-banner-inner {
+  background: linear-gradient(135deg, rgba(16, 46, 34, 0.94), rgba(10, 26, 22, 0.96));
+  border-color: #7ee8a8;
+}
+.realm-banner.theme-frostvale .realm-banner-inner {
+  background: linear-gradient(135deg, rgba(18, 42, 66, 0.94), rgba(10, 20, 36, 0.96));
+  border-color: #8eeeff;
+}
+.realm-banner.theme-ashenveil .realm-banner-inner {
+  background: linear-gradient(135deg, rgba(56, 20, 28, 0.95), rgba(22, 10, 18, 0.97));
+  border-color: #ff7043;
+}
+.realm-banner-crest { font-size: 24px; line-height: 1; }
+.realm-banner-title {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: #ffe8a3;
+  text-shadow: 1px 1px 0 #000;
+}
+.realm-banner.theme-frostvale .realm-banner-title { color: #d6f7ff; }
+.realm-banner.theme-ashenveil .realm-banner-title { color: #ffb38a; }
+.realm-banner-sub {
+  font-size: 10px;
+  letter-spacing: 1.1px;
+  color: #d6dce8;
+  text-transform: uppercase;
+}
+
+.worldmap-modal {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 9, 18, 0.82);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 55;
+  padding: 12px;
+}
+.worldmap-modal.hidden { display: none; }
+.worldmap-modal-box {
+  width: min(820px, 96%);
+  max-height: 92%;
+  background: linear-gradient(180deg, #171c2b, #0e121e);
+  border: 2px solid #d9a54c;
+  box-shadow: 0 0 0 2px #000, 0 12px 32px rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.worldmap-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: rgba(10, 13, 22, 0.9);
+  border-bottom: 2px solid #353f59;
+}
+.worldmap-modal-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffe08a;
+  letter-spacing: 0.8px;
+}
+.worldmap-modal-tabs { display: flex; align-items: center; gap: 6px; }
+.wm-tab {
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #cfd8e8;
+  background: #22293d;
+  border: 1px solid #49577a;
+  cursor: pointer;
+}
+.wm-tab.active {
+  background: #473619;
+  border-color: #ffd778;
+  color: #ffe8a3;
+}
+.wm-close-btn {
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #ff9a9a;
+  background: #331820;
+  border: 1px solid #a83c4c;
+  cursor: pointer;
+}
+.worldmap-modal-body {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  overflow: auto;
+}
+.worldmap-modal-canvas {
+  width: 520px;
+  max-width: 65%;
+  height: auto;
+  border: 2px solid #404c6b;
+  image-rendering: pixelated;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.worldmap-sidebar-list {
+  flex: 1;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.wm-section-hdr {
+  font-size: 10px;
+  font-weight: 800;
+  color: #ffd778;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+.wm-item {
+  text-align: left;
+  padding: 6px 8px;
+  background: #1d2336;
+  border: 1px solid #3c4866;
+  color: #eef2fa;
+  cursor: pointer;
+}
+.wm-item.unlocked:hover, .wm-item.current { border-color: #7ee8ff; background: #1d3247; }
+.wm-item.locked { opacity: 0.72; }
+.wm-item-title { font-size: 11px; font-weight: 700; }
+.wm-item-sub { font-size: 10px; color: #aab5cc; margin-top: 2px; }
+.wm-portal-note {
+  font-size: 10px;
+  color: #ffe299;
+  padding: 5px 7px;
+  background: rgba(58, 42, 24, 0.55);
+  border-left: 2px solid #ffd778;
+}
+
+/* === FANTASY RPG DIALOGUE & QUEST BOX === */
+.rpg-dialogue-box {
+  position: absolute;
+  bottom: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(520px, 84%);
+  background: linear-gradient(180deg, rgba(20, 22, 34, 0.96), rgba(11, 13, 22, 0.98));
+  border: 2px solid #d9a54c;
+  box-shadow: 0 0 0 2px #000, 0 8px 24px rgba(0, 0, 0, 0.78);
+  padding: 10px 14px;
+  z-index: 48;
+}
+.rpg-dialogue-box.hidden { display: none; }
+.rpg-dlg-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.rpg-dlg-speaker {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffe28a;
+  letter-spacing: 0.5px;
+}
+.rpg-dlg-role {
+  font-size: 10px;
+  padding: 1px 6px;
+  background: #2b344d;
+  border: 1px solid #596991;
+  color: #cfe0ff;
+  margin-right: auto;
+}
+.rpg-dlg-text {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #eef2fa;
+}
+.rpg-dlg-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
 }

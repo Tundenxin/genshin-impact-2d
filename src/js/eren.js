@@ -91,8 +91,9 @@ class ErenCombat {
     const { tick, player } = this.world;
     if (this.transforming || (this.pose && tick - this.pose.start < this.pose.duration - 4)) return;
     const direction = this.aim();
-    this.pose = this.makePose('pillar', direction, this.showTitan);
-    this.pose.target = this.pillarTarget(player, direction, this.showTitan);
+    const axis = this.world.getAimAxis();
+    this.pose = this.makePose('pillar', direction, this.showTitan, axis);
+    this.pose.target = this.pillarTarget(player, direction, this.showTitan, axis);
     this.comboUntil = 0;
     player.attackTimer = this.pose.duration;
     player.targetX = player.targetY = null;
@@ -116,9 +117,9 @@ class ErenCombat {
     return true;
   }
 
-  pillarTarget(actor, direction, titan) {
+  pillarTarget(actor, direction, titan, axisOverride = null) {
     const world = this.world;
-    const axis = getFacingAxis(direction);
+    const axis = axisOverride || getFacingAxis(direction);
     const reach = titan ? 76 : 52;
     let nearest = Infinity;
     let target = null;
@@ -149,8 +150,13 @@ class ErenCombat {
     return this.world.player.facingDir;
   }
 
-  makePose(state, direction, titan) {
-    return { state, direction, titan, start: this.world.tick, duration: EREN_MOVES[state]?.duration ?? EREN_TRANSFORM };
+  makePose(state, direction, titan, axisOverride = null) {
+    return {
+      state, direction, titan,
+      axis: axisOverride || this.world.getAimAxis(),
+      start: this.world.tick,
+      duration: EREN_MOVES[state]?.duration ?? EREN_TRANSFORM
+    };
   }
 
   send(action, fields = {}) {
@@ -215,7 +221,7 @@ class ErenCombat {
       return true;
     }
     const world = this.world;
-    const axis = getFacingAxis(pose.direction);
+    const axis = pose.axis || getFacingAxis(pose.direction);
     const heavy = pose.state === 'heavy';
     if (!visualOnly) {
       const step = heavy ? 6 : 3;
